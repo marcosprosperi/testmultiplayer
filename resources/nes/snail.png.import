@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c8fp7mel1d1ms"
-path="res://.godot/imported/spark.png-943a4aca7516b2cbbed7514630ae0469.ctex"
+uid="uid://cgem15mxl53cl"
+path="res://.godot/imported/snail.png-816f4481e3e6d8883f10c70879cad123.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://resources/nes/spark.png"
-dest_files=["res://.godot/imported/spark.png-943a4aca7516b2cbbed7514630ae0469.ctex"]
+source_file="res://resources/nes/snail.png"
+dest_files=["res://.godot/imported/snail.png-816f4481e3e6d8883f10c70879cad123.ctex"]
 
 [params]
 

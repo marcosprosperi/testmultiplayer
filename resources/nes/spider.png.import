@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b1q8p5kqs54me"
-path="res://.godot/imported/diamond.png-7aebe5273440c8ddbb15d88f494af25f.ctex"
+uid="uid://b18dlitt4rndp"
+path="res://.godot/imported/spider.png-1f18301c80cc0da1789dc65daefa6cf3.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://resources/nes/diamond.png"
-dest_files=["res://.godot/imported/diamond.png-7aebe5273440c8ddbb15d88f494af25f.ctex"]
+source_file="res://resources/nes/spider.png"
+dest_files=["res://.godot/imported/spider.png-1f18301c80cc0da1789dc65daefa6cf3.ctex"]
 
 [params]
 

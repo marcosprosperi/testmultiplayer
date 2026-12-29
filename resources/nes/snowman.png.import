@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dc3wsikrlr7rd"
-path="res://.godot/imported/slime.png-e6e5af51cc23a89d4a405c9d225fc8e5.ctex"
+uid="uid://bm4sgkad7qnv8"
+path="res://.godot/imported/snowman.png-70e3dad5c3daaf08ba67e04069abd6c4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://resources/nes/slime.png"
-dest_files=["res://.godot/imported/slime.png-e6e5af51cc23a89d4a405c9d225fc8e5.ctex"]
+source_file="res://resources/nes/snowman.png"
+dest_files=["res://.godot/imported/snowman.png-70e3dad5c3daaf08ba67e04069abd6c4.ctex"]
 
 [params]
 

@@ -21,6 +21,10 @@ class_name Enemy extends Area2D
 var stompable := true
 ## Height of the body above the node's position (for stomp checks)
 var body_height := 10.0
+## Width of the body (for the bots' jumps)
+var body_width := 14.0
+## Not 0: landing on it doesn't squash it, it sends you up at this speed
+var springy := 0.0
 ## 1 = facing right, -1 = left
 var facing := 1
 ## Bots jump over it when it's this close (0: the usual distance)
@@ -96,8 +100,13 @@ func _on_body_entered(body: Node2D) -> void:
 	# Each player's own screen decides: coming down on it squashes it (the
 	# overlap is noticed a frame late, so only the feet being above its base
 	# matters), anything else hurts
-	var landing_on_top = body.velocity.y > 50.0 and body.global_position.y < global_position.y - 1.0
-	if stompable and landing_on_top:
+	var landing_on_top = body.velocity.y > 50.0 and body.global_position.y < global_position.y - maxf(1.0, body_height - 14.0)
+	if springy != 0.0 and landing_on_top:
+		body.bounce(springy)
+		if body.is_local():
+			Sfx.play("stomp")
+		_on_spring()
+	elif stompable and landing_on_top:
 		body.bounce()
 		if body.is_local():
 			Sfx.play("stomp")
@@ -105,6 +114,10 @@ func _on_body_entered(body: Node2D) -> void:
 		_request_stomp.rpc_id(1)
 	else:
 		body.die()
+
+## Someone just bounced off it (springy ones)
+func _on_spring() -> void:
+	pass
 
 @rpc("any_peer", "call_local", "reliable")
 func _request_stomp() -> void:

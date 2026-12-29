@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://race/hazards/croc.gd" id="1_croc"]
+[ext_resource type="Script" path="res://race/kill_zone.gd" id="2_kill"]
+
+[sub_resource type="RectangleShape2D" id="Back"]
+size = Vector2(48, 10)
+
+[sub_resource type="RectangleShape2D" id="Mouth"]
+size = Vector2(44, 12)
+
+[node name="Croc" type="StaticBody2D"]
+z_index = 2
+collision_layer = 512
+script = ExtResource("1_croc")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(24, 5)
+shape = SubResource("Back")
+
+[node name="Kill" type="Area2D" parent="."]
+collision_layer = 0
+script = ExtResource("2_kill")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Kill"]
+position = Vector2(24, -5)
+shape = SubResource("Mouth")

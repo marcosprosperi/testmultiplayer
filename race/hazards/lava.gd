@@ -10,6 +10,11 @@ class_name Lava extends KillZone
 		_update_shape()
 		queue_redraw()
 @export var depth := 48.0
+## Water instead (just as bad)
+@export var water := false:
+	set(value):
+		water = value
+		queue_redraw()
 
 
 func _ready() -> void:
@@ -36,7 +41,7 @@ func _process(_delta: float) -> void:
 func _draw() -> void:
 	var wave = Nes.frame(2, 2.5)
 	for i in tiles:
-		Nes.stamp(self, "lava", wave, Vector2(i * 16 + 8, 16))
-	draw_rect(Rect2(0, 16, tiles * 16.0, depth - 16), Color("#f83800"))
+		Nes.stamp(self, "water" if water else "lava", wave, Vector2(i * 16 + 8, 16))
+	draw_rect(Rect2(0, 16, tiles * 16.0, depth - 16), Color("#0058f8") if water else Color("#f83800"))
 	# Down past the bottom of the screen
-	draw_rect(Rect2(0, 28, tiles * 16.0, depth + 150), Color("#881400"))
+	draw_rect(Rect2(0, 28, tiles * 16.0, depth + 150), Color("#0000a8") if water else Color("#881400"))

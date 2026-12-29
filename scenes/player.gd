@@ -458,9 +458,10 @@ func _unsnag() -> void:
 	if not test_move(moved, Vector2(0, 1)):
 		global_position += away + Vector2(0, 1)
 
-## Called when you land on an enemy you can squash
-func bounce() -> void:
-	velocity.y = STOMP_BOUNCE
+## Called when you land on an enemy you can squash (or on a springy one,
+## which sends you off at `speed`)
+func bounce(speed := STOMP_BOUNCE) -> void:
+	velocity.y = speed
 	_can_cut_jump = false
 	_coyote_left = 0.0
 

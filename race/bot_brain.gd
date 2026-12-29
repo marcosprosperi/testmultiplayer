@@ -17,6 +17,8 @@ var _target_x := INF
 var _target_y := INF
 var _target_body = null
 var _last_dir := 1.0
+# Vertical speed a frame ago, in the air
+var _last_fall := 0.0
 var _best_progress := 0.0
 var _last_pos := Vector2.ZERO
 var _last_progress_msec := 0
@@ -83,12 +85,14 @@ func update(delta: float) -> Dictionary:
 		_target_x = INF; _target_y = INF; _target_body = null
 		var look = dir if dir != 0 else 1.0
 		var stuck = Time.get_ticks_msec() - _last_progress_msec > 4000
-		var riding = player.get_slide_collision_count() > 0 and player.get_last_slide_collision().get_collider() is AnimatableBody2D
+		var riding = player.get_slide_collision_count() > 0 and player.get_last_slide_collision().get_collider() is MovingPlatform
 		if _crusher_blocking(look):
 			move = 0
 		elif _enemy_on_path(look):
 			# Wait for it to go by; step back if it would reach us here
 			move = 0.0 if _standing_is_safe(0.8) else -look
+		elif dir != 0 and not stuck and not _drop_is_safe(dir) and _standing_is_safe():
+			move = 0  # someone's right under this step
 		elif riding and dy < -16 and absf(dx) < 80:
 			move = 0  # on an elevator going up: wait
 		elif dir != 0 and not _floor_ahead(dir) and dy >= -16:
@@ -96,6 +100,9 @@ func update(delta: float) -> Dictionary:
 				var land = _landing(dir)
 				if not land.is_empty() and _saw_in_gap_blocking(dir, land.x):
 					move = 0
+				elif not land.is_empty() and not stuck and not land.body is Croc \
+						and not _jump_is_safe(dir, absf(land.x - pos.x)) and _standing_is_safe():
+					move = 0  # someone's right where we'd land
 				elif not land.is_empty():
 					jump = true; _target_x = land.x
 					_target_body = land.body if land.body is AnimatableBody2D else null
@@ -124,6 +131,15 @@ func update(delta: float) -> Dictionary:
 				jump = true
 		elif (dir != 0 and player.is_on_wall()) or stuck:
 			jump = true
+		elif _hazard_ahead(look) and _edge_ahead(look) < 260.0:
+			# On an island: a jump that stops short of the edge, onto whoever
+			# is there or past them
+			var room = _edge_ahead(look) - 14.0
+			if room > 40.0 and (_jump_is_safe(look, room) or not _standing_is_safe()):
+				jump = true
+				_target_x = pos.x + look * room
+			else:
+				move = 0.0 if _standing_is_safe() else -look
 		elif _hazard_ahead(look) and [90.0, 150.0, 210.0, 260.0].all(func(d): return _floor_ahead(look, d)):
 			# Enemies move: only jump if the jump (and landing) won't run into
 			# one; otherwise wait for a better moment, unless waiting is worse.
@@ -134,6 +150,11 @@ func update(delta: float) -> Dictionary:
 			else:
 				move = 0
 	else:
+		# Bounced off someone: come down here instead of going back
+		if player.velocity.y < -200.0 and _last_fall > 50.0:
+			_target_x = pos.x + _last_dir * 16.0
+			_target_y = INF
+			_target_body = null
 		if is_instance_valid(_target_body):
 			var middle = _target_body.global_position.x + (_target_body.tiles * 8 if "tiles" in _target_body else 0)
 			move = signf(middle - pos.x) if absf(middle - pos.x) > 4 else 0.0
@@ -141,6 +162,8 @@ func update(delta: float) -> Dictionary:
 			move = signf(_target_x - pos.x) if absf(_target_x - pos.x) > 4 else 0.0
 			if _target_y != INF and pos.y > _target_y - 2 and player.velocity.y < 0 and not _clear_above(pos.x + move * 10, 30.0):
 				move = 0.0
+
+	_last_fall = 0.0 if player.is_on_floor() else player.velocity.y
 
 	# Being a bit human: sometimes jump a moment late
 	if jump and not _careful_jump and randf() < (1.0 - skill) * 0.5 and _late_jump_left <= 0.0:
@@ -189,7 +212,7 @@ func _enter_level(level: Node) -> void:
 	_cache.clear()
 	_best_progress = 0.0
 	_last_progress_msec = Time.get_ticks_msec()
-	for kind in ["Spikes", "RetractableSpikes", "TrapButton", "Saw", "Crusher", "Balloon"]:
+	for kind in ["Spikes", "RetractableSpikes", "TrapButton", "Saw", "Crusher", "Balloon", "FallingPlatform"]:
 		_cache[kind] = level.find_children("*", kind, true, false)
 
 # --- Sensing -----------------------------------------------------------------
@@ -212,6 +235,31 @@ func _course_target(ahead: float) -> Vector2:
 func _floor_ahead(dir: float, dist := 12.0) -> bool:
 	return not _ray(player.global_position + Vector2(dir * dist, -4), player.global_position + Vector2(dir * dist, 40)).is_empty()
 
+# Stepping down a big step: will there be someone where we land?
+func _drop_is_safe(dir: float) -> bool:
+	var pos = player.global_position
+	var hit = _ray(pos + Vector2(dir * 14, -4), pos + Vector2(dir * 14, 70))
+	if hit.is_empty() or hit.position.y < pos.y + 20:
+		return true
+	var now = RaceManager.race_time()
+	var enemies = _enemies_near(220.0)
+	var t := 0.0
+	while t < 0.38:
+		var x = pos.x + dir * Player.SPEED * _pace * t
+		for e in enemies:
+			var at = e.global_position_at(now + t)
+			if e.harmful_at(now + t) and absf(at.x - x) < e.body_width * 0.5 + 8.0 and at.y > pos.y and at.y < hit.position.y + 8:
+				return false
+		t += 0.05
+	return true
+
+# How far the floor goes on (up to 270 px)
+func _edge_ahead(dir: float) -> float:
+	for d in range(12, 270, 8):
+		if not _floor_ahead(dir, d) and not _solid_at(player.global_position + Vector2(dir * d, -8)):
+			return d
+	return INF
+
 # Somewhere to land going forward at about the same height or lower
 func _landing(dir: float, max_dist := 220) -> Dictionary:
 	# Only timed effects change jump range. Coins affect ground speed.
@@ -228,10 +276,25 @@ func _landing(dir: float, max_dist := 220) -> Dictionary:
 		# or a platform that's already giving way (wait until it comes back)
 		if hit.collider is MovingPlatform and hit.collider.travel.y != 0:
 			return {}
-		if hit.collider is FallingPlatform and not hit.collider.is_steady():
+		if hit.collider is FallingPlatform and not _plank_holds(hit.collider, dir):
 			return {}
+		# Nor onto a crocodile about to open its mouth
+		if hit.collider is Croc:
+			var now = RaceManager.race_time()
+			if not hit.collider.is_shut_between(now, now + 1.3):
+				return {}
 		return {"x": hit.position.x + dir * 14, "body": hit.collider}
 	return {}
+
+# A plank to jump to now. Before setting foot on a bridge, the ones after it
+# have to be there too
+func _plank_holds(plank: FallingPlatform, dir: float) -> bool:
+	if not plank.holds_for(0.9):
+		return false
+	var on_bridge = player.get_slide_collision_count() > 0 and player.get_last_slide_collision().get_collider() is FallingPlatform
+	return on_bridge or _cache.get("FallingPlatform", []).all(func(p):
+		var ahead = (p.global_position.x - plank.global_position.x) * dir
+		return ahead <= 0 or ahead > 400 or absf(p.global_position.y - plank.global_position.y) > 80 or p.holds_for(0.9))
 
 func _clear_above(x: float, height := 70.0) -> bool:
 	for off in [-7.0, 0.0, 7.0]:
@@ -283,7 +346,7 @@ func _hazard_ahead(dir: float) -> bool:
 		var d = (b.global_position.x - pos.x) * dir
 		if d > 0 and d < 110 and absf(b.global_position.y - pos.y) < 40: return true
 	for e in player.get_tree().get_nodes_in_group("enemy"):
-		# Ghosts, bees, sparks...: wait for them (_enemy_on_path); fireballs: timed gap jumps
+		# Ghosts, bees, coconuts...: wait for them (_enemy_on_path); fireballs: timed gap jumps
 		if not e.is_alive() or e.wait_for_it or e is Fireball: continue
 		if e is Bat and pos.y - e.global_position.y > 30: continue
 		var reach = e.warning_distance if e.warning_distance > 0 else (60.0 if not e.stompable else 44.0)
@@ -304,7 +367,8 @@ func _safe_landing_before_spikes(dir: float) -> float:
 			nearest = minf(nearest, ahead)
 	return pos.x + dir * (nearest - 44) if nearest < INF else INF
 
-func _jump_is_safe(dir: float) -> bool:
+# (landing: how far the jump goes, if it's one that stops at a spot)
+func _jump_is_safe(dir: float, landing := INF) -> bool:
 	var pos = player.global_position
 	var now = RaceManager.race_time()
 	var speed = Player.SPEED * RaceManager.speed_factor(player.name.to_int(), false)
@@ -312,7 +376,7 @@ func _jump_is_safe(dir: float) -> bool:
 	var enemies = _enemies_near(320.0)
 	var t := 0.0
 	while t < 0.9:
-		var x = pos.x + dir * speed * t
+		var x = pos.x + dir * minf(speed * t, landing)
 		var vy = Player.JUMP_VELOCITY + gravity * t
 		# Back on the floor (about the same height) once the arc comes down
 		var y = minf(pos.y + Player.JUMP_VELOCITY * t + 0.5 * gravity * t * t, pos.y)
@@ -320,11 +384,11 @@ func _jump_is_safe(dir: float) -> bool:
 			if not e.harmful_at(now + t):
 				continue
 			var at = e.global_position_at(now + t)
-			if absf(at.x - x) < 13 and y > at.y - e.body_height - 2 and y - 14 < at.y:
+			if absf(at.x - x) < e.body_width * 0.5 + 6.0 and y > at.y - e.body_height - 2 and y - 14 < at.y:
 				if e.stompable and vy > 50 and y < at.y - 1:
 					continue
 				return false
-		t += 1.0 / 30.0
+		t += 1.0 / 60.0
 	return true
 
 # Standing still for a moment, would an enemy run into us?
@@ -335,7 +399,7 @@ func _standing_is_safe(duration := 0.6) -> bool:
 		var t := 0.0
 		while t < duration:
 			var at = e.global_position_at(now + t)
-			if e.harmful_at(now + t) and absf(at.x - pos.x) < 14 and at.y > pos.y - 16 and at.y - e.body_height < pos.y:
+			if e.harmful_at(now + t) and absf(at.x - pos.x) < e.body_width * 0.5 + 7.0 and at.y > pos.y - 16 and at.y - e.body_height < pos.y:
 				return false
 			t += 0.05
 	return true
@@ -345,7 +409,7 @@ func _enemies_near(distance: float) -> Array:
 	return player.get_tree().get_nodes_in_group("enemy").filter(func(e): return e.is_alive() \
 		and not e is Fireball and absf(e.global_position.x - pos.x) < distance and absf(e.global_position.y - pos.y) < 120)
 
-# A ghost, a bee, a spark... will be where we're about to run: wait until it isn't
+# A ghost, a bee, a coconut... will be where we're about to run: wait until it isn't
 func _enemy_on_path(dir: float) -> bool:
 	var pos = player.global_position
 	var now = RaceManager.race_time()
@@ -354,7 +418,7 @@ func _enemy_on_path(dir: float) -> bool:
 		if not e.wait_for_it:
 			continue
 		var d = (e.global_position.x - pos.x) * dir
-		if d < -24 or d > 110:
+		if d < -24 or d > (200 if e is Shot else 110):
 			continue
 		var t := 0.0
 		while t < 0.7:

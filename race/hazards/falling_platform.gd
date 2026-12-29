@@ -21,6 +21,7 @@ enum State { IDLE, SHAKING, FALLING }
 
 var _state := State.IDLE
 var _origin: Vector2
+var _shaking_since := 0
 
 @onready var collision: CollisionShape2D = $CollisionShape2D
 @onready var trigger: Area2D = $Trigger
@@ -49,6 +50,11 @@ func _update_shape() -> void:
 func is_steady() -> bool:
 	return _state == State.IDLE
 
+## Bots: will it still hold someone this many seconds from now?
+func holds_for(seconds: float) -> bool:
+	return _state == State.IDLE or (_state == State.SHAKING \
+		and (Time.get_ticks_msec() - _shaking_since) / 1000.0 + seconds < shake_time)
+
 func _on_trigger_body_entered(body: Node2D) -> void:
 	# The server sees every player, so it decides when the platform falls
 	if multiplayer.is_server() and body is Player and _state == State.IDLE:
@@ -59,6 +65,7 @@ func _fall() -> void:
 	if _state != State.IDLE:
 		return
 	_state = State.SHAKING
+	_shaking_since = Time.get_ticks_msec()
 	Sfx.play_at("crack", global_position)
 	var shake = create_tween()
 	for i in int(shake_time / 0.05):

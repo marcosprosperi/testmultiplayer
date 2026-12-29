@@ -49,4 +49,36 @@ En `tests/` hay guiones que juegan solos, sin ventana. Sirven para ver que un ca
       godot --headless --path . -s tools/tests/rope_race.gd -- physics
       godot --headless --path . -s tools/tests/rope_race.gd -- 14
 
+- **Los enemigos** contra un jugador de verdad: si lastiman, se aplastan o te hacen rebotar como deben.
+  El número es el nivel (0, 11 o 13).
+
+      godot --headless --path . -s tools/tests/enemies.gd -- 0
+
 El juego acepta `-- --port=N` para usar otro puerto (así corren varias partidas a la vez en la misma PC).
+
+## Cómo se diseña un nivel
+
+Cada nivel tiene **una idea propia** (los carneros, los cocodrilos, los muñecos de nieve...), en cuatro pasos:
+
+1. **Enseñar:** la idea aparece sola, donde equivocarse no cuesta casi nada.
+2. **Desarrollar:** la misma idea, más seguida o más difícil.
+3. **Dar vuelta:** mezclada con otra cosa, o sobre un pozo.
+4. **Examen:** todo junto antes de la meta.
+
+Entre tramos difíciles va uno tranquilo (monedas, bandera, cajas). `high_road` da dos caminos: abajo, con
+enemigos; arriba, más rápido y con premio, pero con huecos.
+
+| Enemigo | Qué te pregunta |
+| --- | --- |
+| Gallina (`hen`) | ¿Sabés pisar? |
+| Erizo (`spiky`) | ¿Sabés qué no se pisa? |
+| Carnero (`ram`) | Avisa, embiste y queda mareado: ¿cuándo pasás? |
+| Topo (`mole`) | Bajo tierra no lastima: ¿dónde va a salir? |
+| Araña (`spider`) | Baja y sube por su hilo: ¿pasás por abajo ahora? |
+| Caracol (`snail`) | Es un resorte: ¿lo usás para ir por arriba? |
+| Mono, muñeco de nieve, esqueleto, diablillo (`thrower`) | ¿Dónde va a caer lo que tira? |
+| Gólem (`golem`) | Levanta los puños y golpea: ¿saltás la onda? |
+| Cocodrilo (`hazards/croc`) | Es un escalón hasta que abre la boca |
+
+Un enemigo nuevo hereda de `Enemy` y calcula su posición solo con el reloj de la carrera (`patrol_offset(t)`):
+así no hace falta sincronizarlo y los bots pueden anticiparlo. Después se agrega en `enemy()` de `levelgen2.py`.

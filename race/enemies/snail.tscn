@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://race/enemies/snail.gd" id="1_snail"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_snail"]
+size = Vector2(18, 11)
+
+[node name="Snail" type="Area2D"]
+script = ExtResource("1_snail")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -6)
+shape = SubResource("RectangleShape2D_snail")

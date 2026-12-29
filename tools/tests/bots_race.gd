@@ -8,7 +8,8 @@ extends SceneTree
 ## (level index: 0 = the first level in Main.levels). Prints one RESULT line.
 ## No class names here: this script is compiled before the game's autoloads
 
-const TIME_LIMIT_SECONDS := 200
+## BOTS_TIME in the environment changes it
+var time_limit := int(OS.get_environment("BOTS_TIME")) if OS.has_environment("BOTS_TIME") else 200
 
 func say(message) -> void:
 	print("[t %.1f] " % (Time.get_ticks_msec() / 1000.0), message)
@@ -39,7 +40,7 @@ func _initialize() -> void:
 	var deaths := 0
 	# The host never moves, so the race has no time limit: whoever is in the
 	# finish order crossed the line by themselves
-	while times.size() < 7 and (Engine.get_physics_frames() - start) < TIME_LIMIT_SECONDS * Engine.physics_ticks_per_second:
+	while times.size() < 7 and (Engine.get_physics_frames() - start) < time_limit * Engine.physics_ticks_per_second:
 		await physics_frame
 		var elapsed = (Engine.get_physics_frames() - start) / float(Engine.physics_ticks_per_second)
 		for id in race.finish_order:

@@ -9,6 +9,7 @@ T = 16
 GROUND = {"day": 7, "sunset": 8, "night": 9, "forest": 10, "snow": 11, "volcano": 12, "sky": 13, "castle": 9, "cave": 9}
 STONE = 14
 GRASSY = ("grass", "snow", "volcano")
+THROWERS = ("monkey", "snowman", "skeleton", "imp")
 CEILING_GAP = 9 # rows between floor and ceiling in cave levels
 FLAG_EVERY = 1800  # px of route between checkpoint flags (at most, about)
 # The level never seems to end: ground goes this many rows down under every
@@ -43,7 +44,6 @@ class LevelBuilder:
         self.kill_zones = []        # (x_px, y_px, w_px)
         self.last_jump_hazard = -999  # column of the last thing you must jump over
         self.root_extra = ""
-        self.wide_spacing = False   # see enemies_run
         self.last_flag = 0.0        # route length at the last checkpoint flag
         self.stone_row = 7          # stone.png band: 7 grey (dungeon), 12 light (castle)
         self.margin = 1.0           # scales the flat runs between hazards (extreme levels: less)
@@ -260,77 +260,268 @@ class LevelBuilder:
             self.run(1, decor=False)
         self.run(8)
 
-    def enemies_run(self, kinds, length=40):
-        """Enemies patrolling a flat stretch, each in its own 18-tile slot so a
-        jump over one never lands on the next"""
+    # --- who's who -----------------------------------------------------------
+    def enemy(self, kind, col, room=6):
+        """Puts one enemy on the floor at `col`, with `room` tiles to its right
+        for itself. Returns how many of them it uses"""
+        rnd = self.rnd
+        x, y = self.px(col), self.row * T
+        phase = round(rnd.random(), 2)
+        tiles = min(room, rnd.randint(3, 6))
+        def put(scene, dx=0, dy=0, travel=tiles * T, **props):
+            self.node(scene.capitalize(), scene, x + dx, y + dy, travel=f"Vector2({travel}, 0)", phase=phase, **props)
+        if kind in THROWERS:
+            # Alone on the flat: throws at whoever is coming
+            return self.thrower(kind, col + 2, reach=min(8, room + 3)) or 3
+        if kind == "bat":
+            # High enough to run under; jumping under it is what hurts
+            put("bat", dy=-3 * T - 4, speed=50.0, bob=8.0)
+        elif kind == "bee":
+            # Flies in a circle that comes down to the floor: pass when it's up
+            radius = rnd.randint(20, 28)
+            put("bee", 8 + radius, -24, radius, speed=rnd.randint(70, 90))
+            return 4
+        elif kind == "ghost":
+            # Floats at head height; goes see-through every few seconds
+            put("ghost", dy=-2, speed=22.0, bob=4.0)
+        elif kind == "frog":
+            tiles = min(room, rnd.choice([4, 6]))
+            put("frog", travel=tiles * T)
+        elif kind == "penguin":
+            tiles = min(room, rnd.randint(6, 9))
+            put("penguin", travel=tiles * T, speed=rnd.randint(85, 100))
+        elif kind == "hawk":
+            # Zigzags down to head height and back up while it patrols
+            tiles = min(room, rnd.randint(6, 9))
+            put("hawk", dy=-10, travel=tiles * T, speed=55.0, dive=40.0, zig=40.0)
+        elif kind == "mace":
+            # Swings from the ceiling (stone levels), skimming the floor
+            self.node("Mace", "mace", self.px(col + 6) + 8, (self.row - CEILING_GAP + 1) * T,
+                      travel=f"Vector2({(CEILING_GAP - 1) * T - 12}, 0)", swing=round(rnd.uniform(0.8, 1.0), 2),
+                      period=round(rnd.uniform(2.2, 2.8), 1), phase=phase)
+            return 12
+        elif kind == "ram":
+            tiles = min(room, 11)
+            put("ram", travel=tiles * T, speed=rnd.randint(170, 190))
+        elif kind == "mole":
+            tiles = min(room // 3, 3) * 3
+            put("mole", 8, travel=tiles * T)
+        elif kind == "spider":
+            # Out on a branch (a little platform) where there's no ceiling
+            if self.grassy:
+                self.platforms.append((col, col + 2, self.row - 8))
+            self.node("Spider", "spider", self.px(col + 1) + 8, (self.row - 7) * T + 13,
+                      travel=f"Vector2(0, {7 * T - 17})", phase=phase)
+            return 3
+        elif kind == "snail":
+            put("snail", travel=min(room, 3) * T, speed=12.0)
+            return 3
+        elif kind == "golem":
+            self.node("Golem", "golem", self.px(col + 2), y, phase=phase)
+            return 5
+        elif kind == "hen":
+            put("hen", speed=35.0)
+        else:
+            put("spiky", speed=45.0)
+        return tiles
+
+    def thrower(self, who, col, reach=8, drop=0, arc=48.0, row=None, period=None, right=False):
+        """A thrower whose shots land `reach` tiles before it and `drop` rows
+        down (right: after it)"""
+        row = self.row if row is None else row
+        self.node("Thrower", "thrower", self.px(col) + 8, row * T, who=f'"{who}"',
+                  aim=f"Vector2({(reach if right else -reach) * T}, {drop * T})", arc=arc,
+                  period=period or round(self.rnd.uniform(2.2, 2.8), 1), air_time=1.1, phase=round(self.rnd.random(), 2))
+
+    # --- sections with enemies -----------------------------------------------
+    def enemies_run(self, kinds, space=15):
+        """Enemies on the flat, `space` tiles from where one's ground ends to
+        where the next one's begins (15: a jump over one never lands on the
+        next)"""
         self.safe_margin(8)
-        x0 = self.x
-        slot = 18
-        # wide_spacing: the next enemy starts 17 tiles after where this one's
-        # patrol ends (not just 18 after where it starts)
-        if not self.wide_spacing:
-            length = max(length, 14 + slot * len(kinds) + 2)
-            self.run(length)
-        cx = x0 + 14
+        self.run(12)
         for i, kind in enumerate(kinds):
-            if not self.wide_spacing:
-                cx = x0 + 14 + i * slot
-            patrol = self.rnd.randint(3, 6) * T
-            if kind == "bat":
-                # High enough to run under; jumping under it is what hurts
-                self.node("Bat", "bat", self.px(cx), (self.row - 3) * T - 4, travel=f"Vector2({patrol}, 0)",
-                          speed=50.0, phase=round(self.rnd.random(), 2), bob=8.0)
-            elif kind == "bee":
-                # Flies in a circle that comes down to the floor: pass when it's up
-                radius = self.rnd.randint(20, 28)
-                self.node("Bee", "bee", self.px(cx) + 8, self.row * T - 24, travel=f"Vector2({radius}, 0)",
-                          speed=round(self.rnd.uniform(70, 90)), phase=round(self.rnd.random(), 2))
-                patrol = radius
-            elif kind == "ghost":
-                # Floats at head height; goes see-through every few seconds
-                self.node("Ghost", "ghost", self.px(cx), self.row * T - 2, travel=f"Vector2({patrol}, 0)",
-                          speed=22.0, phase=round(self.rnd.random(), 2), bob=4.0)
-            elif kind == "frog":
-                patrol = self.rnd.randint(2, 4) * 32
-                self.node("Frog", "frog", self.px(cx), self.row * T, travel=f"Vector2({patrol}, 0)",
-                          phase=round(self.rnd.random(), 2))
-            elif kind == "penguin":
-                patrol = self.rnd.randint(6, 9) * T
-                self.node("Penguin", "penguin", self.px(cx), self.row * T, travel=f"Vector2({patrol}, 0)",
-                          speed=round(self.rnd.uniform(85, 100)), phase=round(self.rnd.random(), 2))
-            elif kind == "diamond":
-                # Bounces diagonally in a box over the floor: pass under it
-                # when it's high, or jump it when it's low
-                patrol = self.rnd.randint(5, 7) * T
-                self.node("Diamond", "diamond", self.px(cx), self.row * T, travel=f"Vector2({patrol}, {-self.rnd.choice([40, 48, 56])})",
-                          speed=round(self.rnd.uniform(60, 75)), phase=round(self.rnd.random(), 2))
-            elif kind == "hawk":
-                # Zigzags down to head height and back up while it patrols
-                patrol = self.rnd.randint(6, 9) * T
-                self.node("Hawk", "hawk", self.px(cx), self.row * T - 10, travel=f"Vector2({patrol}, 0)",
-                          speed=55.0, phase=round(self.rnd.random(), 2), dive=40.0, zig=40.0)
-            elif kind == "spark":
-                # Runs around a diamond-shaped track that touches the floor
-                radius = self.rnd.choice([28, 32, 36])
-                self.node("Spark", "spark", self.px(cx) + radius, self.row * T - radius - 1, travel=f"Vector2({radius}, 0)",
-                          speed=round(self.rnd.uniform(55, 70)), phase=round(self.rnd.random(), 2))
-                patrol = radius * 2
-            elif kind == "mace":
-                # Swings from the ceiling (stone levels), skimming the floor
-                patrol = 12 * T
-                self.node("Mace", "mace", self.px(cx + 6) + 8, (self.row - CEILING_GAP + 1) * T,
-                          travel=f"Vector2({(CEILING_GAP - 1) * T - 12}, 0)", swing=round(self.rnd.uniform(0.8, 1.0), 2),
-                          period=round(self.rnd.uniform(2.2, 2.8), 1), phase=round(self.rnd.random(), 2))
-            else:
-                scene = "slime" if kind == "slime" else "spiky"
-                self.node(kind.capitalize(), scene, self.px(cx), self.row * T, travel=f"Vector2({patrol}, 0)",
-                          speed=35.0 if kind == "slime" else 45.0, phase=round(self.rnd.random(), 2))
-            self.mark_jump(cx + patrol // T)
-            if self.wide_spacing:
-                cx += max(slot, patrol // T + 17)
-        if self.wide_spacing:
-            self.run(max(length, cx - x0))
+            used = self.enemy(kind, self.x, 11)
+            self.run(used, decor=False)
+            self.mark_jump(self.x)
+            self.run(space if i < len(kinds) - 1 else 9)
+
+    def valley(self, kinds, depth=2, width=15):
+        """Dips in the ground with someone living in each: drop onto them from
+        the edge, or wait for your moment"""
+        self.safe_margin(8)
+        self.run(4)
+        for kind in kinds:
+            self.row += depth
+            x0 = self.x
+            self.point(x0 + 1, self.row)    # the route goes over the edge, not through it
+            self.run(width, decor=False)
+            self.enemy(kind, x0 + 6, width - 10)
+            self.row -= depth
+            self.run(7)
+        self.mark_jump(self.x - 6)
+
+    def terraces(self, kinds, rise=3, width=17, up=True):
+        """Big steps up (or down) a hillside, one enemy on each"""
+        self.safe_margin(8)
+        self.run(5)
+        for kind in kinds:
+            self.row += -rise if up else rise
+            x0 = self.x
+            self.point(x0 + 1, self.row)
+            self.run(width, decor=False)
+            if kind:
+                self.enemy(kind, x0 + 6, width - 10)
+        self.mark_jump(self.x - 3)
+        self.run(5)
+
+    def islands(self, kinds, width=13, gaps=(4, 5), rises=(-1, 0, 1)):
+        """Islands over a pit, each with its owner (None: empty)"""
+        self.safe_margin()
+        self.run(3, decor=False)
+        start = self.row
+        for kind in kinds:
+            self.pit(self.rnd.randint(*gaps), rise=self.rnd.choice(rises), start=start)
+            x0 = self.x
+            self.run(width, decor=False)
+            if kind:
+                self.enemy(kind, x0 + 5, width - 8)
+        self.pit(4)
+        self.run(6, decor=False)
+        self.mark_jump(self.x)
+
+    def pit(self, gap, rise=0, start=None):
+        """Just the hole (with lava in the volcano) to a floor `rise` rows up"""
+        x0, before = self.x, self.row
+        self.row -= rise
+        if start is not None:
+            self.row = min(max(self.row, start - 3), start + 3)
+        low = max(before, self.row)
+        self.kill_under(x0, x0 + gap - 1, low)
+        if self.style == "volcano":
+            self.node("Lava", "lava", self.px(x0), low * T + 6, tiles=gap, depth=64.0)
+        self.x += gap
+        self.point(self.x + 1, self.row)
+
+    def bridge(self, planks=5, tiles=4, gap=3):
+        """An old bridge: every plank falls once you've stepped on it. Don't stop"""
+        self.safe_margin()
+        self.run(3, decor=False)
+        x0 = self.x
+        width = planks * tiles + (planks + 1) * gap
+        self.kill_under(x0, x0 + width - 1, self.row)
+        if self.style == "volcano":
+            self.node("Lava", "lava", self.px(x0), self.row * T + 6, tiles=width, depth=64.0)
+        for i in range(planks):
+            c = x0 + gap + i * (tiles + gap)
+            # (in the volcano no plank dips into the lava)
+            row = self.row - [0, 1, 1, 0, 0 if self.style == "volcano" else -1][i % 5]
+            self.node("Plank", "falling", self.px(c), row * T, tiles=tiles, shake_time=1.4 * self.margin ** 0.5, respawn_time=1.0)
+            self.point(c + tiles // 2, row)
+            self.coin(self.px(c + tiles // 2), row * T - 12)
+        self.x = x0 + width
+        self.run(5, decor=False)
+        self.mark_jump(self.x)
+
+    def crocs(self, count=4, gap=3):
+        """A pool with crocodiles for stepping stones. They open their mouths
+        one after another: go in right after the first one shuts it"""
+        self.safe_margin()
+        self.run(4, decor=False)
+        x0 = self.x
+        width = count * 3 + (count + 1) * gap
+        self.node("Pool", "lava", self.px(x0), self.row * T + 6, tiles=width, depth=64.0, water="true")
+        self.kill_under(x0, x0 + width - 1, self.row)
+        for i in range(count):
+            c = x0 + gap + i * (3 + gap)
+            self.node("Croc", "croc", self.px(c), self.row * T + 2, offset=round(i * 0.8, 1))
+            self.point(c + 1, self.row)
+        self.x = x0 + width
+        self.run(5, decor=False)
+        self.mark_jump(self.x)
+
+    def high_road(self, kinds, spring=False, box=True, space=15):
+        """Two ways: the ground, with `kinds` on it, or a road of platforms
+        above, faster and with a power-up, for whoever gets up there (two good
+        jumps, or off a snail's shell) and doesn't miss the gaps"""
+        self.safe_margin(8)
         self.run(6)
+        x0, row = self.x, self.row
+        if spring:
+            self.run(4, decor=False)
+            self.enemy("snail", self.x, 3)
+            self.run(5, decor=False)
+            self.mark_jump(self.x)
+            self.run(5)
+            first = self.x
+        else:
+            self.platforms.append((x0 + 3, x0 + 6, row - 4))
+            self.run(12)
+            first = self.x - 2
+        self.run(6)
+        for i, kind in enumerate(kinds):
+            used = self.enemy(kind, self.x, 9)
+            self.run(used, decor=False)
+            self.mark_jump(self.x)
+            self.run(space if i < len(kinds) - 1 else 12)
+        # The road above, in stretches with gaps
+        c, end, n = first, self.x - 4, 0
+        while c + 4 < end:
+            length = min(self.rnd.randint(7, 10), end - c)
+            self.platforms.append((c, c + length - 1, row - 8))
+            self.coins_row(c + 1, c + length - 2, row - 8, step=2)
+            if box and n == 1:
+                self.node("ItemBox", "item_box", self.px(c + length // 2) + 8, (row - 8) * T - 12)
+            c += length + self.rnd.randint(4, 6)
+            n += 1
+
+    def hill(self, who, steps=3):
+        """Up a hill with someone at the top throwing things down it"""
+        self.safe_margin(8)
+        self.run(12)
+        for _ in range(steps):
+            self.row -= 2
+            self.run(6, decor=False)
+        top = self.x
+        self.run(12, decor=False)
+        self.thrower(who, top + 5, reach=5 + steps * 6 - 2, drop=steps * 2, arc=72.0)
+        self.mark_jump(top + 7)
+
+    def across(self, who, width=7):
+        """A pit with someone on the far side throwing over it"""
+        self.safe_margin()
+        self.run(4, decor=False)
+        self.pit(width)
+        x0 = self.x
+        self.run(14, decor=False)
+        self.thrower(who, x0 + 9, reach=width + 12, arc=56.0)
+        self.mark_jump(x0 + 11)
+
+    def perch(self, who, count=1):
+        """Throwers up on ledges over the road: run through, or hop up and
+        squash them"""
+        self.safe_margin(8)
+        self.run(10)
+        for i in range(count):
+            c = self.x + 5
+            self.platforms.append((c, c + 3, self.row - 5))
+            self.thrower(who, c + 1, reach=7, drop=5, arc=20.0, row=self.row - 5, period=2.6)
+            self.coins_row(c - 4, c + 6, self.row, step=2)
+            self.run(18, decor=False)
+        self.mark_jump(self.x - 6)
+
+    def golem(self, helpers=()):
+        """The guardian: jump its waves, then over it (its head is a step up to
+        the coins)"""
+        self.safe_margin(10)
+        self.run(16, decor=False)
+        self.enemy("golem", self.x)
+        for i in range(3):
+            self.coin(self.px(self.x + 1 + i), (self.row - 8) * T)
+        self.run(5, decor=False)
+        self.mark_jump(self.x)
+        self.run(15, decor=False)
+        self.mark_jump(self.x - 3)
 
     def saw_run(self, length=24):
         self.safe_margin(8)
@@ -649,7 +840,6 @@ color = {rnd.choice(colors)}''')
             "crusher": "res://race/hazards/crusher.tscn",
             "fan": "res://race/hazards/fan.tscn",
             "button": "res://race/hazards/trap_button.tscn",
-            "slime": "res://race/enemies/slime.tscn",
             "spiky": "res://race/enemies/spiky.tscn",
             "bat": "res://race/enemies/bat.tscn",
             "frog": "res://race/enemies/frog.tscn",
@@ -657,10 +847,10 @@ color = {rnd.choice(colors)}''')
             "bee": "res://race/enemies/bee.tscn",
             "fireball": "res://race/enemies/fireball.tscn",
             "penguin": "res://race/enemies/penguin.tscn",
-            "diamond": "res://race/enemies/diamond.tscn",
             "hawk": "res://race/enemies/hawk.tscn",
-            "spark": "res://race/enemies/spark.tscn",
             "mace": "res://race/enemies/mace.tscn",
+            **{k: f"res://race/enemies/{k}.tscn" for k in ("hen", "ram", "mole", "spider", "snail", "thrower", "golem")},
+            "croc": "res://race/hazards/croc.tscn",
             "ice": "res://race/hazards/ice_zone.tscn",
             "item_box": "res://race/powerups/item_box.tscn",
             "torch": "res://race/decor/torch.tscn",

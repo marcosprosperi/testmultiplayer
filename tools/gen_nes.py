@@ -119,31 +119,6 @@ runner = ([art(HEAD + BODY + LEGS["idle"].split())]
       + [art(HEAD + JUMP_ARMS + LEGS["jump"].split())])
 strip("runner", [outlined(f) for f in runner])
 
-strip("slime", [art(r.split()) for r in ("""
-.....KKKKKK.....
-...KKllggggKK...
-..KllgggggggdK..
-..KlggWWgWWgdK..
-.KlgggWKgWKggdK.
-.KggggWKgWKggdK.
-.KgggggggggggdK.
-KgggggKKKKggggdK
-KgggggggggggdddK
-.KKKKKKKKKKKKKK.""", """
-................
-....KKKKKKKK....
-..KKllggggggKK..
-.KllgggggggggdK.
-KllgggWWgWWgggdK
-KlggggWKgWKgggdK
-KgggggWKgWKgggdK
-KggggggggggggddK
-KgggggKKKKgggddK
-.KKKKKKKKKKKKKK.""", """
-.KKKKKKKKKKKKKK.
-KKllggggggggddKK
-KKKKKKKKKKKKKKKK""")])
-
 strip("spiky", [art(r.split()) for r in ("""
 .....K...K......
 ..K.KsK.KsK.K...
@@ -517,66 +492,446 @@ KbbKKKKKKKooooooKKK.
 KooooooooooooooooooK
 KKKKKKKKKKKKKKKKKKKK""")])
 
-def gem(turn):
-    n = 24
-    img = Image.new("RGBA", (n, n))
-    c = (n - 1) / 2
-    for k in range(4):
-        a = turn + k * math.tau / 4
-        for i in range(60, 118):
-            for w in range(-12, 13):
-                r, side = i / 10, w / 10 * (118 - i) / 40
-                x, y = c + math.cos(a) * r - math.sin(a) * side, c + math.sin(a) * r + math.cos(a) * side
-                img.putpixel((round(x), round(y)), K if abs(w) > 7 or i > 106 else WHITE)
-    img.alpha_composite(art("""
-......KK......
-.....KWWK.....
-....KWWaaK....
-...KWWaaaaK...
-..KWWaaaaaaK..
-.KWKKaaaKKaAK.
-KWaKKaaaKKaAAK
-KaaKKaaaKKAAAK
-.KaaaaaaaAAAK.
-..KaaaaaAAAK..
-...KaaaAAAK...
-....KaAAAK....
-.....KAAK.....
-......KK......""".split()), (5, 5))
-    return img
-strip("diamond", [gem(0), gem(math.pi / 8), gem(math.pi / 4), gem(math.pi * 3 / 8)])
+# --- Characters: each one is somebody, and its drawing says what it does ------
 
-strip("spark", [art(r.split()) for r in ("""
-K......KK......K
-KyK...KyyK...KyK
-.KyK.KyyK...KyK.
-..KyKKKyKKKKyK..
-...KyyyyyyyyK...
-...KyyWWWWyyK...
-KKKKyWKWWKWyK...
-KyyyyWKWWKWyyyyK
-...KyWWWWWWyKKKK
-...KyyWWWWyyK...
-...KyyyyyyyyK...
-..KyKKKKyKKKyK..
-.KyK...KyyK.KyK.
-KyK...KyyK...KyK
-K......KK......K""", """
-......K..K......
-.....KyKKyK.....
-.KK..KyK.KyK.KK.
-.KyKKKyKKKyKKyK.
-..KyyyyyyyyyyK..
-...KyyWWWWyyK...
-KKKKyWKWWKWyKKKK
-KyyyyWKWWKWyyyyK
-KKKKyWWWWWWyKKKK
-...KyyWWWWyyK...
-..KyyyyyyyyyyK..
-.KyKKyKKKyKKKyK.
-.KK.KyK.KyK..KK.
-.....KyKKyK.....
-......K..K......""")])
+# Hen: walks about, minding her own business
+HEN = """
+..........KrK...
+.........KrrrK..
+.........KWWWWK.
+KKK.....KWWWKWK.
+KWWK...KKWWWKWoK
+KWWWKKKWWWWWWWoK
+KWWWWWWWWWWWWKrK
+KWWWssssWWWWWKK.
+.KWWWssWWWWWWK..
+.KsWWWWWWWWWsK..
+..KssWWWWWssK...
+...KKKKKKKKK....""".split()
+strip("hen", [art(HEN + "....KoK.KoK..... ...KooK.KooK....".split()),
+              art(HEN + ".....KoKoK...... .....KooKoK.....".split()),
+              art("""
+.KKKKKKKKKKKKKK.
+KWWWWsssssWWWroK
+KKKKKKKKKKKKKKKK""".split())])
+
+# Ram: paws the ground, then charges head down; sees stars when it's done
+RAM = """
+.................KKKK...
+......KKKKKKK...KttttK..
+...KKKWWsWWWWKKKtKKKttK.
+..KWWWWWWWWsWWWKtKttKtK.
+.KWWsWWWWWWWWWWKtKKtKtKK
+KKWWWWWWsWWWWWWWKtttKbbK
+KWWWWWWWWWWsWWWWWKKKbKbK
+KsWWWsWWWWWWWWWWWKbbbbbK
+KssWWWWWWWsWWWWsWKbbbbbK
+.KssssWWWWWWWWsssKKbbKK.
+..KKsssssssssssKK..KK...""".split()
+strip("ram", [
+    art(RAM + "....KbK.KbK.KbKKbK...... ....KbK.KbK.KbKKbK...... ....KKK.KKK.KKKKKK......".split()),
+    art(RAM + "...KbK..KbKKbK..KbK..... ..KbK...KKKKbK...KbK.... ..KK......KKK....KK.....".split()),
+    art(["." * 24, "." * 24] + RAM[:-1] + "..KKsssssssssssKK..KK... .KbKKbK.....KbKKbK...... KKK.KK......KK..KKK.....".split()),
+    art(["." * 24, "." * 24] + RAM[:-1] + "..KKsssssssssssKK..KK... ....KbKbK..KbKbK........ .....KKKK...KKKK........".split()),
+    art("""
+.KKKKKKKKKKKKKKKKKKKKKK.
+KWWWWWsWWWWWsWWWWttttbbK
+KKKKKKKKKKKKKKKKKKKKKKKK""".split())])
+
+# Mole: a travelling mound of earth, then a head with a miner's helmet
+strip("mole", [art(r.split()) for r in ("""
+......KKKK......
+....KKoobbKK....
+..KKobboobboKK..
+KKoobbbbobbbooKK""", """
+.......KK.......
+....KKKobKKK....
+.KKKboobbbooKKK.
+KobbobbbobbbobbK""", """
+......KKKK......
+....KKGGGGKK....
+...KGGGWWGGGK...
+..KGGGKWWKGGGK..
+..KKKKKKKKKKKK..
+..KbKKbbbbKKbK..
+..KbKWKbbKWKbK..
+.KbbbbKppKbbbbK.
+.KbbttKppKttbbK.
+.KbbtttKKtttbbK.
+KtKbbKWWWWKbbKtK
+KtKbbbKKKKbbbKtK
+KtKbbbbbbbbbbKtK
+.KKbbbbbbbbbbKK.
+KKoobbbbobbbooKK""", """
+......KKKK......
+....KKGGGGKK....
+...KGGGWWGGGK...
+..KGGGKWWKGGGK..
+..KKKKKKKKKKKK..
+.KKbKKbbbbKKbKK.
+KtKbKWKbbKWKbKtK
+KtKbbbKppKbbbKtK
+KtKbttKppKttbKtK
+.KbbtttKKtttbbK.
+..KbbKWWWWKbbK..
+..KbbbKKKKbbbK..
+..KbbbbbbbbbbK..
+..KbbbbbbbbbbK..
+KKoobbbbobbbooKK""", """
+.KKKKKKKKKKKKKK.
+KGGGGWWGGbbbbttK
+KKKKKKKKKKKKKKKK""")])
+
+# Spider: comes down its thread, and back up
+strip("spider", [art(r.split()) for r in ("""
+.......KK.......
+..KK..KuuK..KK..
+.KuuKKvvvvKKuuK.
+KuKKuvvvvvvuKKuK
+KK.KvvuvvuvvK.KK
+.KKuvvvvvvvvuKK.
+KuKKvWWvvWWvKKuK
+KuKKvWKvvKWvKKuK
+KKuuvvvvvvvvuuKK
+.KKKKvKWWKvKKKK.
+KuK..KWKKWK..KuK
+KuK...KKKK...KuK
+KK............KK""", """
+.......KK.......
+......KuuK......
+.KKKKKvvvvKKKKK.
+KuuuuvvvvvvuuuuK
+KuKKvvuvvuvvKKuK
+KuKuvvvvvvvvuKuK
+KKuKvWWvvWWvKuKK
+KuKKvWKvvKWvKKuK
+KuKuvvvvvvvvuKuK
+KKKuKvKWWKvKuKKK
+.KuKKKWKKWKKKuK.
+.KuK..KKKK..KuK.
+..KK........KK..""", """
+.KKKKKKKKKKKKKK.
+KuvvuvvWWvvuvvuK
+KKKKKKKKKKKKKKKK""")])
+
+# Snail: her shell is a spring
+strip("snail", [art(r.split()) for r in ("""
+......KKKKKKK...........
+....KKaaaaaaaKK....KK.KK
+...KaaaWWWWaaaaK..KyKKyK
+..KaaWWaaaaWaaaaK.KyKKyK
+..KaWaaaKKaaWaaAK.KKKKKK
+..KaWaaKWaKaWaaAKKyyKyyK
+..KaWaaKaaKaWaaAKyyyKyyK
+..KaaWaaKKaaWaAAKyyyyyyK
+..KAaaWWWWWWaaAAKyyyyKyK
+.KKAAaaaaaaaaAAKyyyyyKK.
+KyyKAAAAAAAAAAKyyyyyyK..
+KyyyKKKKKKKKKKyyyyyoK...
+.KKKKKKKKKKKKKKKKKKK....""", """
+......KKKKKKK...........
+....KKaaaaaaaKK.........
+...KaaaWWWWaaaaK...KK.KK
+..KaaWWaaaaWaaaaK.KyKKyK
+..KaWaaaKKaaWaaAK.KyKKyK
+..KaWaaKWaKaWaaAK.KKKKKK
+..KaWaaKaaKaWaaAKKyyKyyK
+..KaaWaaKKaaWaAAKyyyKyyK
+..KAaaWWWWWWaaAAKyyyyyyK
+..KAAaaaaaaaaAAKyyyyyKyK
+.KyKAAAAAAAAAAKyyyyyyKK.
+.KyyKKKKKKKKKKyyyyyoK...
+..KKKKKKKKKKKKKKKKKK....""", """
+...KKKKKKKKKKKKKK.......
+..KaaWWWWWWWWaaaAK......
+..KAaaaaaaaaaaaAAK.KK.KK
+.KKAAAAAAAAAAAAAKKKyKKyK
+KyyKKKKKKKKKKKKKyyyyyyyK
+.KKKKKKKKKKKKKKKKKKKKKK.""")])
+
+# The throwers: [resting, arm back, let go, flat]
+strip("monkey", [art(r.split()) for r in ("""
+.....KKKKKK.......
+....KbbbbbbK......
+..KKbbttttbbKK....
+.KttbtKttKtbttK...
+.KttbtKttKtbttK...
+..KKbttttttbKK....
+....KtKKKKtK......
+KK...KttttK.......
+KbK..KKKKKK.......
+.KbKKbbbbbbK......
+.KbKbbttttbbK.....
+..KKbbttttbbK.....
+..KbKbttttbKbK....
+...KKbbbbbbKK.....
+...KbbK..KbbK.....
+..KttKK..KKttK....
+..KKKK....KKKK....""", """
+KKKK.KKKKKK.......
+KbbKKbbbbbbK......
+KooKbbttttbbKK....
+.KbKbtKttKtbttK...
+.KbKbtKttKtbttK...
+.KbKbttttttbKK....
+..KbKtKrrKtK......
+KKKbbKttttK.......
+KbKKbKKKKKK.......
+.KbKKbbbbbbK......
+.KbKbbttttbbK.....
+..KKbbttttbbK.....
+...KKbttttbKbK....
+...KKbbbbbbKK.....
+...KbbK..KbbK.....
+..KttKK..KKttK....
+..KKKK....KKKK....""", """
+.....KKKKKK.......
+....KbbbbbbK......
+..KKbbttttbbKK....
+.KttbtKttKtbttK...
+.KttbtKttKtbttK...
+..KKbttttttbKK....
+....KtKrrKtK.KKKK.
+KK...KttttKKKbbttK
+KbK..KKKKKKbbbKKK.
+.KbKKbbbbbbbKK....
+.KbKbbttttbbK.....
+..KKbbttttbbK.....
+..KbKbttttbK......
+...KKbbbbbbKK.....
+...KbbK..KbbK.....
+..KttKK..KKttK....
+..KKKK....KKKK....""", """
+.KKKKKKKKKKKKKKKK.
+KbbbttKttKttbbbbbK
+KKKKKKKKKKKKKKKKKK""")])
+
+SNOW_TOP = """
+......KKKKKK......
+......KAAAAK......
+......KrrrrK......
+....KKKKKKKKKK....
+.....KWWWWWWK.....
+....KWKWWWKWWK....
+....KWKWWWKWWK....
+....KWWWooooooK...
+....KWWWWWWWsK....
+""".split()
+SNOW_BODY = """
+...KrrrrrrrrrrK...
+...KWWWWWWWrrKK...
+..KWWWWKWWWWrKsK..
+..KWWWWWWWWWWWsK..
+..KWWWWKWWWWWssK..
+..KsWWWWWWWWsssK..
+...KKKKKKKKKKKK...
+""".split()
+def snowman(sticks):
+    img = art(SNOW_TOP + SNOW_BODY)
+    for x, y in sticks:
+        img.putpixel((x, y), LETTERS["b"])
+    return img
+strip("snowman", [snowman([(2, 10), (1, 9), (0, 8), (15, 10), (16, 9), (17, 8)]),
+                  snowman([(2, 8), (2, 7), (1, 6), (1, 5), (0, 4), (2, 4), (15, 10), (16, 9), (17, 8)]),
+                  snowman([(2, 10), (1, 11), (0, 12), (15, 9), (16, 9), (17, 9), (17, 8)]),
+                  art("""
+.KKKKKKKKKKKKKKKK.
+KWWWKWKWoorrWWAAsK
+KKKKKKKKKKKKKKKKKK""".split())])
+
+SKULL = """
+.....KKKKKKK......
+....KWWWWWWWK.....
+....KWWWWWWWsK....
+....KWKKWKKWsK....
+....KWKKWKKWsK....
+....KWWWKWWWsK....
+.....KWWWWWsK.....
+.....KKWKWKK......""".split()
+RIBS = """
+....KKKKKKKK......
+...KWKWWWWKWK.....
+..KWKKKWWKKKWK....
+..KWKKWWWWKKWK....
+...KKKKWWKKKK.....
+....KWWWWWWK......
+....KWKKKKWK......
+....KWK..KWK......
+...KWWK..KWWK.....
+...KKKK..KKKK.....""".split()
+strip("skeleton", [art(SKULL + RIBS),
+                   art(["KKK" + SKULL[0][3:], "KWWK" + SKULL[1][4:], "KWWK" + SKULL[2][4:], ".KWK" + SKULL[3][4:], ".KWK" + SKULL[4][4:],
+                        ".KWK" + SKULL[5][4:], ".KWKK" + SKULL[6][5:], "..KWWK" + SKULL[7][6:]] + RIBS),
+                   art(SKULL[:-1] + [".....KKWKWKKKKKK..", "....KKKKKKKWWWWWK.", "...KWKWWWWWKKKKK.."] + RIBS[2:]),
+                   art("""
+.KKKKKKKKKKKKKKKK.
+KWWKWWKKWWKWWKWWWK
+KKKKKKKKKKKKKKKKKK""".split())])
+
+IMP = """
+..KK......KK......
+..KGK....KGK......
+..KGrKKKKrGK......
+...KrrrrrrK.......
+..KrKKrrKKrK......
+..KrGKrrKGrK......
+..KrrrrrrrrK......
+..KrKWKWKWrK......
+...KrKKKKrK.......""".split()
+IMP_BODY = """
+K...KKKKKK........
+KK.KrrrrrrKK......
+KrKKrtttrrKrK.....
+.KrKrtttrrKrK.....
+..KKrrrrrrKKK.....
+...KrrKKrrK.......
+...KrK..KrK.......
+..KKKK..KKKK......""".split()
+strip("imp", [art(IMP + IMP_BODY),
+              art(["KKK" + IMP[0][3:].replace("K", "K"), "KrKGK" + IMP[1][5:], "KrKGr" + IMP[2][5:], "KrrKr" + IMP[3][5:]] + ["K" + r[1:] for r in IMP[4:]] + IMP_BODY),
+              art(IMP + ["K...KKKKKKKKKK....", "KK.KrrrrrrrrrrK...", "KrKKrtttrrKKKK...."] + IMP_BODY[3:]),
+              art("""
+.KKKKKKKKKKKKKKKK.
+KGrrrKGrrGKrrrrrrK
+KKKKKKKKKKKKKKKKKK""".split())])
+
+# What they throw
+strip("coconut", [ball(11, [ORANGE, BROWN, (72, 20, 0, 255)])])
+strip("snowball", [ball(11, [WHITE, WHITE, (164, 228, 252, 255)])])
+strip("bone", [art(r.split()) for r in ("""
+.KK......KK.
+KWWK....KWWK
+KWWWKKKKWWWK
+.KWWWWWWWWK.
+KWWWKKKKWWsK
+KWWK....KWsK
+.KK......KK.""", """
+...KKKK...
+..KWWWWK..
+..KWWWWK..
+...KWWK...
+...KWWK...
+...KWWK...
+...KWWK...
+..KWWWWK..
+..KWssWK..
+...KKKK...""")])
+strip("flare", [art(r.split()) for r in ("""
+....KK......
+..KKrrKKK...
+.KrroorrrKK.
+KrooGGoorrrK
+KroGWWGoorK.
+KroGWWGorrrK
+KrooGGoorKK.
+.KrroorrK...
+..KKKKKK....""", """
+.....KKK....
+...KKrrrK...
+.KKrroorrKK.
+.KrooGGoorrK
+KroGWWGorrK.
+KroGWWGoorrK
+.KrooGGorKK.
+..KrroorK...
+...KKKKK....""")])
+
+# Golem: arms up means the floor is about to shake
+def golem(pose):
+    img = Image.new("RGBA", (48, 44))
+    light, mid, dark, moss = GRAY, GRAY_DARK, (76, 76, 88, 255), GREEN
+    def block(x0, y0, w, h):
+        for y in range(h):
+            for x in range(w):
+                if (x in (0, w - 1)) and (y in (0, h - 1)):
+                    continue
+                c = K if x in (0, w - 1) or y in (0, h - 1) else (light if x < 3 or y < 3 else (dark if x > w - 4 or y > h - 4 else mid))
+                img.putpixel((x0 + x, y0 + y), c)
+    drop = 3 if pose == 2 else 0
+    block(13, 36, 10, 8); block(25, 36, 10, 8)                  # feet
+    block(9, 17 + drop, 30, 21 - drop)                          # chest
+    if pose == 1:
+        block(1, 0, 11, 13); block(36, 0, 11, 13)               # fists up
+        block(3, 11, 8, 12); block(37, 11, 8, 12)
+    elif pose == 2:
+        block(2, 20, 8, 14); block(38, 20, 8, 14)
+        block(0, 31, 12, 13); block(36, 31, 12, 13)             # fists down
+    else:
+        block(2, 18, 9, 12); block(37, 18, 9, 12)
+        block(1, 27, 11, 11); block(36, 27, 11, 11)
+    block(14, 6 + drop, 20, 14)                                 # head
+    for ex in (18, 26):                                         # eyes that glow
+        for y in range(3):
+            for x in range(4):
+                img.putpixel((ex + x, 11 + drop + y), K if (x, y) == (0, 0) and ex == 26 or (x, y) == (3, 0) and ex == 18 else (RED if pose else GOLD))
+    for x in range(19, 29):
+        img.putpixel((x, 16 + drop), K)
+    for x, y in ((14, 8), (15, 7), (16, 7), (17, 7), (18, 8), (16, 8), (11, 19), (12, 19), (13, 20), (12, 20), (33, 19), (34, 19), (35, 20)):
+        img.putpixel((x, y + drop), moss)
+    for x, y in ((22, 25), (23, 26), (22, 27), (23, 28), (24, 29), (24, 30)):
+        img.putpixel((x, y + drop), K)
+    return img
+strip("golem", [golem(0), golem(1), golem(2)])
+strip("wave", [art(r.split()) for r in ("""
+.......KK...
+.....KKWsK..
+....KWWsxK..
+...KWWsxK...
+..KWWssxK.K.
+.KWWsssxKKsK
+KWWssssxxxxK
+KKKKKKKKKKKK""", """
+......KKK...
+....KKWWsK..
+...KWWWsxK..
+..KWWssxK...
+..KWsssxK...
+.KWWsssxxKK.
+KWWssssxxsxK
+KKKKKKKKKKKK""")])
+
+# Crocodile: his back is a step... while his mouth is shut
+def croc(pose):
+    img = Image.new("RGBA", (52, 34))
+    def put(rows, x, y):
+        img.alpha_composite(art(rows.split()), (x, y))
+    put("""
+.KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK.
+KdgglgggglgggglgggglgggglgggglgggglgggglgggglggggdK
+KdggggggggggggggggggggggggggggggggggggggggggggggggdK
+KddddttttttttttttttttttttttttttttttttttttttttttdddK
+.KKddttttttttttttttttttttttttttttttttttttttttddKKK.
+...KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK....""", 0, 24)
+    if pose == 2:      # open wide
+        put("""
+......KKKK........................
+....KKggggKKKK....................
+...KgggKKKggggKKKK................
+...KggKWWKgggglgggKKKK............
+...KggKWKKgggggggglgggKKKK........
+...KgggKKggggggggggggglgggKKK.....
+...KgKWKKWKKKWKKKWKKKWKKKWggK.....
+...KgKWK.KWK.KWK.KWK.KWK.KWK......
+...KgrKKrrKrrrKrrrKrrrKrrKK.......
+...KgrrrrrrrrrrrrrrrrrrrrK........
+...KgrrrrrrrrrrrrrrrrrrrrK........
+...KgrrKrrrKrrrKrrrKrrrKrrK.......
+...KgrKWKrKWKrKWKrKWKrKWKrK.......""", 9, 12)
+    else:
+        put("""
+.KKKK..
+KggggKK
+KgKKKgK
+KgKWKgK
+KgKKKgK""" if pose == 0 else """
+.KKKK..
+KggggKK
+KgWWWgK
+KgWrWgK
+KgWWWgK""", 6, 20)
+        put(".KWK.KWK.KWK.KWK.KWK. ..K...K...K...K...K..", 24, 29)
+    return img
+strip("croc", [croc(0), croc(1), croc(2)])
 
 def crusher(angry):
     body = [(252, 116, 96, 255), RED, BROWN] if angry else [GRAY, GRAY_DARK, (76, 76, 88, 255)]
@@ -789,6 +1144,11 @@ bbrrrrrrrrrrrrrr
 rrrrrrrrrrrrrrrr
 rrrrrbrrrrrrrrrr
 rrrrbbrrrrrrrrrr""")])
+_lava = Image.open(f"{OUT}/lava.png").convert("RGBA")
+_blue = lambda c: c if c in (K, WHITE) or not c[3] else ((164, 228, 252, 255) if c[1] > 180 else ((60, 188, 252, 255) if c[1] > 80 else (0, 88, 248, 255) if c[0] > 200 else (0, 0, 168, 255)))
+_lava.putdata([_blue(c) for c in _lava.getdata()])
+_lava.save(f"{OUT}/water.png")
+
 strip("ice", [art("""
 KKKKKKKKKKKKKKKK
 WWWWWWWWWWWWWWWW
