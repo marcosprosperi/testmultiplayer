@@ -232,10 +232,12 @@ func _refresh_level_rows() -> void:
 		return
 	if level_cards.get_child_count() != main.levels.size():
 		for child in level_cards.get_children():
+			level_cards.remove_child(child)
 			child.queue_free()
 		for i in main.levels.size():
 			level_cards.add_child(_make_level_card(i))
 	var chosen = _playlist()
+	%LevelsDoneButton.text = "Listo (%d)" % chosen.size()
 	for i in level_cards.get_child_count():
 		_update_level_card(level_cards.get_child(i), chosen.find(i))
 
@@ -244,12 +246,14 @@ func _refresh_level_rows() -> void:
 func _make_level_card(index: int) -> Button:
 	var info = main.levels[index]
 	var card = Button.new()
-	card.custom_minimum_size = Vector2(86, 54)
-	card.focus_mode = Control.FOCUS_NONE
+	card.custom_minimum_size = Vector2(64, 51)
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.clip_contents = true
+	card.focus_mode = Control.FOCUS_ALL
 	card.tooltip_text = "%s · %s" % [info.title, DIFFICULTY_TEXT[info.difficulty]]
 	card.pressed.connect(_on_level_card_pressed.bind(index))
 	var box = VBoxContainer.new()
-	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 5)
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 4)
 	box.add_theme_constant_override("separation", 1)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(box)
@@ -259,23 +263,32 @@ func _make_level_card(index: int) -> Button:
 	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	preview.show_level(info.scene)
 	box.add_child(preview)
-	var row = HBoxContainer.new()
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.add_child(row)
 	var title = Label.new()
 	title.text = info.title
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	title.add_theme_font_size_override("font_size", 8)
 	title.add_theme_color_override("font_color", Color.WHITE)
-	row.add_child(title)
+	box.add_child(title)
 	var difficulty = Label.new()
 	difficulty.text = DIFFICULTY_TEXT[info.difficulty]
 	difficulty.add_theme_font_size_override("font_size", 7)
 	difficulty.add_theme_color_override("font_color", DIFFICULTY_COLOR[info.difficulty])
-	row.add_child(difficulty)
+	difficulty.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var tag := StyleBoxFlat.new()
+	tag.bg_color = Color("#131939ed")
+	tag.set_corner_radius_all(3)
+	tag.content_margin_left = 3
+	tag.content_margin_right = 3
+	difficulty.add_theme_stylebox_override("normal", tag)
+	preview.add_child(difficulty)
+	difficulty.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE)
 	var badge = Label.new()
 	badge.name = "Badge"
-	badge.position = Vector2(-5, -6)
+	badge.position = Vector2(2, 2)
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge.add_theme_font_size_override("font_size", 8)
 	badge.custom_minimum_size = Vector2(15, 15)
 	badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -301,7 +314,7 @@ func _update_level_card(card: Button, order: int) -> void:
 	for state in ["normal", "pressed", "focus", "disabled"]:
 		card.add_theme_stylebox_override(state, style)
 	card.add_theme_stylebox_override("hover", hover)
-	card.modulate = Color.WHITE if chosen else Color(1, 1, 1, 0.55)
+	card.modulate = Color.WHITE if chosen else Color(0.83, 0.83, 0.9, 1.0)
 	var badge: Label = card.get_node("Badge")
 	badge.visible = chosen
 	badge.text = str(order + 1)
@@ -313,7 +326,6 @@ func _on_level_card_pressed(index: int) -> void:
 	elif chosen.size() > 1:
 		chosen.erase(index)
 	PlayersManager.set_playlist(chosen)
-	_refresh_level_rows()
 
 func _style_color_button(button: Button, color: Color, selected: bool, taken: bool) -> void:
 	var style = StyleBoxFlat.new()

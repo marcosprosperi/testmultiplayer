@@ -45,6 +45,7 @@ func _process(delta: float) -> void:
 		_podium.visible = false
 		_show_current()
 	visible = peek
+	showing = peek
 
 func _on_results_shown(results: Array, final: bool) -> void:
 	_final = final

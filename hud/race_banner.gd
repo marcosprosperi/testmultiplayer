@@ -3,7 +3,8 @@ class_name RaceBanner extends Control
 ## Big moments on screen: a card with the race number and the level's name
 ## before the start, and your place in huge letters when you cross the line
 
-const OUTLINE = Color(0.17, 0.11, 0.23)
+const ART := preload("res://ui/race_art.gd")
+const OUTLINE = ART.INK
 const TITLE_FONT = preload("res://ui/fonts/LilitaOne-Regular.ttf")
 const PODIUM = [Color("#ffd23f"), Color("#dfe6ee"), Color("#e0975a")]
 const DIFFICULTY = ["", "Fácil", "Medio", "Difícil", "¡Extremo!"]
@@ -58,12 +59,10 @@ func _draw_card() -> void:
 	var t = ease(_card, -2.2)
 	var center = Vector2(lerpf(-width, size.x / 2.0, t), size.y * 0.8)
 	var rect = Rect2(center - Vector2(width / 2.0, 30), Vector2(width, 60))
-	var style = StyleBoxFlat.new()
-	style.bg_color = Color(0.24, 0.17, 0.37, 0.95)
-	style.border_color = OUTLINE
-	style.set_border_width_all(3)
-	style.set_corner_radius_all(12)
-	draw_style_box(style, rect)
+	ART.plate(self, rect.grow(3), ART.GOLD, 12)
+	ART.plate(self, rect, ART.BLUE, 12)
+	ART.checks(self, rect.position + Vector2(14, 5), 5, 2, 4, 1)
+	ART.checks(self, rect.position + Vector2(width - 25, 5), 5, 2, 4, 1)
 	_text(font, race, Vector2(rect.position.x, rect.position.y + 14), rect.size.x, 9, Color(1, 1, 1, 0.75))
 	_text(TITLE_FONT, title, Vector2(rect.position.x, rect.position.y + 41), rect.size.x, 26, Color("#ffd23f"))
 	if difficulty != "":

@@ -244,7 +244,7 @@ theme_override_constants/separation = 5
 layout_mode = 2
 theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 4
-columns = 2
+columns = 4
 
 [node name="leftLabel" type="Label" parent="Panel/Margin/VBox/Pages/KeysPage/Grid"]
 layout_mode = 2
@@ -252,7 +252,7 @@ size_flags_horizontal = 3
 text = "Izquierda"
 
 [node name="leftKey" type="Button" parent="Panel/Margin/VBox/Pages/KeysPage/Grid"]
-custom_minimum_size = Vector2(110, 0)
+custom_minimum_size = Vector2(68, 0)
 layout_mode = 2
 focus_mode = 0
 text = "-"
@@ -263,7 +263,7 @@ size_flags_horizontal = 3
 text = "Derecha"
 
 [node name="rightKey" type="Button" parent="Panel/Margin/VBox/Pages/KeysPage/Grid"]
-custom_minimum_size = Vector2(110, 0)
+custom_minimum_size = Vector2(68, 0)
 layout_mode = 2
 focus_mode = 0
 text = "-"
@@ -271,10 +271,10 @@ text = "-"
 [node name="jumpLabel" type="Label" parent="Panel/Margin/VBox/Pages/KeysPage/Grid"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Saltar"
+text = "Salto / soga"
 
 [node name="jumpKey" type="Button" parent="Panel/Margin/VBox/Pages/KeysPage/Grid"]
-custom_minimum_size = Vector2(110, 0)
+custom_minimum_size = Vector2(68, 0)
 layout_mode = 2
 focus_mode = 0
 text = "-"
@@ -285,7 +285,29 @@ size_flags_horizontal = 3
 text = "Usar poder"
 
 [node name="use_itemKey" type="Button" parent="Panel/Margin/VBox/Pages/KeysPage/Grid"]
-custom_minimum_size = Vector2(110, 0)
+custom_minimum_size = Vector2(68, 0)
+layout_mode = 2
+focus_mode = 0
+text = "-"
+
+[node name="upLabel" type="Label" parent="Panel/Margin/VBox/Pages/KeysPage/Grid"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Acortar"
+
+[node name="upKey" type="Button" parent="Panel/Margin/VBox/Pages/KeysPage/Grid"]
+custom_minimum_size = Vector2(68, 0)
+layout_mode = 2
+focus_mode = 0
+text = "-"
+
+[node name="downLabel" type="Label" parent="Panel/Margin/VBox/Pages/KeysPage/Grid"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Alargar"
+
+[node name="downKey" type="Button" parent="Panel/Margin/VBox/Pages/KeysPage/Grid"]
+custom_minimum_size = Vector2(68, 0)
 layout_mode = 2
 focus_mode = 0
 text = "-"

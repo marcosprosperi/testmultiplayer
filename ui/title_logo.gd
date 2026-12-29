@@ -3,11 +3,10 @@ class_name TitleLogo extends Control
 
 ## Big cartoon title: one chunky letter per color, bouncing in a wave
 
-const COLORS = [Color("#ff5e5b"), Color("#ff9f1c"), Color("#ffd23f"), Color("#3bceac"),
-	Color("#41a6f6"), Color("#a86cf5"), Color("#ff6fb5")]
-const OUTLINE = Color(0.17, 0.11, 0.23)
+const COLORS = [Color("#ffdc32"), Color("#fff5ce"), Color("#ffdc32")]
+const OUTLINE = Color("#121a40")
 
-@export var text := "CARRERA":
+@export var text := "CARRERAS":
 	set(value):
 		text = value
 		_build()
@@ -15,11 +14,11 @@ const OUTLINE = Color(0.17, 0.11, 0.23)
 	set(value):
 		font = value
 		_build()
-@export var font_size := 54:
+@export var font_size := 49:
 	set(value):
 		font_size = value
 		_build()
-@export var bounce_height := 4.0
+@export var bounce_height := 2.5
 
 var _letters: Array[Label] = []
 var _time := 0.0
@@ -67,4 +66,4 @@ func _process(delta: float) -> void:
 	for i in _letters.size():
 		var wave = _time * 3.0 - i * 0.55
 		_letters[i].position.y = (size.y - _letters[i].size.y) / 2.0 - absf(sin(wave)) * bounce_height
-		_letters[i].rotation = sin(wave * 0.5) * 0.06
+		_letters[i].rotation = -0.07 + sin(wave * 0.5) * 0.025

@@ -30,7 +30,7 @@ func is_available() -> bool:
 
 # The server sees every player, so it decides who got it
 func _on_body_entered(body: Node2D) -> void:
-	if not multiplayer.is_server() or not body is Player or not is_available():
+	if not multiplayer.is_server() or not body is Player or not body.animated_sprite_2d.visible or not is_available():
 		return
 	if RaceManager.give_item(body.name.to_int()):
 		_taken.rpc(body.name.to_int())
@@ -49,13 +49,15 @@ func _draw() -> void:
 	if not Engine.is_editor_hint() and not is_available():
 		return
 	var t = Time.get_ticks_msec() / 1000.0
-	var bob = Vector2(0, sin(t * 3.0 + position.x * 0.05) * 1.5)
-	var rect = Rect2(Vector2(-SIZE, -SIZE) / 2.0 + bob, Vector2(SIZE, SIZE))
-	# Rainbow edge that keeps changing color
-	var edge = Color.from_hsv(fposmod(t * 0.4 + position.x * 0.002, 1.0), 0.7, 1.0)
-	draw_rect(rect.grow(1.5), OUTLINE)
-	draw_rect(rect, edge)
-	draw_rect(rect.grow(-2.0), Color(1, 0.98, 0.9, 0.9))
-	var theme = ThemeDB.get_project_theme()
-	var font = theme.default_font if theme and theme.default_font else ThemeDB.fallback_font
-	draw_string(font, rect.position + Vector2(3.0, 10.0), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, OUTLINE)
+	var center := Vector2(0, sin(t * 3.0 + position.x * 0.05) * 1.5)
+	var edge := Color.from_hsv(fposmod(t * 0.2 + position.x * 0.002, 1.0), 0.70, 1.0)
+	draw_set_transform(center, sin(t * 2.6) * 0.11)
+	draw_rect(Rect2(-8,-8,16,16), OUTLINE)
+	draw_rect(Rect2(-7,-7,14,14), edge)
+	draw_rect(Rect2(-6,-6,12,12), edge.darkened(0.52))
+	draw_colored_polygon(PackedVector2Array([Vector2(-6,-6),Vector2(6,-6),Vector2(-6,3)]),Color(1,1,1,0.3))
+	draw_line(Vector2(-6,-6),Vector2(3,-6),Color.WHITE,1)
+	var font := preload("res://ui/fonts/LilitaOne-Regular.ttf")
+	draw_string_outline(font, Vector2(-7,5), "?", HORIZONTAL_ALIGNMENT_CENTER, 14, 14, 2, OUTLINE)
+	draw_string(font, Vector2(-7,5), "?", HORIZONTAL_ALIGNMENT_CENTER, 14, 14, Color.WHITE)
+	draw_set_transform(Vector2.ZERO)

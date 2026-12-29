@@ -38,8 +38,19 @@ const NET_SNAP_DISTANCE = 48.0
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
 
 var name_label: Label
+const ROPE_HAND := Vector2(0, -10)
+var rope_length := 0.0
+var rope_goal := 0.0
+var rope_exit_velocity := Vector2.ZERO
+var rope_taut := false
+var rope_target := Vector2.ZERO
+var rope_anchor := Vector2.ZERO
 # Synced so everyone sees the speed lines
 var slipstream := false
+var _draft_left := 0.0
+var _draft_side := 0.0
+var _launch_window := 0.0
+var _launch_left := 0.0
 # Synced: where this player is on the screen of whoever moves it. The other
 # screens follow it smoothly (see _follow_net)
 var net_position := Vector2.ZERO:
@@ -125,11 +136,15 @@ func _physics_process(delta: float) -> void:
 		net_position = position
 		return
 
+	var course = RaceManager.current_level
+	var rope_level := is_instance_valid(course) and course.has_method("swing")
+	rope_target = Vector2.ZERO
+	rope_taut = false
 	if is_on_floor() && int(velocity.x) == 0:
 		animated_sprite_2d.play("idle")
 		
 	if not is_on_floor():
-		velocity += get_gravity() * delta
+		velocity += get_gravity() * delta * (0.62 if rope_level else 1.0)
 		animated_sprite_2d.play("jump")
 
 	# Frozen until the countdown ends; after the finish line the controls
@@ -138,17 +153,19 @@ func _physics_process(delta: float) -> void:
 	_safe_left = maxf(_safe_left - delta, 0.0)
 	_stun_left = maxf(_stun_left - delta, 0.0)
 
-	var bot_input = brain.update(delta) if brain else {}
+	var bot_input = brain.update(delta) if brain and not rope_level else {}
 	# Your keys don't move you while a menu is open over the race
 	var keys = brain == null and not Settings.menu_open
-	if keys and Input.is_action_just_pressed("use_item") and RaceManager.item_of(name.to_int()) != "" \
+	if keys and not frozen and Input.is_action_just_pressed("use_item") and RaceManager.item_of(name.to_int()) != "" \
 			and not ItemSlot.rolling:
 		RaceManager.request_use_item.rpc_id(1)
 	if is_on_floor():
 		_coyote_left = COYOTE_TIME
 	else:
 		_coyote_left -= delta
-	if bot_input.get("jump", false) or (keys and Input.is_action_just_pressed("jump")):
+	if rope_level:
+		_jump_buffer_left = 0.0
+	elif bot_input.get("jump", false) or (keys and Input.is_action_just_pressed("jump")):
 		_jump_buffer_left = JUMP_BUFFER
 	else:
 		_jump_buffer_left -= delta
@@ -179,6 +196,8 @@ func _physics_process(delta: float) -> void:
 	var direction := 0.0
 	if not frozen:
 		direction = bot_input.get("dir", 0.0) if brain else (Input.get_axis("left", "right") if keys else 0.0)
+	if rope_level and brain and not frozen:
+		direction = course.bot_direction(self)
 	if velocity.x > 0:
 		animated_sprite_2d.scale.x = 1 
 	elif velocity.x < 0:
@@ -186,26 +205,67 @@ func _physics_process(delta: float) -> void:
 	
 	
 		
-	slipstream = not frozen and _is_in_slipstream(direction)
+	# A short grace interval avoids flicker when another runner jumps.
+	if frozen or direction == 0 or signf(direction) != _draft_side:
+		_draft_left = 0.0
+	if not frozen and _is_in_slipstream(direction):
+		_draft_left = 0.18
+		_draft_side = signf(direction)
+	else:
+		_draft_left = maxf(0, _draft_left - delta)
+	slipstream = _draft_left > 0
+	# Tap forward during the last third of the final red light.
+	if RaceManager.state == RaceManager.State.COUNTDOWN and RaceManager.countdown_value == 1:
+		if keys and Input.is_action_just_pressed("right"):
+			_launch_window = 0.33
+	elif _launch_window > 0:
+		if not frozen and direction > 0:
+			_launch_left = 0.65
+			_show_fx.rpc(Fx.SPARKLE, global_position + Vector2(0, -6))
+			Sfx.play("turbo", -12.0)
+		_launch_window = 0
+	_launch_window = maxf(0, _launch_window - delta)
+	_launch_left = maxf(0, _launch_left - delta)
 	# Coins make you heavier (slower); the slipstream helps
 	var speed = SPEED * RaceManager.speed_factor(name.to_int(), is_on_floor())
-	if slipstream:
+	if _launch_left > 0 and direction > 0 and is_on_floor():
+		speed *= 1.25
+	elif slipstream:
 		speed *= SLIPSTREAM_BOOST
 
 	var on_ice = is_on_floor() and get_tree().get_nodes_in_group("ice").any(func(ice): return ice.overlaps_body(self))
-	if direction:
+	if rope_level:
+		speed *= 0.72
+	if rope_level and not frozen and course.swing(self, direction, delta):
+		_can_cut_jump = false
+		_coyote_left = 0.0
+		_jump_buffer_left = 0.0
+		animated_sprite_2d.play("jump")
+	elif rope_level and not frozen and not is_on_floor():
+		rope_anchor = Vector2.ZERO
+		# Steer in flight without braking a faster launch in the same direction.
+		if direction and velocity.x * signf(direction) < absf(direction * speed):
+			velocity.x = move_toward(velocity.x, direction * speed, 210.0 * delta)
+	elif direction:
+		rope_anchor = Vector2.ZERO
 		if on_ice:
 			velocity.x = move_toward(velocity.x, direction * speed, ICE_ACCEL * delta)
 		else:
 			velocity.x = direction * speed
-		animated_sprite_2d.play("run")
+		if is_on_floor():
+			animated_sprite_2d.play("run")
 	else:
+		rope_anchor = Vector2.ZERO
 		velocity.x = move_toward(velocity.x, 0, ICE_FRICTION * delta if on_ice else SPEED)
 
 	velocity.x += push.x
 	push = Vector2.ZERO
 	var rising = velocity.y < -100.0
 	move_and_slide()
+	# Move along the chord using normal collision handling, then keep the
+	# tangent at the end of the arc unless terrain changed our motion.
+	if rope_taut and get_slide_collision_count() == 0:
+		velocity = rope_exit_velocity
 	# A puff of dust when jumping off the floor and when landing
 	if _was_on_floor and not is_on_floor() and rising:
 		_show_fx.rpc(Fx.DUST, global_position)
@@ -244,7 +304,7 @@ func _is_in_slipstream(direction: float) -> bool:
 	if direction == 0 or is_bot():
 		return false
 	for other in get_tree().get_nodes_in_group("player"):
-		if other == self:
+		if other == self or not other.animated_sprite_2d.visible or RaceManager.has_finished(other.name.to_int()):
 			continue
 		var distance_ahead = (other.global_position.x - global_position.x) * signf(direction)
 		if distance_ahead > 8 and distance_ahead < SLIPSTREAM_RANGE \
@@ -254,8 +314,26 @@ func _is_in_slipstream(direction: float) -> bool:
 
 # Speed lines behind the player while in the slipstream
 func _draw() -> void:
+	if is_local() and rope_target != Vector2.ZERO and rope_anchor == Vector2.ZERO and not _dying:
+		var aim := to_local(rope_target)
+		for i in range(1, 5):
+			draw_circle(ROPE_HAND.lerp(aim, i * 0.2), 1.1, Color("99fff59c"))
+		draw_circle(aim, 6, Color("201733"))
+		draw_circle(aim, 4, Color("59ffdf"))
+		draw_circle(aim, 2, Color("201733"))
+	if rope_anchor != Vector2.ZERO and animated_sprite_2d.visible:
+		var end := to_local(rope_anchor)
+		var slack := clampf(rope_length - end.distance_to(ROPE_HAND), 0, 42)
+		var points := PackedVector2Array()
+		for i in 9:
+			var t := i / 8.0
+			points.append(ROPE_HAND.lerp(end, t) + Vector2.DOWN * (4 * t * (1 - t) * slack))
+		draw_polyline(points, Color("231932"), 4.0)
+		draw_polyline(points, Color("ffdf87"), 2.0)
+		draw_circle(end, 5, Color("201733"))
+		draw_circle(end, 3, Color("ffdf87"))
 	_draw_effects()
-	if not slipstream:
+	if not slipstream and _launch_left <= 0:
 		return
 	var back = -signf(animated_sprite_2d.scale.x)
 	var flicker = (Time.get_ticks_msec() / 60) % 3
@@ -317,7 +395,7 @@ func _update_name_visibility() -> void:
 
 ## Stepped on a banana peel: spin in place for a moment
 func slip() -> void:
-	if RaceManager.has_effect(name.to_int(), "star"):
+	if _dying or _safe_left > 0 or RaceManager.has_finished(name.to_int()) or RaceManager.has_effect(name.to_int(), "star"):
 		return
 	_stun_left = PowerUps.STUN_TIME
 	velocity.x = 0.0
@@ -375,7 +453,7 @@ func bounce() -> void:
 ## Losing sends the player back to the start of the level. A star or a
 ## shield saves you from traps and enemies, but not from falling (pit)
 func die(pit := false) -> void:
-	if not is_multiplayer_authority():
+	if not is_multiplayer_authority() or _dying or RaceManager.has_finished(name.to_int()):
 		return
 	var id = name.to_int()
 	if not pit:
@@ -387,12 +465,13 @@ func die(pit := false) -> void:
 			bounce()
 			Sfx.play_at("shield_break", global_position)
 			return
-	if _dying:
-		return
 	if is_local():
 		Sfx.play("death")
 	# Poof! Gone for a moment, then back at the flag (or the start)
 	_dying = true
+	slipstream = false
+	_launch_left = 0
+	rope_anchor = Vector2.ZERO
 	velocity = Vector2.ZERO
 	_set_gone.rpc(true)
 	_show_fx.rpc(Fx.POOF, global_position + Vector2(0, -8))
@@ -417,9 +496,19 @@ func _set_gone(gone: bool) -> void:
 
 ## Before the start: your grid slot. During the race: the back of the grid.
 func respawn() -> void:
+	rope_anchor = Vector2.ZERO
 	if not is_multiplayer_authority():
 		return
 	velocity = Vector2.ZERO
+	push = Vector2.ZERO
+	_stun_left = 0
+	_coyote_left = 0
+	_jump_buffer_left = 0
+	_can_cut_jump = false
+	_launch_window = 0
+	_launch_left = 0
+	_draft_left = 0
+	slipstream = false
 	if not RaceManager.has_spawn():
 		return
 	if RaceManager.can_move():

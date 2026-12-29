@@ -266,25 +266,32 @@ theme_override_colors/font_color = Color(1, 0.82, 0.25, 1)
 theme_override_colors/font_outline_color = Color(0.17, 0.11, 0.23, 1)
 theme_override_constants/outline_size = 6
 theme_override_fonts/font = ExtResource("3_title_font")
-theme_override_font_sizes/font_size = 18
-text = "¿Qué niveles jugamos?"
+theme_override_font_sizes/font_size = 16
+text = "Elegí las pistas"
 horizontal_alignment = 1
 
 [node name="Hint" type="Label" parent="LevelsPanel/Margin/VBox"]
 modulate = Color(1, 1, 1, 0.7)
 layout_mode = 2
 theme_override_font_sizes/font_size = 8
-text = "Tocá un nivel para sumarlo o sacarlo; el número es el orden en que se juegan"
+text = "Tocá las pistas en el orden en que querés correrlas. Volvé a tocar para quitar."
 horizontal_alignment = 1
 
-[node name="LevelCards" type="GridContainer" parent="LevelsPanel/Margin/VBox"]
+[node name="LevelScroll" type="ScrollContainer" parent="LevelsPanel/Margin/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 4
 size_flags_vertical = 3
-theme_override_constants/h_separation = 5
-theme_override_constants/v_separation = 6
-columns = 5
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="LevelCards" type="GridContainer" parent="LevelsPanel/Margin/VBox/LevelScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 0
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 4
+columns = 6
 
 [node name="Buttons" type="HBoxContainer" parent="LevelsPanel/Margin/VBox"]
 layout_mode = 2

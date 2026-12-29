@@ -14,6 +14,8 @@ class_name Main extends Node
 # Server only: indices into `levels` for this championship, and which one is on
 var playlist: Array = []
 var current_round := 0
+var _returning := false
+var _pending_stops: Array[int] = []
 
 func _ready() -> void:
 	# Every level in the list can be replicated to the clients
@@ -55,8 +57,20 @@ func default_playlist() -> Array:
 ## menu), everyone goes back to the lobby (still connected, with their name
 ## and color) to change things and play again
 func return_to_lobby() -> void:
-	if not multiplayer.is_server() or not PlayersManager.game_started:
+	if not multiplayer.is_server() or not PlayersManager.game_started or _returning:
 		return
+	_returning = true
+	# Remote owners send position snapshots. Stop them before despawning
+	# their nodes, otherwise the last packets reference a deleted path.
+	_pending_stops.assign(multiplayer.get_peers())
+	if not _pending_stops.is_empty():
+		_stop_snapshots.rpc()
+		var timeout := get_tree().create_timer(0.8)
+		while not _pending_stops.is_empty() and timeout.time_left > 0:
+			await get_tree().process_frame
+		if not multiplayer.has_multiplayer_peer() or not multiplayer.is_server():
+			_returning = false
+			return
 	for child in level_container.get_children():
 		level_container.remove_child(child)
 		child.queue_free()
@@ -65,6 +79,19 @@ func return_to_lobby() -> void:
 	RaceManager.end_championship()
 	PlayersManager.remove_bots()
 	PlayersManager.stop_game()
+	_returning = false
+
+@rpc("authority", "call_remote", "reliable")
+func _stop_snapshots() -> void:
+	for player in players.get_children():
+		if player.is_multiplayer_authority():
+			player.get_node("MultiplayerSynchronizer").public_visibility = false
+	_snapshots_stopped.rpc_id(1)
+
+@rpc("any_peer", "call_remote", "reliable")
+func _snapshots_stopped() -> void:
+	if multiplayer.is_server() and _returning:
+		_pending_stops.erase(multiplayer.get_remote_sender_id())
 
 func create_player(id: int) -> void:
 	if not multiplayer.is_server() or players.has_node(str(id)):

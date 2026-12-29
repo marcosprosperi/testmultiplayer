@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 152" width="640" height="608">
+<defs>
+ <linearGradient id="steel" x2="0.2" y2="1"><stop stop-color="#ffffff"/><stop offset=".55" stop-color="#e2f4ff"/><stop offset=".56" stop-color="#91baf4"/><stop offset="1" stop-color="#6378c6"/></linearGradient>
+ <linearGradient id="paint" x2=".18" y2="1"><stop stop-color="#ff8778"/><stop offset=".38" stop-color="#ff374b"/><stop offset=".73" stop-color="#de1348"/><stop offset=".74" stop-color="#a92756"/></linearGradient>
+ <linearGradient id="gold" x2=".2" y2="1"><stop stop-color="#fffaa8"/><stop offset=".45" stop-color="#ffda35"/><stop offset="1" stop-color="#ff8b14"/></linearGradient>
+</defs>
+<g stroke="#15193e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+ <!-- sprinting boots -->
+ <path fill="url(#steel)" d="M80 103L58 125 24 115 28 100 50 105 63 93Z"/>
+ <path fill="url(#paint)" d="M34 96L27 123Q7 119 10 112L14 92Q20 80 35 88L42 94Z"/>
+ <path fill="url(#gold)" d="M14 92L10 112Q9 117 15 118L21 91Q18 86 14 92Z"/>
+ <path fill="#15193e" d="M70 91Q50 122 96 120L115 108 102 94Z"/>
+ <path fill="url(#steel)" d="M85 111Q111 83 125 106L120 125 101 130 98 114Z"/>
+ <path fill="url(#paint)" d="M97 126L124 114 132 122Q147 116 150 131L110 146Z"/>
+ <path fill="url(#gold)" d="M108 139L149 125 152 133 110 147Z"/>
+ <path fill="none" stroke="#fff" stroke-width="3" d="M108 127L118 123"/>
+ <!-- far glove -->
+ <path fill="url(#steel)" d="M99 89L125 79 139 89Q131 108 103 107Z"/>
+ <path fill="url(#gold)" d="M118 85L125 68 144 71 150 82 143 94 129 95Z"/>
+ <!-- racing suit and cape -->
+ <path fill="url(#paint)" d="M75 66Q47 67 37 76L6 73 30 87 18 94Q54 98 75 80Z"/>
+ <path fill="url(#paint)" d="M62 99L78 72 112 87 98 112Q70 114 62 99Z"/>
+ <path fill="url(#gold)" d="M64 94Q87 110 102 100L99 110Q72 116 59 101Z"/>
+ <path fill="url(#steel)" d="M73 80Q54 71 42 92L52 104 75 98Q85 92 73 80Z"/>
+ <path fill="url(#gold)" d="M37 83L61 86 67 97 53 111 30 106 27 93Z"/>
+ <path fill="none" stroke="#fff8ba" stroke-width="3" d="M34 94L39 89 52 90"/>
+ <!-- plume, shell and black glass -->
+ <path fill="url(#paint)" d="M85 34Q63 18 49 26L25 16 45 14 33 5Q74 -1 85 34Z"/>
+ <path fill="url(#gold)" d="M70 29L77 15 91 16 98 29Z"/>
+ <path fill="url(#steel)" d="M54 53Q57 20 93 17 128 13 138 43L132 72 107 89 66 78Z"/>
+ <path fill="url(#paint)" d="M56 47Q66 22 96 18L100 24Q78 29 73 51Z"/>
+ <path fill="#1a2046" d="M80 48L139 38Q146 55 133 71L96 77Q76 63 80 48Z"/>
+ <path fill="#44507d" stroke="none" d="M85 52L132 44 99 59Z"/>
+ <path fill="#fff" stroke="none" d="M99 55L111 57 108 68 103 69Z M129 51L135 47 132 60 127 62Z"/>
+ <path fill="url(#paint)" d="M78 39L143 32 146 40 77 52Z"/>
+ <path fill="url(#steel)" d="M74 59L102 72 136 62 131 81 111 92 80 83Z"/>
+ <path fill="none" stroke-width="3" d="M107 78L106 84M116 75L115 81M125 72L124 78"/>
+ <path fill="url(#gold)" d="M68 46L32 36 40 49 32 49 44 61 39 64 57 72 74 64Z"/>
+ <circle cx="72" cy="58" r="16" fill="url(#paint)"/>
+ <circle cx="72" cy="58" r="9" fill="url(#gold)" stroke-width="3"/>
+ <path fill="none" stroke="#ffffff" stroke-width="3" d="M93 32Q103 23 117 29M62 53L65 49"/>
+</g></svg>

@@ -37,6 +37,7 @@ func _initialize() -> void:
 	lobby._on_confirm_pressed()
 	await create_timer(1.0).timeout
 	if role == "host":
+		players_manager.set_bots_enabled(false)
 		players_manager.set_playlist([1, 0])
 		current_scene.start_game()
 	while not race.can_move():
@@ -90,6 +91,7 @@ func _initialize() -> void:
 	await create_timer(9.0).timeout
 	say("race %d: %s, moving: %s" % [race.round_index + 1, race.level_title, race.can_move()])
 	if role == "host":
+		await create_timer(1.0).timeout
 		current_scene.return_to_lobby()
 	await create_timer(2.0).timeout
 	say("in the lobby: %s, level: %s, players: %d, still with %s" % [current_scene.get_node("Lobby").visible,
@@ -103,4 +105,7 @@ func _initialize() -> void:
 	say("racing again: %s, players: %d (expect 2)" % [race.can_move(), get_nodes_in_group("player").size()])
 	# Nobody leaves before the other one has looked
 	await create_timer(1.5).timeout
+	for sound in root.find_children("*", "AudioStreamPlayer", true, false):
+		sound.stop()
+	await create_timer(0.4).timeout
 	quit()

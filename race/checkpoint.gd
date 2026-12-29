@@ -33,9 +33,15 @@ func _on_body_entered(body: Node2D) -> void:
 			queue_redraw()
 
 func _draw() -> void:
-	draw_line(Vector2(0, 0), Vector2(0, -36), Color(0.75, 0.75, 0.8), 2.0)
-	var color = Color(0.5, 0.5, 0.55)
+	var art := preload("res://ui/race_art.gd")
+	var color := art.AQUA if _reached else art.GOLD
+	draw_line(Vector2.ZERO, Vector2(0,-38), art.INK, 4)
+	draw_line(Vector2.ZERO, Vector2(0,-38), Color.WHITE, 1.5)
+	art.plate(self, Rect2(0,-35,22,14), color, 3)
+	art.checks(self, Vector2(4,-31), 4, 2, 3, 0.7)
+	draw_circle(Vector2(0,-39), 3.5, art.INK)
+	draw_circle(Vector2(0,-39), 2.3, color)
+	art.plate(self, Rect2(-5,-4,11,4), color, 1)
 	if _reached:
-		color = PlayersManager.color_of(multiplayer.get_unique_id())
-	draw_colored_polygon(PackedVector2Array([Vector2(1, -36), Vector2(16, -31), Vector2(1, -26)]), color)
-	draw_circle(Vector2(0, -37), 2.0, Color(0.9, 0.85, 0.4))
+		draw_polyline(PackedVector2Array([Vector2(5,-14),Vector2(9,-10),Vector2(17,-18)]),art.INK,4)
+		draw_polyline(PackedVector2Array([Vector2(5,-14),Vector2(9,-10),Vector2(17,-18)]),color,2)

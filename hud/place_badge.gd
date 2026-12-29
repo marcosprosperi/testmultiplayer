@@ -3,7 +3,8 @@ class_name PlaceBadge extends Control
 ## Bottom-left: your place in big chunky numbers (gold, silver, bronze for
 ## the podium), your championship points and the coins you carry
 
-const OUTLINE = Color(0.17, 0.11, 0.23)
+const ART := preload("res://ui/race_art.gd")
+const OUTLINE = ART.INK
 const PODIUM = [Color("#ffd23f"), Color("#dfe6ee"), Color("#e0975a")]
 const TITLE_FONT = preload("res://ui/fonts/LilitaOne-Regular.ttf")
 
@@ -38,13 +39,17 @@ func _draw() -> void:
 		return
 	var font = get_theme_default_font()
 	var color = PODIUM[place - 1] if place <= 3 else Color.WHITE
-	var base = Vector2(0, size.y - 22)
+	var base = Vector2(4, size.y - 22)
+	ART.plate(self, Rect2(-4, 0, 74, 31), ART.BLUE, 7)
+	ART.plate(self, Rect2(-4, 0, 47, 31), Color("#354ca0"), 7)
+	ART.checks(self, Vector2(47, 4), 4, 2, 4, 1)
+	ART.plate(self, Rect2(-4, 31, 128 if slowdown > 0 else (84 if coins >= 0 else 49), 17), ART.INK, 4)
 	if finished:
 		_text(TITLE_FONT, base + Vector2(0, -30), "¡META!", 12, Color("#55efc4"))
 	var number = "%dº" % place
 	_text(TITLE_FONT, base, number, 30, color)
 	var width = TITLE_FONT.get_string_size(number, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
-	_text(font, base + Vector2(width + 3, -2), "/%d" % total, 11, Color(1, 1, 1, 0.85))
+	_text(font, base + Vector2(maxf(width + 3, 40), -2), "/%d" % total, 11, Color(1, 1, 1, 0.85))
 	# Points and coins underneath
 	var line = base + Vector2(1, 16)
 	_text(font, line, "%d pts" % points, 9, Color.WHITE)

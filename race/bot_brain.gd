@@ -130,6 +130,7 @@ func update(delta: float) -> Dictionary:
 			# (With a pit right after it, the jump over the pit takes care of it)
 			if _jump_is_safe(look) or not _standing_is_safe():
 				jump = true
+				_target_x = _safe_landing_before_spikes(look)
 			else:
 				move = 0
 	else:
@@ -212,8 +213,8 @@ func _floor_ahead(dir: float, dist := 12.0) -> bool:
 	return not _ray(player.global_position + Vector2(dir * dist, -4), player.global_position + Vector2(dir * dist, 40)).is_empty()
 
 # Somewhere to land going forward at about the same height or lower
-func _landing(dir: float, max_dist := 190) -> Dictionary:
-	# Slower (lightning, coins) means shorter jumps, faster (turbo) longer ones
+func _landing(dir: float, max_dist := 220) -> Dictionary:
+	# Only timed effects change jump range. Coins affect ground speed.
 	max_dist = int(max_dist * RaceManager.speed_factor(player.name.to_int(), false))
 	for d in range(30, max_dist, 6):
 		var from = player.global_position + Vector2(dir * d, -60)
@@ -290,8 +291,19 @@ func _hazard_ahead(dir: float) -> bool:
 		if d > 0 and d < reach and absf(e.global_position.y - pos.y) < 36: return true
 	return false
 
-# Follows a jump forward (and running on after landing) through time against
-# where every enemy will be. Landing on top of a stompable one is fine
+func _safe_landing_before_spikes(dir: float) -> float:
+	# Shorten a full-speed arc if the next set starts in the landing zone.
+	var pos := player.global_position
+	var speed := Player.SPEED * RaceManager.speed_factor(player.name.to_int(), false)
+	var distance := speed * absf(2.0 * Player.JUMP_VELOCITY / player.get_gravity().y)
+	var nearest := INF
+	for hazard in _cache.get("Spikes", []):
+		var edge: float = hazard.global_position.x + (hazard.tiles * 16 if dir < 0 else 0)
+		var ahead := (edge - pos.x) * dir
+		if ahead > 130 and ahead < distance + 40 and absf(hazard.global_position.y - pos.y) < 12:
+			nearest = minf(nearest, ahead)
+	return pos.x + dir * (nearest - 44) if nearest < INF else INF
+
 func _jump_is_safe(dir: float) -> bool:
 	var pos = player.global_position
 	var now = RaceManager.race_time()
@@ -390,6 +402,9 @@ func _crusher_blocking(dir: float) -> bool:
 		var d = (c.global_position.x - player.global_position.x) * dir
 		# Already under it: keep going. Not there yet: wait if it's not resting
 		if d > 20 and d < 56 and absf(c.global_position.y - player.global_position.y) < 40:
-			var resting = c.phase == Trap.Phase.IDLE and c.block.position.y <= -c.height - c.SIZE.y / 2.0 + 1
-			if not resting: return true
+			# On fast presses the warning starts before the lift finishes.
+			# A runner needs clearance for its body, not the full lift height.
+			var clearance: float = -c.block.position.y - c.SIZE.y * 0.5
+			if c.phase != Trap.Phase.IDLE or clearance < 26.0:
+				return true
 	return false

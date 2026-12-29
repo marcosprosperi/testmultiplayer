@@ -4,7 +4,7 @@ class_name CartoonButton extends Button
 ## Big round button with a thick outline in its own color that grows a bit
 ## when you point at it and squishes when you press it
 
-const OUTLINE = Color(0.17, 0.11, 0.23)
+const OUTLINE = Color("#151939")
 
 @export var color := Color("#ffd23f"):
 	set(value):
@@ -53,7 +53,12 @@ func _style(bg: Color, top: int, bottom: int) -> StyleBoxFlat:
 	style.set_border_width_all(2)
 	style.border_width_top = top
 	style.border_width_bottom = bottom
-	style.set_corner_radius_all(9)
+	style.set_corner_radius_all(8)
+	style.corner_radius_top_left = 14
+	style.corner_radius_bottom_right = 14
+	style.shadow_size = 2
+	style.shadow_offset = Vector2(0, 1)
+	style.shadow_color = Color("#1019374a")
 	style.content_margin_left = 14
 	style.content_margin_right = 14
 	style.content_margin_top = 3 + top

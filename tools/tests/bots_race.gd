@@ -8,7 +8,7 @@ extends SceneTree
 ## (level index: 0 = the first level in Main.levels). Prints one RESULT line.
 ## No class names here: this script is compiled before the game's autoloads
 
-const TIME_LIMIT_MSEC = 200000
+const TIME_LIMIT_SECONDS := 200
 
 func say(message) -> void:
 	print("[t %.1f] " % (Time.get_ticks_msec() / 1000.0), message)
@@ -33,15 +33,15 @@ func _initialize() -> void:
 		await process_frame
 	var level = current_scene.get_node("LevelContainer").get_child(0)
 	var title = race.level_title
-	var start = Time.get_ticks_msec()
+	var start := Engine.get_physics_frames()
 	var times = {}
 	var last_position = {}
 	var deaths := 0
 	# The host never moves, so the race has no time limit: whoever is in the
 	# finish order crossed the line by themselves
-	while times.size() < 7 and Time.get_ticks_msec() - start < TIME_LIMIT_MSEC:
+	while times.size() < 7 and (Engine.get_physics_frames() - start) < TIME_LIMIT_SECONDS * Engine.physics_ticks_per_second:
 		await physics_frame
-		var elapsed = (Time.get_ticks_msec() - start) / 1000.0
+		var elapsed = (Engine.get_physics_frames() - start) / float(Engine.physics_ticks_per_second)
 		for id in race.finish_order:
 			if not times.has(id):
 				times[id] = elapsed
@@ -63,4 +63,10 @@ func _initialize() -> void:
 	print("RESULT level %d (%s): %d/7 bots finished, %d deaths, best %.1fs, worst %.1fs" % [index + 1, title,
 		bot_times.size(), deaths, bot_times.min() if not bot_times.is_empty() else -1.0,
 		bot_times.max() if not bot_times.is_empty() else -1.0])
+	# Let the audio thread release sounds after accelerated playback.
+	for sound in root.find_children("*", "AudioStreamPlayer", true, false):
+		sound.stop()
+	for sound in root.find_children("*", "AudioStreamPlayer2D", true, false):
+		sound.stop()
+	await create_timer(1).timeout
 	quit()

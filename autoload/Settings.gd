@@ -12,7 +12,8 @@ const WINDOW_SIZES = [Vector2i(960, 540), Vector2i(1440, 810), Vector2i(1920, 10
 const VOLUMES = {"Master": "General", "Music": "Música", "SFX": "Efectos"}
 ## Actions whose main key can be changed, with their names in the menu.
 ## The arrows and the gamepad always work too
-const KEY_ACTIONS = {"left": "Izquierda", "right": "Derecha", "jump": "Saltar", "use_item": "Usar poder"}
+const KEY_ACTIONS = {"left": "Izquierda", "right": "Derecha", "jump": "Saltar / soga", "use_item": "Usar poder",
+	"up": "Acortar", "down": "Alargar"}
 const KEY_NAMES = {"Space": "Espacio", "Left": "←", "Right": "→", "Up": "↑", "Down": "↓",
 	"Enter": "Enter", "Shift": "Shift", "Ctrl": "Ctrl", "Alt": "Alt", "Tab": "Tab", "BackSpace": "Borrar"}
 
@@ -38,7 +39,9 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	for action in KEY_ACTIONS:
 		_default_keys[action] = key_of(action)
-	_load()
+	# Automated SceneTree runs must not read or overwrite the local profile.
+	if not _is_test_run():
+		_load()
 	set_window_title()
 	_apply_display()
 	for bus in volumes:
@@ -189,7 +192,13 @@ func set_last_address(address: String) -> void:
 
 # --- File --------------------------------------------------------------------
 
+func _is_test_run() -> bool:
+	var runner: Script = get_tree().get_script()
+	return runner != null and runner.resource_path.begins_with("res://tools/tests/")
+
 func save() -> void:
+	if _is_test_run():
+		return
 	var config = ConfigFile.new()
 	config.set_value("screen", "fullscreen", fullscreen)
 	config.set_value("screen", "window_size", window_size)

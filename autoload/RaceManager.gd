@@ -585,7 +585,7 @@ func _rocket_hit(from_id: int, target_id: int) -> void:
 
 # The first flag further along the course than the player (INF if none)
 func _next_checkpoint(player: Node2D) -> Vector2:
-	if player == null or not is_instance_valid(current_level):
+	if player == null or not is_instance_valid(current_level) or not PlayersManager.checkpoints_enabled():
 		return Vector2.INF
 	var mine = get_progress(player)
 	var best = Vector2.INF
@@ -622,8 +622,11 @@ func _request_remove_peel(peel_name: String) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func _remove_peel(peel_name: String) -> void:
-	if is_instance_valid(current_level) and current_level.has_node(peel_name):
-		current_level.get_node(peel_name).queue_free()
+	if not is_instance_valid(current_level) or not peel_name.is_valid_identifier():
+		return
+	var peel := current_level.get_node_or_null(peel_name)
+	if peel is Peel and peel.get_parent() == current_level:
+		peel.queue_free()
 
 @rpc("authority", "call_local", "reliable")
 func _spawn_peel(peel_name: String, at: Vector2, owner_id: int) -> void:
@@ -640,6 +643,7 @@ func _teleport(id: int, at: Vector2) -> void:
 	var player = _player_node(id)
 	if player and player.is_multiplayer_authority():
 		Fx.spawn(Fx.SPARKLE, player.global_position + Vector2(0, -8), PlayersManager.color_of(id))
+		player.rope_anchor = Vector2.ZERO
 		player.global_position = at
 		player.velocity = Vector2.ZERO
 		player.snap_camera()

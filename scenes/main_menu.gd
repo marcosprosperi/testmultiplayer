@@ -91,10 +91,12 @@ func _build_scenery() -> void:
 
 func _show_start_screen() -> void:
 	LanDiscovery.stop_listening()
+	$Scenery/GridArt.show()
 	start_screen.visible = true
 	join_screen.visible = false
 
 func _show_join_screen() -> void:
+	$Scenery/GridArt.hide()
 	start_screen.visible = false
 	join_screen.visible = true
 	error_label.text = ""

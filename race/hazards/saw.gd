@@ -50,6 +50,13 @@ func _draw() -> void:
 	for i in 16:
 		var angle = spin + i * TAU / 16.0
 		teeth.append(Vector2.from_angle(angle) * (radius if i % 2 == 0 else radius - 3.0))
-	draw_colored_polygon(teeth, Color("#b9bec8"))
-	draw_circle(Vector2.ZERO, radius - 4.0, Color("#7d8494"))
-	draw_circle(Vector2.ZERO, 2.0, Color("#3a3f4b"))
+	draw_colored_polygon(teeth, Color("#edf7ff"))
+	teeth.append(teeth[0])
+	draw_polyline(teeth, Color("#261d40"), 1.3)
+	draw_circle(Vector2.ZERO, radius * 0.62, Color("#28304e"))
+	draw_circle(Vector2.ZERO, radius * 0.49, Color("#ff4348"))
+	for i in 3:
+		var angle: float = spin + i * TAU / 3.0
+		draw_arc(Vector2.ZERO, radius * 0.42, angle, angle + 1.1, 5, Color("#ffdc47"), 1.6)
+	draw_circle(Vector2.ZERO, radius * 0.24, Color("#271b3c"))
+	draw_circle(Vector2.ZERO, 1.1, Color.WHITE)

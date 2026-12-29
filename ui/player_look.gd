@@ -3,7 +3,7 @@ class_name PlayerLook extends RefCounted
 ## The knight's animations and coloring, for showing players outside the
 ## race (start screen, podium) the same way they look in it
 
-const COLORS_SHADER = preload("res://scenes/player_colors.gdshader")
+const RUNNER := preload("res://ui/sprint_runner.gd")
 
 static var _frames: SpriteFrames
 
@@ -19,11 +19,15 @@ static func frames() -> SpriteFrames:
 
 ## Paints a knight sprite in a player's color (see player_colors.gdshader)
 static func paint(sprite: CanvasItem, color: Color) -> void:
-	if not sprite.material is ShaderMaterial:
-		sprite.material = ShaderMaterial.new()
-		sprite.material.shader = COLORS_SHADER
-	sprite.material.set_shader_parameter("main_color", color)
-	sprite.material.set_shader_parameter("light_color", color.lightened(0.45))
+	# Keep the animation driver so multiplayer and power-up tints work
+	# identically in races, the lobby and previews.
+	var runner := sprite.get_node_or_null("SprintRunner")
+	if runner == null:
+		runner = RUNNER.new()
+		runner.name = "SprintRunner"
+		sprite.add_child(runner)
+		sprite.self_modulate.a = 0.0
+	runner.paint = color
 
 ## A knight in a player's color, ready to add to the scene
 static func knight(color: Color, animation := "idle") -> AnimatedSprite2D:

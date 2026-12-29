@@ -21,6 +21,8 @@ END_CLIFF = 12  # taller than a double jump (the Alas power-up)
 class LevelBuilder:
     def __init__(self, name, background, style="grass", uid=None, seed=1, start_row=40):
         self.name = name
+        self.script = "level"
+        self.finish_row = None
         self.background = background
         self.style = style          # "grass", "snow", "volcano" or "stone" (stone has a ceiling)
         self.grassy = style in GRASSY
@@ -671,7 +673,7 @@ color = {rnd.choice(colors)}''')
                  "volcano": "Color(1, 0.9, 0.86, 1)"}
         root_extra = self.root_extra + (f"ground_tint = {tints[self.background]}\n" if self.background in tints else "")
         ext = [
-            '[ext_resource type="Script" path="res://race/level.gd" id="race_level"]',
+            f'[ext_resource type="Script" path="res://race/{self.script}.gd" id="race_level"]',
         ] + ([f'[ext_resource type="Texture2D" path="res://resources/{tile_textures[self.style]}" id="platform_tex"]']
              if self.style in tile_textures else []) + [
             '[ext_resource type="Script" path="res://race/kill_zone.gd" id="race_kill"]',
@@ -703,7 +705,7 @@ shape = SubResource("Kill{i}")''' for i, (x, y, _) in enumerate(kills)]
         coins = [n for n in self.nodes if 'parent="Coins"' in n]
         others = [n for n in self.nodes if n not in hazards and n not in coins]
         spawn = (40, self.surface[0] * T - 2)
-        finish = (self.finish_col * T, self.surface[self.finish_col] * T)
+        finish = (self.finish_col * T, (self.finish_row if self.finish_row is not None else self.surface[self.finish_col]) * T)
         out = f'''[gd_scene format=4{uid}]
 
 {chr(10).join(ext)}

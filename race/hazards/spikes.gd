@@ -33,5 +33,8 @@ func _draw() -> void:
 		for half in 2:
 			var x = i * TILE + half * TILE / 2.0
 			var points = PackedVector2Array([Vector2(x, 0), Vector2(x + TILE / 4.0, -9), Vector2(x + TILE / 2.0, 0)])
-			draw_colored_polygon(points, Color("#c8ccd4"))
-			draw_polyline(points, Color("#5b6170"), 1.0)
+			draw_colored_polygon(points, Color("#ff5663"))
+			draw_colored_polygon(PackedVector2Array([points[0],points[1],Vector2(x+4,0)]),Color("#fff0cc"))
+			draw_polyline(points, Color("#371934"), 1.2)
+		draw_rect(Rect2(i * TILE, -1.5, TILE, 2.5), Color("#371934"))
+		draw_line(Vector2(i * TILE + 3, 0), Vector2(i * TILE + 9, 0), Color("#ffbc32"), 1.2)

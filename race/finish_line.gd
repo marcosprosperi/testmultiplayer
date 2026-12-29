@@ -23,10 +23,18 @@ func _on_body_entered(body: Node2D) -> void:
 			Sfx.play("finish")
 			RaceManager.report_finish.rpc_id(1)
 
-# Checkered flag on a pole, drawn so it doesn't need a texture
+# Lighted finish mast. The checker beam follows the actual gate height.
 func _draw() -> void:
-	draw_line(Vector2(0, 0), Vector2(0, -HEIGHT), Color(0.35, 0.25, 0.15), 2.0)
-	for row in 3:
-		for col in 4:
-			var color = Color.WHITE if (row + col) % 2 == 0 else Color.BLACK
-			draw_rect(Rect2(1 + col * SQUARE, -HEIGHT + row * SQUARE, SQUARE, SQUARE), color)
+	var art := preload("res://ui/race_art.gd")
+	var height := 64.0
+	if has_node("CollisionShape2D"):
+		height = $CollisionShape2D.shape.size.y
+	for y in range(0, int(height), 8):
+		draw_rect(Rect2(-3, -y-8, 6, 8), Color(1,1,1,0.35 if y % 16 else 0.14))
+	draw_line(Vector2.ZERO, Vector2(0,-HEIGHT-9), art.INK, 5)
+	draw_line(Vector2.ZERO, Vector2(0,-HEIGHT-9), art.GOLD, 2)
+	draw_circle(Vector2(0,-HEIGHT-9), 4, art.INK)
+	draw_circle(Vector2(0,-HEIGHT-9), 2.5, art.GOLD)
+	art.plate(self, Rect2(-2,-HEIGHT-5,41,22), art.GOLD, 4)
+	art.checks(self, Vector2(4,-HEIGHT-3), 7, 4, 4.5, 0.85)
+	art.plate(self, Rect2(-7,-6,15,6), art.BLUE, 2)

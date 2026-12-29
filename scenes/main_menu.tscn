@@ -8,6 +8,8 @@
 [ext_resource type="Script" path="res://ui/cartoon_button.gd" id="6_cartoon"]
 [ext_resource type="PackedScene" path="res://ui/settings_menu.tscn" id="7_settings"]
 
+[ext_resource type="Script" path="res://ui/grid_art.gd" id="8_grid"]
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sticker"]
 content_margin_left = 8.0
 content_margin_top = 1.0
@@ -44,6 +46,9 @@ tile_set = ExtResource("3_tiles")
 [node name="Runners" type="Node2D" parent="Scenery"]
 unique_name_in_owner = true
 
+[node name="GridArt" type="Node2D" parent="Scenery"]
+script = ExtResource("8_grid")
+
 [node name="Logo" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 10
@@ -74,7 +79,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_sticker")
 layout_mode = 2
 theme_override_colors/font_color = Color(0.17, 0.11, 0.23, 1)
 theme_override_font_sizes/font_size = 9
-text = "¡Carreras locas de hasta 8 jugadores!"
+text = "LOCAS    ★    1 A 8 JUGADORES"
 horizontal_alignment = 1
 
 [node name="StartScreen" type="VBoxContainer" parent="."]
@@ -107,7 +112,7 @@ focus_mode = 0
 theme_override_font_sizes/font_size = 12
 text = "Crear partida"
 script = ExtResource("6_cartoon")
-color = Color(0.45, 0.88, 0.5, 1)
+color = Color(1, 0.84, 0.15, 1)
 
 [node name="JoinButton" type="Button" parent="StartScreen"]
 unique_name_in_owner = true
@@ -116,7 +121,7 @@ focus_mode = 0
 theme_override_font_sizes/font_size = 12
 text = "Unirse a una partida"
 script = ExtResource("6_cartoon")
-color = Color(0.35, 0.78, 0.98, 1)
+color = Color(0.25, 0.9, 0.91, 1)
 
 [node name="OptionsButton" type="Button" parent="StartScreen"]
 unique_name_in_owner = true
@@ -125,7 +130,7 @@ focus_mode = 0
 theme_override_font_sizes/font_size = 12
 text = "Opciones"
 script = ExtResource("6_cartoon")
-color = Color(0.67, 0.5, 0.95, 1)
+color = Color(0.32, 0.42, 0.88, 1)
 
 [node name="QuitButton" type="Button" parent="StartScreen"]
 unique_name_in_owner = true
@@ -134,7 +139,7 @@ focus_mode = 0
 theme_override_font_sizes/font_size = 12
 text = "Salir"
 script = ExtResource("6_cartoon")
-color = Color(1, 0.42, 0.42, 1)
+color = Color(0.96, 0.22, 0.34, 1)
 
 [node name="Footer" type="Label" parent="."]
 modulate = Color(1, 1, 1, 0.75)

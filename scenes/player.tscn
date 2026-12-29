@@ -19,6 +19,12 @@ properties/3/replication_mode = 2
 properties/4/path = NodePath(".:slipstream")
 properties/4/spawn = true
 properties/4/replication_mode = 2
+properties/5/path = NodePath(".:rope_anchor")
+properties/5/spawn = true
+properties/5/replication_mode = 2
+properties/6/path = NodePath(".:rope_length")
+properties/6/spawn = true
+properties/6/replication_mode = 2
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_hj8sk"]
 atlas = ExtResource("1_dtg3u")

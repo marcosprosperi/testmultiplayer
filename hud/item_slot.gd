@@ -2,7 +2,8 @@ class_name ItemSlot extends Control
 
 ## Bottom-right box with the power-up you're holding and the key to use it
 
-const BOX = 30.0
+const ART := preload("res://ui/race_art.gd")
+const BOX = 34.0
 const OUTLINE = Color(0.17, 0.11, 0.23)
 ## The slot spins through power-ups this long before showing yours
 const ROLL_TIME = 0.9
@@ -15,6 +16,9 @@ var _roll_left := 0.0
 var _roll_shown := ""
 var _roll_tick := 0.0
 
+func _exit_tree() -> void:
+	rolling = false
+
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	size = Vector2(BOX + 4, BOX + 14)
@@ -26,8 +30,8 @@ func _process(delta: float) -> void:
 	position = get_viewport_rect().size - size - Vector2(8, 6)
 	var item = RaceManager.item_of(multiplayer.get_unique_id())
 	if item != _held:
-		if _held == "" and item != "":
-			_roll_left = ROLL_TIME
+		_roll_tick = 0.0
+		_roll_left = 0.0 if item == "" else ROLL_TIME
 		_held = item
 	if _roll_left > 0.0:
 		_roll_left -= delta
@@ -49,11 +53,14 @@ func _draw() -> void:
 	var rect = Rect2(Vector2(2, 0), Vector2(BOX, BOX))
 	var t = Time.get_ticks_msec() / 1000.0
 	var style = StyleBoxFlat.new()
-	style.bg_color = Color(0.24, 0.17, 0.37, 0.92)
-	style.border_color = Color("#ffd23f") if item != "" else OUTLINE
+	style.bg_color = ART.BLUE
+	style.border_color = ART.GOLD if item != "" else ART.INK
 	style.set_border_width_all(2)
-	style.set_corner_radius_all(6)
+	style.set_corner_radius_all(10)
 	draw_style_box(style, rect)
+	draw_line(Vector2(10,4), Vector2(27,4), Color(1,1,1,0.32), 1.5)
+	if rolling:
+		draw_arc(rect.get_center(), 15, -PI/2, TAU * (1 - _roll_left / ROLL_TIME) - PI/2, 32, ART.AQUA, 2.0)
 	var font = get_theme_default_font()
 	if item == "":
 		draw_string(font, rect.position + Vector2(0, BOX / 2.0 + 4), "?", HORIZONTAL_ALIGNMENT_CENTER,

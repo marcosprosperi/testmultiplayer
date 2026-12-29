@@ -562,8 +562,140 @@ def level14():
     return b
 
 
+def level15():
+    level = LevelBuilder("Level_15", "night")
+    level.root_extra = "camera_offset = Vector2(0, -44)\nbackground_color = Color(0.07, 0.09, 0.23, 1)\n"
+    level.run(18)
+    roof = {}
+    for i, heights in enumerate([[0,0,0,0], [0,-24,-48,-24,0], [0,24,0,-24,-48,-24,0], [0,-32,0,24,0,-32,-48,-24,0]]):
+        start = level.x
+        for j, dy in enumerate(heights):
+            x = start * 16 + 64 + j * 160
+            y = 500 + dy
+            for col in range(x // 16 - 5, x // 16 + 5):
+                roof[col] = round(y / 16)
+            level.coin(x,y+84)
+            level.course.append((x,y+84))
+        level.x = x // 16 + 4
+        level.kill_under(start, level.x-1, 35)
+        if i < 3:
+            level.run(14, decor=False)
+            level.flag()
+            level.run(6)
+    level.run(7)
+    level.finish()
+
+    level.script = "rope_course"
+    for col in range(level.x):
+        bottom = roof.get(col, 31)
+        for row in range(22, bottom):
+            level.extra_tiles[col, row] = (0, 7, 9 if row == bottom - 1 else 8)
+    return level
+
+
+def level16():
+    b = LevelBuilder("Level_16", "volcano", style="volcano", seed=16)
+    b.script = "rope_course"
+    b.root_extra = 'camera_offset = Vector2(0, -48)\nbackground_color = Color(0.28, 0.08, 0.09, 1)\nmusic = "dark"\n'
+    b.run(20, decor=False)
+    roof = {}
+    for stage, spans in enumerate([5, 6, 6, 7, 7, 8, 8, 9]):
+        start = b.x
+        for j in range(spans):
+            col = start + j * 10
+            x = col * 16 + 80
+            row = 31 if j in (0, spans - 1) else [30, 29, 30, 31, 30][(stage + j) % 5]
+            for c in range(col, col + 10):
+                roof[c] = row
+            b.course.append((x, row * 16 + 96))
+            if j % 2 == 0:
+                b.coin(x, row * 16 + 90)
+            else:
+                high = (stage + j // 2) % 2 == 0
+                y = row * 16 + 8 if high else 655
+                travel = 24 + stage if high else -36 - stage
+                if stage >= 3 and j == 3:
+                    # One deeper stroke per late stretch, alternating sides.
+                    travel = 48 if high else -62
+                b.node("Blade", "saw", x, y, radius=13, travel=f"Vector2(0, {travel})",
+                       period=round(3.0 - stage * 0.12, 2))
+                b.coin(x, row * 16 + (102 if high else 76))
+        b.x += spans * 10
+        b.kill_under(start, b.x - 1, 34)
+        b.run(8, decor=False)
+        if stage < 7:
+            b.flag()
+            b.run(5, decor=False)
+            b.node("Teeth", "retractable", b.x * 16, 640, tiles=6, auto_period=3.1,
+                   active_time=1.3, auto_offset=stage * 0.4)
+            b.run(12, decor=False)
+    b.finish()
+    for col in range(b.x):
+        bottom = roof.get(col, 30)
+        for row in range(21, bottom):
+            b.extra_tiles[col, row] = (0, 7, 9 if row == bottom - 1 else 8)
+    return b
+
+
+def level17():
+    b = LevelBuilder("Level_17", "castle", seed=17)
+    b.script = "rope_course"
+    b.root_extra = "tower = true\ncamera_offset = Vector2(0, -68)\nbackground_color = Color(0.14, 0.08, 0.24, 1)\n"
+    width, floors, rise = 116, 8, 12
+    b.floor(0, width - 1, 40)
+    b.course.append((40, 632))
+    for floor in range(floors):
+        row = 40 - floor * rise
+        y = row * 16
+        right = floor % 2 == 0
+
+        def mirror(col):
+            return col if right else width - col
+
+        # Each ceiling doubles as the next floor. Some have a second shortcut.
+        for c in range(width):
+            if floor < floors - 1 and (c >= 104 or (floor in (1, 3, 6) and 82 <= c < 90)):
+                continue
+            b.extra_tiles[c if right else width - c - 1, row - rise] = (0, 7, 9)
+        above_fork = floor in (2, 4, 7)
+        if floor:
+            b.node("Flag", "checkpoint", mirror(36 if above_fork else 18) * 16, y)
+        for c in ((52, 68) if above_fork else (24, 52, 68)):
+            b.node("Thorns", "spikes", mirror(c if right else c + 12) * 16, y, tiles=12)
+            for j in (3, 8):
+                b.coin(mirror(c + j) * 16, y - 80)
+        # A high gallery branches off the main passage. Two end at a
+        # treasure alcove, the others reconnect above the next spike bed.
+        if floor in (0, 1, 3, 6):
+            blind = floor in (1, 6)
+            end = 49 if blind else 51
+            for c in range(40, end):
+                b.extra_tiles[mirror(c), row - 8] = (0, 7, 9)
+            if blind:
+                for depth in (9, 10, 11):
+                    b.extra_tiles[mirror(end - 1), row - depth] = (0, 7, 8)
+            for c in range(42, end - 1, 2):
+                b.coin(mirror(c) * 16, y - 146)
+        if floor in (2, 4, 5):
+            for c in range(39, 49):
+                for r in range(1, 4):
+                    b.extra_tiles[mirror(c), row - rise + r] = (0, 7, 9 if r == 3 else 8)
+            b.node("Blade", "saw", mirror(45) * 16, y - 10, travel="Vector2(0, -12)", radius=11)
+        if floor < floors - 1:
+            b.course.extend([(mirror(110) * 16, y - 56), (mirror(110) * 16, y - 248)])
+            for dy in (72, 124, 176):
+                b.coin(mirror(110) * 16, y - dy)
+    for row in range(40 - rise * floors - 4, 40):
+        for col in (-2, -1, width, width + 1):
+            b.extra_tiles[col, row] = (0, 7, 8)
+    b.finish_col = 8
+    b.finish_row = 40 - (floors - 1) * rise
+    b.course.append((128, b.finish_row * 16 - 56))
+    return b
+
+
 LEVELS = {1: level1, 2: level2, 3: level3, 4: level4, 5: level5, 6: level6, 7: level7, 8: level8, 9: level9,
-          10: level10, 11: level11, 12: level12, 13: level13, 14: level14}
+          10: level10, 11: level11, 12: level12, 13: level13, 14: level14, 15: level15, 16: level16, 17: level17}
 for n in [int(a) for a in sys.argv[2:]] or list(LEVELS):
     LEVELS[n]().write(f"{OUT}/level_{n}.tscn")
 
