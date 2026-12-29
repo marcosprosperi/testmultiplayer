@@ -15,6 +15,9 @@ Scripts de Python que generan contenido del juego. Godot no los procesa (`.gdign
   del juego, y dos versiones con niveles distintos no se dejan jugar juntas.
 - `gen_tilesets.py`: recolorea el tileset de naturaleza en versión nieve y volcán
   (`resources/nature_snow.png`, `nature_volcano.png`; `python3 gen_tilesets.py ../resources`).
+- `gen_nes.py`: el estilo NES (`resources/nes/`): tiles, sprites y capas de parallax
+  (`python3 gen_nes.py ../resources`). Un nivel lo usa con el estilo `"nes"`, el fondo `"nes_day"` y
+  `retro = true` en `root_extra` (ver `level1`). Quién dibuja qué está en `ui/nes.gd`.
 - `gen_backgrounds.py`: genera las capas de fondo de `resources/backgrounds/`
   (`python3 gen_backgrounds.py ../resources/backgrounds ../resources/sky_.png`).
 - `gen_sounds.py`: genera los efectos de sonido de `sounds/` (`python3 gen_sounds.py ../sounds`). Necesita numpy.

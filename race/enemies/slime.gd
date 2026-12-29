@@ -15,6 +15,9 @@ func _draw() -> void:
 	var state = draw_state()
 	if state == "gone":
 		return
+	if Nes.on():
+		Nes.stamp(self, "slime", 2 if state == "squashed" else Nes.frame(2, 4.0, position.x), Vector2.ZERO, facing < 0)
+		return
 	var t = Time.get_ticks_msec() / 1000.0
 	var squash = 0.25 if state == "squashed" else 1.0 + sin(t * 8.0) * 0.08
 	var h = 10.0 * squash

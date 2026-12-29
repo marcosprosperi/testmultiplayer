@@ -49,6 +49,11 @@ func _draw() -> void:
 	if not Engine.is_editor_hint() and not is_available():
 		return
 	var t = Time.get_ticks_msec() / 1000.0
+	if Nes.on():
+		# Mostly bright, with a quick glow now and then, like the old ones
+		var glow = [0, 0, 0, 1, 2, 3][Nes.frame(6, 7.0)]
+		Nes.stamp(self, "box", glow, Vector2(0, 8 + roundf(sin(t * 3.0 + position.x * 0.05) * 1.5)))
+		return
 	var center := Vector2(0, sin(t * 3.0 + position.x * 0.05) * 1.5)
 	var edge := Color.from_hsv(fposmod(t * 0.2 + position.x * 0.002, 1.0), 0.70, 1.0)
 	draw_set_transform(center, sin(t * 2.6) * 0.11)

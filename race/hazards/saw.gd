@@ -45,6 +45,9 @@ func _draw() -> void:
 	if Engine.is_editor_hint():
 		# Path preview in the editor
 		draw_line(Vector2.ZERO, travel, Color(1, 0.3, 0.3, 0.6), 1.0)
+	if Nes.on():
+		Nes.stamp(self, "saw", Nes.frame(3, 18.0), Vector2(0, radius + 2), false, Vector2.ONE * (radius + 2) / 13.0)
+		return
 	var spin = Time.get_ticks_msec() / 1000.0 * TAU * 2.0
 	var teeth = PackedVector2Array()
 	for i in 16:

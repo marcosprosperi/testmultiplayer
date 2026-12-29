@@ -1,0 +1,100 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://race/backgrounds/leaves.gd" id="leaves"]
+[ext_resource type="Texture2D" path="res://resources/nes/sky.png" id="sky"]
+[ext_resource type="Texture2D" path="res://resources/nes/clouds_far.png" id="clouds_far"]
+[ext_resource type="Texture2D" path="res://resources/nes/hills_far.png" id="hills_far"]
+[ext_resource type="Texture2D" path="res://resources/nes/clouds_near.png" id="clouds_near"]
+[ext_resource type="Texture2D" path="res://resources/nes/hills_mid.png" id="hills_mid"]
+[ext_resource type="Texture2D" path="res://resources/nes/hills_near.png" id="hills_near"]
+[ext_resource type="Texture2D" path="res://resources/nes/bushes.png" id="bushes"]
+[ext_resource type="Texture2D" path="res://resources/nes/front.png" id="front"]
+
+[node name="Background" type="Node2D"]
+z_index = -10
+editor_description = "NES look: flat layers at seven depths, plus leaves in front of the camera (Front, faster than the level). The far ones also move a little when you climb."
+
+[node name="Sky" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="Sky"]
+position = Vector2(0, 0)
+texture = ExtResource("sky")
+centered = false
+
+[node name="CloudsFar" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.03, 0)
+repeat_size = Vector2(480, 0)
+repeat_times = 3
+autoscroll = Vector2(-3, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="CloudsFar"]
+position = Vector2(0, 10)
+texture = ExtResource("clouds_far")
+centered = false
+
+[node name="HillsFar" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.08, 0.02)
+repeat_size = Vector2(480, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="HillsFar"]
+position = Vector2(0, 57)
+texture = ExtResource("hills_far")
+centered = false
+
+[node name="CloudsNear" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.12, 0.03)
+repeat_size = Vector2(480, 0)
+repeat_times = 3
+autoscroll = Vector2(-9, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="CloudsNear"]
+position = Vector2(0, 17)
+texture = ExtResource("clouds_near")
+centered = false
+
+[node name="HillsMid" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.2, 0.04)
+repeat_size = Vector2(480, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="HillsMid"]
+position = Vector2(0, 100)
+texture = ExtResource("hills_mid")
+centered = false
+
+[node name="HillsNear" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.36, 0.07)
+repeat_size = Vector2(480, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="HillsNear"]
+position = Vector2(0, 150)
+texture = ExtResource("hills_near")
+centered = false
+
+[node name="Bushes" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.58, 0.12)
+repeat_size = Vector2(480, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="Bushes"]
+position = Vector2(0, 206)
+texture = ExtResource("bushes")
+centered = false
+
+[node name="Front" type="Parallax2D" parent="."]
+z_index = 30
+scroll_scale = Vector2(1.45, 0)
+repeat_size = Vector2(480, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="Front"]
+position = Vector2(0, 246)
+texture = ExtResource("front")
+centered = false
+
+[node name="Leaves" type="Node2D" parent="."]
+z_index = 29
+script = ExtResource("leaves")

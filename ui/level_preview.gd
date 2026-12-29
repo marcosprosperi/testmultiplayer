@@ -6,11 +6,11 @@ class_name LevelPreview extends TextureRect
 ## Pixels of the map per tile, in tiles (3 = one pixel every 3x3 tiles)
 const SCALE = 3
 # Ground color by tile source (see level_tileset.tres)
-const GROUND = {0: Color("#9b948c"), 4: Color("#5aa54a"), 5: Color("#eef4ff"), 6: Color("#5a3438")}
-const SURFACE = {0: Color("#c9c2b6"), 4: Color("#8be06a"), 5: Color("#ffffff"), 6: Color("#ff8a2e")}
+const GROUND = {0: Color("#9b948c"), 4: Color("#5aa54a"), 5: Color("#eef4ff"), 6: Color("#5a3438"), 7: Color("#fcd8a8")}
+const SURFACE = {0: Color("#c9c2b6"), 4: Color("#8be06a"), 5: Color("#ffffff"), 6: Color("#ff8a2e"), 7: Color("#00b800")}
 
 # Sky color by background theme (else the level's background_color)
-const SKIES = {"day": Color("#7ec0ee"), "sunset": Color("#e98a6a"), "sky": Color("#7dbfe6"),
+const SKIES = {"nes_day": Color("#5c94fc"), "day": Color("#7ec0ee"), "sunset": Color("#e98a6a"), "sky": Color("#7dbfe6"),
 	"night": Color("#1d2147"), "cave": Color("#2a2224"), "forest": Color("#73aed9"),
 	"snow": Color("#bcd6ef"), "volcano": Color("#5a1c16"), "castle": Color("#2c1a40")}
 

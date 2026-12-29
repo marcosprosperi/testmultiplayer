@@ -14,6 +14,9 @@ func _draw() -> void:
 	super()
 	if draw_state() == "gone":
 		return
+	if Nes.on():
+		Nes.stamp(self, "spiky", Nes.frame(2, 7.0), Vector2.ZERO, facing < 0)
+		return
 	var t = Time.get_ticks_msec() / 1000.0
 	var step = sin(t * 12.0) * 1.5
 	# Spikes on the back

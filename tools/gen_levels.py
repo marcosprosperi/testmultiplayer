@@ -8,7 +8,8 @@ OUT = sys.argv[1]
 
 def level1():
     """Pradera (easy): runs, small gaps, stairs, slimes, climbs and drops"""
-    b = LevelBuilder("Level_1", "day", "grass", uid="uid://bxwdv7rjp1mf5", seed=11)
+    b = LevelBuilder("Level_1", "nes_day", "nes", uid="uid://bxwdv7rjp1mf5", seed=11)
+    b.root_extra = "retro = true\ncamera_offset = Vector2(0, -44)\nbackground_color = Color(0.36, 0.58, 0.99, 1)\n"
     b.run(20)
     b.item_boxes()
     b.spikes_run(groups=2, length=2)

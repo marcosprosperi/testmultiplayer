@@ -29,6 +29,10 @@ func _update_shape() -> void:
 	collision.position = Vector2(tiles * TILE / 2.0, -3.0)
 
 func _draw() -> void:
+	if Nes.on():
+		for i in tiles:
+			Nes.stamp(self, "spikes", 0, Vector2(i * TILE + TILE / 2.0, 0))
+		return
 	for i in tiles:
 		for half in 2:
 			var x = i * TILE + half * TILE / 2.0

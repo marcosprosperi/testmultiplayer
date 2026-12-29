@@ -21,6 +21,9 @@ func _draw() -> void:
 	var state = draw_state()
 	if state == "gone":
 		return
+	if Nes.on():
+		Nes.stamp(self, "bat", 2 if state == "squashed" else Nes.frame(2, 8.0), Vector2.ZERO, facing < 0)
+		return
 	var y = -4.0
 	if state == "squashed":
 		draw_rect(Rect2(Vector2(-6, -2), Vector2(12, 2)), BODY)

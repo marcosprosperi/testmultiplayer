@@ -6,7 +6,7 @@ import base64, random, re, struct, zlib
 T = 16
 NATURE = 4      # nature tileset source in level_tileset.tres
 # Recolored copies of the nature tiles (tools/gen_tilesets.py), same layout
-GRASSY = {"grass": 4, "snow": 5, "volcano": 6}
+GRASSY = {"grass": 4, "snow": 5, "volcano": 6, "nes": 7}
 SUMMER = 0      # summer_.png source (grey stone blocks)
 CEILING_GAP = 9 # rows between floor and ceiling in cave levels
 FLAG_EVERY = 1800  # px of route between checkpoint flags (at most, about)
@@ -666,7 +666,7 @@ color = {rnd.choice(colors)}''')
             "banner": "res://race/decor/banner.tscn",
             "lava": "res://race/hazards/lava.tscn",
         }
-        tile_textures = {"snow": "nature_snow.png", "volcano": "nature_volcano.png"}
+        tile_textures = {"snow": "nature_snow.png", "volcano": "nature_volcano.png", "nes": "nes/tiles.png"}
         # The ground takes the light of its sky (night is bluish, sunset warm...)
         tints = {"night": "Color(0.62, 0.68, 0.95, 1)", "sunset": "Color(1, 0.86, 0.8, 1)",
                  "cave": "Color(0.8, 0.76, 0.82, 1)", "castle": "Color(0.78, 0.72, 0.92, 1)",

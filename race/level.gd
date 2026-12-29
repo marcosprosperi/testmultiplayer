@@ -12,12 +12,21 @@ class_name Level extends Node2D
 @export var platform_texture: Texture2D
 ## Tints the ground tiles to match the sky (bluish at night...)
 @export var ground_tint := Color.WHITE
+## The NES look: pixel art for everything (see Nes), flat ground colors and
+## the shadows of the clouds going over them
+@export var retro := false
 
 # Runs on every peer when the level is spawned
 func _ready() -> void:
 	for layer in find_children("*", "TileMapLayer", false, false):
 		layer.modulate *= ground_tint
-	if has_node("Deep"):
+	if retro:
+		var shadows := ShaderMaterial.new()
+		shadows.shader = preload("res://race/backgrounds/cloud_shadows.gdshader")
+		for layer in find_children("*", "TileMapLayer", false, false):
+			layer.modulate = Color.WHITE
+			layer.material = shadows
+	elif has_node("Deep"):
 		var inlays := Node2D.new()
 		add_child(inlays)
 		inlays.draw.connect(_draw_inlays.bind(inlays, $Deep))

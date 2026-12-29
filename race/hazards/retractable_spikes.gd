@@ -37,6 +37,13 @@ func _draw() -> void:
 		height = 9.0
 	elif is_warning_blink_on():
 		height = 3.0
+	if Nes.on():
+		for i in tiles:
+			draw_rect(Rect2(i * TILE + 1, -2, TILE - 2, 2), Color.BLACK)
+			if height > 0.0:
+				# Only the tips show during the warning
+				Nes.stamp(self, "spikes", 0, Vector2(i * TILE + TILE / 2.0, 0), false, Vector2(1, height / 9.0))
+		return
 	for i in tiles:
 		# Slots in the floor
 		draw_rect(Rect2(i * TILE + 2, -2, TILE - 4, 2), Color(0.15, 0.15, 0.18))

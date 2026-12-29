@@ -23,6 +23,11 @@ func _apply_setting() -> void:
 	visible = PlayersManager.checkpoints_enabled()
 	set_deferred("monitoring", visible)
 
+# The NES flags wave
+func _process(_delta: float) -> void:
+	if Nes.on():
+		queue_redraw()
+
 func _on_body_entered(body: Node2D) -> void:
 	if body is Player and body.is_multiplayer_authority():
 		body.checkpoint = global_position + Vector2(0, -2)
@@ -33,6 +38,9 @@ func _on_body_entered(body: Node2D) -> void:
 			queue_redraw()
 
 func _draw() -> void:
+	if Nes.on():
+		Nes.stamp(self, "flag", Nes.frame(2, 4.0) + (2 if _reached else 0), Vector2(8, 0))
+		return
 	var art := preload("res://ui/race_art.gd")
 	var color := art.AQUA if _reached else art.GOLD
 	draw_line(Vector2.ZERO, Vector2(0,-38), art.INK, 4)

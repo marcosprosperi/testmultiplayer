@@ -77,6 +77,8 @@ func _process(delta: float) -> void:
 		toast.modulate.a = clampf(_toast_left / 0.5, 0.0, 1.0)
 	toast.visible = _toast_left > 0.0 and toast.text != ""
 	fit_centered(toast)
+	# Levels that look further up have the racers lower: under the floor then
+	toast.position.y = get_viewport().get_visible_rect().size.y - (70 if RaceManager.get_camera_offset().y < -30 else 96)
 	# Only shown while the local player is racing (not in the lobby)
 	visible = is_connected_to_game(multiplayer) and not Standings.showing \
 		and get_tree().get_nodes_in_group("player").any(func(p): return p.is_local())

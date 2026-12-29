@@ -6,9 +6,17 @@ const GOLD := Color("#ffca2c")
 const STEEL := Color("#9fbfe7")
 var paint := Color.WHITE
 var _phase := 0.0
+var _airborne := false
+var _stretch := 0.0
 
 func _process(delta: float) -> void:
 	_phase = fmod(_phase + delta * 18, TAU * 4)
+	# Stretches when jumping and flattens when landing, then settles
+	var airborne: bool = get_parent().animation == &"jump"
+	if airborne != _airborne:
+		_airborne = airborne
+		_stretch = 0.3 if airborne else -0.32
+	_stretch = move_toward(_stretch, 0.0, delta * 2.0)
 	queue_redraw()
 
 func _stroke(a: Vector2, b: Vector2, width: float, color: Color) -> void:
@@ -17,6 +25,9 @@ func _stroke(a: Vector2, b: Vector2, width: float, color: Color) -> void:
 	draw_circle(b, width / 2, color)
 
 func _draw() -> void:
+	if Nes.on():
+		_draw_nes()
+		return
 	var sprite := get_parent() as AnimatedSprite2D
 	var running := sprite.animation == &"run"
 	var airborne := sprite.animation == &"jump"
@@ -62,3 +73,12 @@ func _draw() -> void:
 	draw_circle(Vector2(-5,-2),1.45,GOLD)
 	draw_circle(Vector2(-5.4,-2.6),0.61,Color.WHITE)
 	draw_set_transform(Vector2.ZERO)
+
+func _draw_nes() -> void:
+	var index := 0
+	match get_parent().animation:
+		&"run":
+			index = [1, 2, 3, 2][int(_phase / (TAU / 4.0)) % 4]
+		&"jump":
+			index = 4
+	Nes.stamp(self, "runner", index, Vector2(0, 12), false, Vector2(1.0 - _stretch * 0.6, 1.0 + _stretch), Nes.runner(paint))

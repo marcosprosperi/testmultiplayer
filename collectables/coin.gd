@@ -39,6 +39,10 @@ func _take(id: int) -> void:
 	queue_free()
 
 func _draw() -> void:
+	if Nes.on():
+		var turn = [0, 1, 2, 1][($AnimatedSprite2D.frame as int) % 4]
+		Nes.stamp(self, "coin", turn)
+		return
 	var f := $AnimatedSprite2D.frame as int
 	var width := 0.35 + 0.65 * absf(cos(f * PI / 6))
 	draw_set_transform(Vector2(0,-6), 0, Vector2(width,1))

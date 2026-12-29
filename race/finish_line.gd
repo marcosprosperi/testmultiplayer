@@ -14,6 +14,11 @@ func _ready() -> void:
 func _celebrate(_id: int, _place: int) -> void:
 	Fx.spawn(Fx.CONFETTI, global_position + Vector2(0, -30))
 
+# The NES flags wave
+func _process(_delta: float) -> void:
+	if Nes.on():
+		queue_redraw()
+
 func _on_body_entered(body: Node2D) -> void:
 	if body is Player and body.is_multiplayer_authority() \
 			and not RaceManager.has_finished(body.name.to_int()):
@@ -25,6 +30,9 @@ func _on_body_entered(body: Node2D) -> void:
 
 # Lighted finish mast. The checker beam follows the actual gate height.
 func _draw() -> void:
+	if Nes.on():
+		Nes.stamp(self, "finish", Nes.frame(4, 6.0), Vector2(16, 0))
+		return
 	var art := preload("res://ui/race_art.gd")
 	var height := 64.0
 	if has_node("CollisionShape2D"):
