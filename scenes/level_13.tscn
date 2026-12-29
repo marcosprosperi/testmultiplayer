@@ -483,13 +483,13 @@ position = Vector2(16160, -652)
 position = Vector2(16256, -668)
 
 [node name="Coin26" parent="Coins" instance=ExtResource("coin")]
-position = Vector2(16848, -784)
+position = Vector2(16848, -752)
 
 [node name="Coin27" parent="Coins" instance=ExtResource("coin")]
-position = Vector2(16864, -784)
+position = Vector2(16864, -752)
 
 [node name="Coin28" parent="Coins" instance=ExtResource("coin")]
-position = Vector2(16880, -784)
+position = Vector2(16880, -752)
 
 [node name="Kill0" type="Area2D" parent="KillZones"]
 position = Vector2(1792.0, 688)

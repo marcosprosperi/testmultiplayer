@@ -11,14 +11,16 @@ func _process(_delta: float) -> void:
 	var local = _local_player()
 	if local == null or !RaceManager.has_finished(local.name.to_int()):
 		_watch(local)
-		text = ""
+		# (without its dark tag either)
+		visible = false
 		return
 
 	var racing = _racing_players()
 	if racing.is_empty():
 		# The results table takes over from here
 		_watch(local)
-		text = ""
+		# (without its dark tag either)
+		visible = false
 		return
 
 	var index = max(racing.find(watched), 0)

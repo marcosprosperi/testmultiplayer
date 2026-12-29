@@ -54,6 +54,10 @@ En `tests/` hay guiones que juegan solos, sin ventana. Sirven para ver que un ca
 
       godot --headless --path . -s tools/tests/enemies.gd -- 0
 
+- **Los niveles a la vista:** que nada cuelgue del aire y que no haya una bandera pegada a la meta.
+
+      python3 tools/tests/check_levels.py
+
 El juego acepta `-- --port=N` para usar otro puerto (así corren varias partidas a la vez en la misma PC).
 
 ## Cómo se diseña un nivel

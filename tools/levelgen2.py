@@ -39,6 +39,8 @@ class LevelBuilder:
         self.extra_tiles = {}       # (x, y) -> (source, ax, ay) decorations
         self.decor_nodes = []       # torches, banners (see decorate_stone)
         self.nodes = []
+        self.hangers = []           # (column, row) tiles something hangs from: see hang()
+        self.road_above = False     # inside high_road: things hang from the road
         self.course = []
         self.counters = {}
         self.kill_zones = []        # (x_px, y_px, w_px)
@@ -82,6 +84,11 @@ class LevelBuilder:
 
     def kill_under(self, col0, col1, row):
         self.kill_zones.append(((col0 + col1 + 1) * T / 2, (row + 12) * T, (col1 - col0 + 3) * T))
+
+    def hang(self, col, row):
+        """Something hangs from the tile at (col, row): render_tiles makes
+        sure there is one, nothing hangs from thin air"""
+        self.hangers.append((col, row))
 
     def mark_jump(self, col):
         self.last_jump_hazard = max(self.last_jump_hazard, col)
@@ -251,13 +258,17 @@ class LevelBuilder:
     def crusher_hall(self, count=3, spacing=10, name=None, period=3.6, active=0.8, offset=1.2):
         self.safe_margin(8)
         self.run(6)
-        chain = 16.0 if self.style == "stone" else 120.0
+        beam = self.x + spacing - 3
         for i in range(count):
             self.run(spacing - 1, decor=False)
-            self.node("Crusher", "crusher", self.px(self.x) + 8, self.row * T, height=80.0, chain_length=chain,
+            self.node("Crusher", "crusher", self.px(self.x) + 8, self.row * T, height=80.0, chain_length=16.0,
                       auto_period=period, auto_offset=round(i * offset, 1), active_time=active)
+            self.hang(self.x, self.row - CEILING_GAP)
             self.coin(self.px(self.x) + 8, self.row * T - 12)
             self.run(1, decor=False)
+        if self.grassy:
+            # One long beam holds them all
+            self.platforms.append((beam, self.x + 1, self.row - CEILING_GAP))
         self.run(8)
 
     # --- who's who -----------------------------------------------------------
@@ -296,8 +307,10 @@ class LevelBuilder:
             put("hawk", dy=-10, travel=tiles * T, speed=55.0, dive=40.0, zig=40.0)
         elif kind == "mace":
             # Swings from the ceiling (stone levels), skimming the floor
-            self.node("Mace", "mace", self.px(col + 6) + 8, (self.row - CEILING_GAP + 1) * T,
-                      travel=f"Vector2({(CEILING_GAP - 1) * T - 12}, 0)", swing=round(rnd.uniform(0.8, 1.0), 2),
+            up = CEILING_GAP - (1 if self.road_above else 0)
+            self.hang(col + 6, self.row - up)
+            self.node("Mace", "mace", self.px(col + 6) + 8, (self.row - up + 1) * T,
+                      travel=f"Vector2({(up - 1) * T - 12}, 0)", swing=round(rnd.uniform(0.8, 1.0), 2),
                       period=round(rnd.uniform(2.2, 2.8), 1), phase=phase)
             return 12
         elif kind == "ram":
@@ -310,6 +323,7 @@ class LevelBuilder:
             # Out on a branch (a little platform) where there's no ceiling
             if self.grassy:
                 self.platforms.append((col, col + 2, self.row - 8))
+            self.hang(col + 1, self.row - 8)
             self.node("Spider", "spider", self.px(col + 1) + 8, (self.row - 7) * T + 13,
                       travel=f"Vector2(0, {7 * T - 17})", phase=phase)
             return 3
@@ -459,11 +473,13 @@ class LevelBuilder:
             self.run(12)
             first = self.x - 2
         self.run(6)
+        self.road_above = True
         for i, kind in enumerate(kinds):
             used = self.enemy(kind, self.x, 9)
             self.run(used, decor=False)
             self.mark_jump(self.x)
             self.run(space if i < len(kinds) - 1 else 12)
+        self.road_above = False
         # The road above, in stretches with gaps
         c, end, n = first, self.x - 4, 0
         while c + 4 < end:
@@ -517,7 +533,7 @@ class LevelBuilder:
         self.run(16, decor=False)
         self.enemy("golem", self.x)
         for i in range(3):
-            self.coin(self.px(self.x + 1 + i), (self.row - 8) * T)
+            self.coin(self.px(self.x + 1 + i), (self.row - 6) * T)
         self.run(5, decor=False)
         self.mark_jump(self.x)
         self.run(15, decor=False)
@@ -655,6 +671,7 @@ color = {colors[i]}''')
             self.run(12)
 
     def finish(self):
+        self.flag_every = float("inf")      # a flag right before the finish line is no use
         self.safe_margin(10)
         self.run(14)
         self.finish_col = self.x - 6
@@ -727,6 +744,19 @@ color = {colors[i]}''')
                     for y in range(r - 20, r + FILL + 1):
                         tiles[(x, y)] = rock
                         self.depth[(x, y)] = max(0, y - r)
+        for col, row in self.hangers:
+            if (col, row) in tiles:
+                continue
+            # A block of rock down from the ceiling, or a beam where there's
+            # none near (or a road runs up there)
+            up = next((r for r in range(row - 1, row - 9, -1) if (col, r) in tiles), None)
+            block = not self.grassy and up is not None and not any(
+                p0 - 2 <= col <= p1 + 2 and p >= up for (p0, p1, p) in self.platforms)
+            for i in (-1, 0, 1):
+                for r in range(up + 1 if block else row, row + 1):
+                    look = (self.src, 4 + i, 0) if self.grassy else (STONE, 7 + i if not block else 7,
+                        self.stone_row + (2 if r == row else 1) if block else self.stone_row - 2)
+                    tiles.setdefault((col + i, r), look)
         tiles.update({k: v for k, v in self.extra_tiles.items() if k not in tiles})
         if self.grassy:
             self.decorate(tiles)
