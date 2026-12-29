@@ -47,6 +47,7 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 	add_to_group("enemy")
+	physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON
 	collision_layer = 0
 	body_entered.connect(_on_body_entered)
 
@@ -63,7 +64,10 @@ func _physics_process(delta: float) -> void:
 		_reviving_left -= delta
 		if _reviving_left <= 0.0:
 			set_deferred("monitoring", true)
+	var was := position
 	position = _origin + patrol_offset(RaceManager.race_time())
+	if was.distance_to(position) > 20.0:
+		reset_physics_interpolation()     # back to the start, not a move
 	if poll_overlaps and is_alive() and monitoring:
 		for body in get_overlapping_bodies():
 			_on_body_entered(body)

@@ -26,6 +26,7 @@ var _origin: Vector2
 
 func _ready() -> void:
 	_origin = position
+	physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON
 	_update_shape()
 
 func _update_shape() -> void:

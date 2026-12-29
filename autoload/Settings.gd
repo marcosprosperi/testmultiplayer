@@ -37,6 +37,9 @@ var _fps_label: Label
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	# Only what moves in physics steps is smoothed between them, and it asks
+	# for it (players, enemies, saws, platforms); the rest moves every frame
+	get_tree().root.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	for action in KEY_ACTIONS:
 		_default_keys[action] = key_of(action)
 	# Automated SceneTree runs must not read or overwrite the local profile.

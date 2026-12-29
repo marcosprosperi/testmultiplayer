@@ -20,6 +20,7 @@ var _origin: Vector2
 
 func _ready() -> void:
 	_origin = position
+	physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON
 	var collision = get_node_or_null("CollisionShape2D") as CollisionShape2D
 	if collision:
 		var shape = CircleShape2D.new()

@@ -32,6 +32,7 @@ const ICE_FRICTION = 260.0
 ## NET_SNAP_DISTANCE (a respawn, a portal) you just appear there
 const NET_SMOOTHING = 25.0
 const NET_SNAP_DISTANCE = 48.0
+const CAMERA_SPEED = 4.2
 
 @onready var camera_2d: Camera2D = $Camera2D
 @onready var animated_sprite_2d: AnimatedSprite2D = $AnimatedSprite2D
@@ -70,6 +71,8 @@ var brain: BotBrain = null
 var _coyote_left := 0.0
 var _look_ahead := 0.0
 var _was_on_floor := true
+# Where it was a physics step ago (see drawn_position)
+var _last_position := Vector2.ZERO
 var _dying := false
 # Only on your own screen: darkens it for a moment when you lose
 var _fade: ColorRect
@@ -110,9 +113,17 @@ func _ready() -> void:
 	if RaceManager.current_level is Level:
 		RaceManager.current_level.limit_camera(camera_2d)
 	camera_2d.position_smoothing_enabled = true
-	camera_2d.position_smoothing_speed = 7.0
+	# (with physics interpolation the camera moves twice per step, so this feels like 7)
+	camera_2d.position_smoothing_speed = CAMERA_SPEED
 	_create_name_label()
 	PlayersManager.players_changed.connect(_update_name_label)
+
+	# Smooth on screens faster than the physics (Settings turns this off for
+	# everything that doesn't ask for it); the sprite flips at once, though
+	physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON
+	animated_sprite_2d.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_OFF
+	name_label.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_OFF
+	skip_glide()
 
 	animated_sprite_2d.scale.x = 1
 	if is_bot() and multiplayer.is_server():
@@ -133,6 +144,7 @@ func _ready() -> void:
 		camera_2d.enabled = false
 
 func _physics_process(delta: float) -> void:
+	_last_position = global_position
 	# Only the player with authority processes input
 	if not is_multiplayer_authority():
 		_follow_net(delta)
@@ -298,8 +310,18 @@ func _follow_net(delta: float) -> void:
 		return
 	if position.distance_to(net_position) > NET_SNAP_DISTANCE:
 		position = net_position
+		skip_glide()
 	else:
 		position = position.lerp(net_position, 1.0 - exp(-NET_SMOOTHING * delta))
+
+## Where the player is drawn right now: between the last two physics steps
+func drawn_position() -> Vector2:
+	return _last_position.lerp(global_position, Engine.get_physics_interpolation_fraction())
+
+## After a teleport: be there at once, instead of sliding over from the old place
+func skip_glide() -> void:
+	_last_position = global_position
+	reset_physics_interpolation()
 
 func _process(delta: float) -> void:
 	queue_redraw()
@@ -348,13 +370,14 @@ func _draw() -> void:
 func _draw_rope() -> void:
 	if not animated_sprite_2d.visible:
 		return
+	var at := drawn_position()
 	var line := PackedVector2Array([ROPE_HAND])
 	if rope_anchor != Vector2.ZERO:
-		line.append(to_local(rope_anchor))
+		line.append(rope_anchor - at)
 		for i in range(rope_bends.size() - 1, -1, -1):
-			line.append(to_local(rope_bends[i]))
+			line.append(rope_bends[i] - at)
 	elif rope_tip != Vector2.ZERO:
-		line.append(to_local(rope_tip))
+		line.append(rope_tip - at)
 	elif is_local() and RaceManager.can_move() and not RaceManager.has_finished(name.to_int()) \
 			and is_instance_valid(RaceManager.current_level) and RaceManager.current_level.has_method("bot_rope"):
 		# The crosshair, a fixed distance away
@@ -566,6 +589,7 @@ func snap_camera() -> void:
 	_look_ahead = 0.0
 	camera_2d.force_update_scroll()
 	camera_2d.reset_smoothing()
+	skip_glide()
 
 # The grid can arrive after the level loads: move to your slot
 func _on_grid_changed() -> void:

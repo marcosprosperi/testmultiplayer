@@ -92,7 +92,10 @@ theme/custom="res://ui/theme.tres"
 2d_physics/layer_3="collectables"
 2d_physics/layer_10="Terrein"
 
+[physics]
+
+common/physics_interpolation=true
+
 [rendering]
 
 textures/canvas_textures/default_texture_filter=0
-2d/snap/snap_2d_vertices_to_pixel=true

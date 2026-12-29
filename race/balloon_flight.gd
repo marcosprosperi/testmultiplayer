@@ -105,7 +105,10 @@ func update(delta: float) -> void:
 		player.velocity.y = absf(player.velocity.y) * 0.6
 	# Off one side, back on the other
 	var span := BalloonArena.WIDTH + BalloonArena.MARGIN * 2.0
-	player.global_position.x = fposmod(player.global_position.x + BalloonArena.MARGIN, span) - BalloonArena.MARGIN
+	var x := fposmod(player.global_position.x + BalloonArena.MARGIN, span) - BalloonArena.MARGIN
+	if absf(x - player.global_position.x) > 1.0:
+		player.global_position.x = x
+		player.skip_glide()
 
 	if player.is_on_floor():
 		sprite.play("run" if absf(player.velocity.x) > 10.0 else "idle")
