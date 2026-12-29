@@ -4,8 +4,6 @@ class_name Ghost extends Enemy
 ## Ghost floating back and forth. It can't be squashed, but every few seconds
 ## it fades away and you can go right through it.
 
-const BODY = Color("#eef2ff")
-const SHADE = Color("#b9c3e8")
 ## Seconds solid, then fading out, invisible and fading back in
 const SOLID_TIME = 2.6
 const FADE_TIME = 0.3
@@ -44,26 +42,9 @@ func harmful_at(t: float) -> bool:
 
 func _draw() -> void:
 	super()
-	if Engine.is_editor_hint():
-		_draw_ghost(1.0)
-		return
-	var alpha = opacity_at(RaceManager.race_time())
-	_draw_ghost(maxf(alpha, 0.12))
-
-func _draw_ghost(alpha: float) -> void:
-	var body = Color(BODY, 0.9 * alpha)
-	var shade = Color(SHADE, 0.9 * alpha)
-	var t = Time.get_ticks_msec() / 1000.0
-	# Round head and a wavy skirt
-	draw_circle(Vector2(0, -12), 7.0, body)
-	var skirt = PackedVector2Array([Vector2(-7, -12), Vector2(7, -12)])
-	for i in 7:
-		var x = 7 - i * 14.0 / 6.0
-		skirt.append(Vector2(x, -2 + (2.0 if i % 2 == 0 else 0.0) + sin(t * 6 + i) * 1.0))
-	draw_colored_polygon(skirt, body)
-	draw_line(Vector2(-6, -6), Vector2(6, -6), shade, 1.0)
-	# Eyes and an "o" mouth
-	var eye_color = Color(0.2, 0.2, 0.35, alpha)
-	draw_rect(Rect2(Vector2(facing * 2 - 4, -15), Vector2(2, 3)), eye_color)
-	draw_rect(Rect2(Vector2(facing * 2 + 1, -15), Vector2(2, 3)), eye_color)
-	draw_circle(Vector2(facing * 2 - 0.5, -9.5), 1.3, eye_color)
+	# Fading out, the old way: whole or not at all, faster and faster; what's
+	# left of it while it's gone is a faint shape
+	var alpha = opacity_at(RaceManager.race_time()) if not Engine.is_editor_hint() else 1.0
+	if alpha < 1.0:
+		alpha = 1.0 if alpha > 0.0 and Nes.frame(2, 24.0) == 0 else 0.16
+	Nes.stamp(self, "ghost", Nes.frame(2, 5.0), Vector2(0, 1), facing < 0, Vector2.ONE, null, Color(1, 1, 1, alpha))

@@ -5,10 +5,6 @@ class_name Diamond extends Enemy
 ## tall, going up from the floor), like a ball in a pinball machine: always at
 ## 45 degrees, turning sharp at the walls. Can't be squashed.
 
-const BODY = Color("#7ee8fa")
-const SHINE = Color("#e8fbff")
-const SHADE = Color("#3aa7c9")
-const OUTLINE = Color(0.17, 0.11, 0.23)
 
 func _init() -> void:
 	stompable = false
@@ -32,20 +28,4 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2(0, -absf(travel.y)), Vector2(travel.x, absf(travel.y))), Color(1, 0.5, 0.3, 0.7), false, 1.0)
 	if draw_state() == "gone":
 		return
-	var spin = RaceManager.race_time() * 4.0 * facing if not Engine.is_editor_hint() else 0.0
-	var c = Vector2(0, -7)
-	# Four spikes turning around it, then the gem
-	for i in 4:
-		var a = spin + i * PI / 2.0
-		var tip = c + Vector2(cos(a), sin(a)) * 10.0
-		var side = Vector2(-sin(a), cos(a)) * 2.5
-		draw_colored_polygon(PackedVector2Array([c + side, tip, c - side]), OUTLINE)
-		draw_colored_polygon(PackedVector2Array([c + side * 0.5, tip - Vector2(cos(a), sin(a)), c - side * 0.5]), SHINE)
-	var gem = PackedVector2Array([c + Vector2(0, -7), c + Vector2(6, 0), c + Vector2(0, 7), c + Vector2(-6, 0)])
-	draw_colored_polygon(gem, BODY)
-	draw_colored_polygon(PackedVector2Array([gem[0], gem[1], c]), SHINE)
-	draw_colored_polygon(PackedVector2Array([gem[2], gem[3], c]), SHADE)
-	draw_polyline(gem + PackedVector2Array([gem[0]]), OUTLINE, 1.0)
-	# Angry eyes
-	draw_rect(Rect2(c + Vector2(-3, -1), Vector2(1.5, 2)), OUTLINE)
-	draw_rect(Rect2(c + Vector2(1.5, -1), Vector2(1.5, 2)), OUTLINE)
+	Nes.stamp(self, "diamond", Nes.frame(4, 14.0), Vector2(0, 5), facing < 0)

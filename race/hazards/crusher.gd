@@ -6,7 +6,6 @@ class_name Crusher extends Trap
 ## position is the floor point under the block's center.
 
 const SIZE = Vector2(32, 32)
-const STONE = Color("#7d8494")
 
 ## How high the block hangs over the floor when resting
 @export var height := 64.0
@@ -45,15 +44,8 @@ func _on_phase_changed(new_phase: Phase) -> void:
 func _draw() -> void:
 	# Chain from the ceiling
 	var top = -height - SIZE.y - chain_length
-	draw_line(Vector2(0, top), block.position - Vector2(0, SIZE.y / 2.0), Color(0.3, 0.3, 0.35), 2.0)
-	var rect = Rect2(block.position - SIZE / 2.0, SIZE)
-	var color = Color("#c0392b") if is_warning_blink_on() else STONE
-	draw_rect(rect, color)
-	draw_rect(rect, Color(0.25, 0.27, 0.32), false, 2.0)
-	# Teeth at the bottom
-	for i in 4:
-		var x = rect.position.x + i * 8.0
-		draw_colored_polygon(PackedVector2Array([Vector2(x, rect.end.y), Vector2(x + 4, rect.end.y + 4), Vector2(x + 8, rect.end.y)]), Color(0.25, 0.27, 0.32))
-	# Angry eyes
-	draw_rect(Rect2(rect.position + Vector2(7, 10), Vector2(6, 4)), Color.BLACK)
-	draw_rect(Rect2(rect.position + Vector2(19, 10), Vector2(6, 4)), Color.BLACK)
+	var y = block.position.y - SIZE.y / 2.0
+	while y > top:
+		Nes.stamp(self, "chain", 0, Vector2(0, y))
+		y -= 6.0
+	Nes.stamp(self, "crusher", 1 if is_warning_blink_on() else 0, block.position + Vector2(0, SIZE.y / 2.0 + 6))

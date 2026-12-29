@@ -18,7 +18,8 @@ PINK = (248, 164, 192, 255)
 PAINT = (255, 0, 255, 255)   # the player's color, swapped in the game
 
 LETTERS = {".": None, "K": K, "W": WHITE, "P": PAINT, "G": GOLD, "g": GREEN, "d": GREEN_DARK, "l": LIME,
-    "t": TAN, "o": ORANGE, "b": BROWN, "r": RED, "s": GRAY, "x": GRAY_DARK, "v": PURPLE, "u": PURPLE_DARK, "p": PINK}
+    "t": TAN, "o": ORANGE, "b": BROWN, "r": RED, "s": GRAY, "x": GRAY_DARK, "v": PURPLE, "u": PURPLE_DARK, "p": PINK,
+    "a": (60, 188, 252, 255), "A": (0, 88, 248, 255), "y": (252, 224, 120, 255), "e": (72, 56, 48, 255)}
 
 
 def art(rows):
@@ -326,6 +327,674 @@ def saw(turn):
 strip("saw", [saw(0), saw(0.33), saw(0.66)])
 
 
+def ball(size, tones, spikes=0, inner=0.0):
+    """A shaded sphere with an outline; spikes: how many stick out"""
+    img = Image.new("RGBA", (size, size))
+    c = (size - 1) / 2
+    r = c - (3.5 if spikes else 0)
+    for y in range(size):
+        for x in range(size):
+            dx, dy = x - c, y - c
+            d = math.hypot(dx, dy)
+            if spikes:
+                a = (math.atan2(dy, dx) / math.tau * spikes) % 1.0
+                w = abs(a - .5) * 2      # 0 on the spike, 1 between two
+                if r - .5 < d <= c + .4 - w * 5.5:
+                    img.putpixel((x, y), WHITE if d < c - 1.4 - w * 5.5 else K)
+                    continue
+            if d > r + .3:
+                continue
+            light = math.hypot(dx + r * .35, dy + r * .4) / r
+            img.putpixel((x, y), K if d > r - .8 else tones[0 if light < .4 else (1 if light < 1.0 else 2)])
+    return img
+
+IRON = [GRAY, GRAY_DARK, (60, 60, 60, 255)]
+strip("mace", [ball(26, IRON, 10)])
+strip("cannonball", [ball(14, [GRAY, GRAY_DARK, (40, 40, 40, 255)])])
+
+strip("bee", [art(r.split()) for r in ("""
+...KKK.KK.......
+..KWWWKWWK......
+...KWWKWK.......
+....KKKKKKK.....
+...KGKKGGKGGK...
+KKKGGKKGGKGWKK..
+.KKGGKKGGKGWKGK.
+...KGKKGGKGGGK..
+....KKKKKKKKK...""", """
+................
+................
+.....KKKKKK.....
+...KKGKKGGKKK...
+..KKGGKKGGKGGK..
+KKWWWKWWGGKGWKK.
+.KWWKWWKGGKGWKGK
+..KKGKKGGGKGGGK.
+....KKKKKKKKKK..""", """
+..KKKKKKKKKKKK..
+.KGGKKGGKKGGGGK.
+..KKKKKKKKKKKK..""")])
+
+strip("frog", [art(r.split()) for r in ("""
+...KKK..KKK.....
+..KWWWKKWWWK....
+..KWKWggWKWK....
+.KKWWWggWWWKK...
+.KlggggggggggK..
+KllgggggggggggK.
+KlgKKKKKKKKKggK.
+KgggttttttttggK.
+KgKggttttttggKgK
+KgKKggggggggKKgK
+KggKggKKKKggKggK
+KKKKKKK..KKKKKKK""", """
+.....KKK..KKK...
+....KWWWKKWWWK..
+....KWKWggWKWK..
+...KKWWWggWWWKK.
+...KlggggggggggK
+..KllggggggggggK
+..KlgKKKKKKKKggK
+..KggttttttttgK.
+.KggKgttttttgK..
+KggKKgggggggKK..
+KgK.KgK..KKgK...
+KgK.KgK....KgK..
+KgK..KgK....KKK.
+KK....KKK.......""", """
+.KKKKKKKKKKKKKK.
+KllggggggggggddK
+KKKKKKKKKKKKKKKK""")])
+
+strip("ghost", [art(r.split()) for r in ("""
+.....KKKKKK.....
+...KKWWWWWWKK...
+..KWWWWWWWWWWK..
+.KWWWWWWWWWWWsK.
+.KWWWWKKWWKKWsK.
+.KWWWWKKWWKKWsK.
+KKWWWWKKWWKKWsKK
+KWWWWWWWWWWWWWsK
+KKKWWWKKKKKKWsKK
+.KWWWWKrrrrKWsK.
+.KWWWWWKKKKWWsK.
+.KWWWWWWWWWWWsK.
+.KWWWWWWWWWWssK.
+.KWWsKWWsKWWssK.
+.KWsK.KsK.KWsK..
+..KK...K...KK...""", """
+.....KKKKKK.....
+...KKWWWWWWKK...
+..KWWWWWWWWWWK..
+.KWWWWWWWWWWWsK.
+.KWWWWKKWWKKWsK.
+.KWWWWKKWWKKWsK.
+KKWWWWKKWWKKWsKK
+KWWWWWWWWWWWWWsK
+KKKWWWKKKKKKWsKK
+.KWWWWKrrrrKWsK.
+.KWWWWWKKKKWWsK.
+.KWWWWWWWWWWWsK.
+.KWWWWWWWWWWssK.
+.KsWWWsKWWWsKsK.
+..KWsK..KsK.KWK.
+...KK....K...K..""")])
+
+strip("fireball", [art(r.split()) for r in ("""
+......K.........
+.....KrK..K.....
+..K..KrrKKrK....
+..KrKKrorKrK....
+..KrrroorrrK....
+.KrroooGoorrK...
+.KroGGGGGGorK...
+KrroGKGGKGoorK..
+KroGGKGGKGGorK..
+KroGWWGGWWGorK..
+KrooGGWWGGoorK..
+.KrooGGGGoorK...
+..KrrooooorK....
+...KKKKKKKK.....""", """
+.........K......
+...K....KrK.....
+..KrK..KrrK.K...
+..KrrKKrorKKrK..
+..KrroroorrrrK..
+.KrrooGoooorK...
+.KroGGGGGGorrK..
+KrooGKGGKGoorK..
+KroGGKGGKGGorK..
+KroGWWGGWWGorK..
+KrooGGWWGGoorK..
+.KrooGGGGoorK...
+..KrrooooorK....
+...KKKKKKKK.....""")])
+
+strip("penguin", [art(r.split()) for r in ("""
+.............KKKK...
+...........KKAAAAK..
+..KKK...KKKAAAWWAK..
+.KAAAKKKAAAAAAWKAKK.
+KKAAAAAAAAAAAAAAKooK
+.KKKAAAAAAAAAAWWWKKK
+KooKKWWWWWWWWWWWWK..
+.KKKKWWWWWWWWWWWK...
+....KKKKKKKKKKKK....""", """
+.............KKKK...
+.KKK.......KKAAAAK..
+KAAAKK..KKKAAAWWAK..
+.KKAAAKKAAAAAAWKAKK.
+..KAAAAAAAAAAAAAKooK
+.KKKAAAAAAAAAAWWWKKK
+KooKKWWWWWWWWWWWWK..
+KKKKKWWWWWWWWWWWK...
+....KKKKKKKKKKKK....""", """
+.KKKKKKKKKKKKKKKKKK.
+KAAAAAAAAAAAAAAAAAAK
+KKKKKKKKKKKKKKKKKKKK""")])
+
+strip("hawk", [art(r.split()) for r in ("""
+.....KKK............
+....KbbbKK..........
+.....KbbbbK..KKK....
+......KbbbbKKoooK...
+KKK....KbbbooooKoKK.
+KbbKKKKKooooooooKGGK
+.KbboooooootttooKKGK
+..KKKoooottttttK..K.
+.....KKKKKKKKKK.....
+.......KGK.KGK......""", """
+.............KKK....
+KKK.......KKKoooK...
+KbbKKKKKKKooooooKKK.
+.KbboooooooooooKoGGK
+..KKooKbbbooottooKGK
+.....KKbbbbKtttttKK.
+......KbbbKKKKKKK...
+.....KbbbK..........
+.....KKKK...........""", """
+.KKKKKKKKKKKKKKKKKK.
+KooooooooooooooooooK
+KKKKKKKKKKKKKKKKKKKK""")])
+
+def gem(turn):
+    n = 24
+    img = Image.new("RGBA", (n, n))
+    c = (n - 1) / 2
+    for k in range(4):
+        a = turn + k * math.tau / 4
+        for i in range(60, 118):
+            for w in range(-12, 13):
+                r, side = i / 10, w / 10 * (118 - i) / 40
+                x, y = c + math.cos(a) * r - math.sin(a) * side, c + math.sin(a) * r + math.cos(a) * side
+                img.putpixel((round(x), round(y)), K if abs(w) > 7 or i > 106 else WHITE)
+    img.alpha_composite(art("""
+......KK......
+.....KWWK.....
+....KWWaaK....
+...KWWaaaaK...
+..KWWaaaaaaK..
+.KWKKaaaKKaAK.
+KWaKKaaaKKaAAK
+KaaKKaaaKKAAAK
+.KaaaaaaaAAAK.
+..KaaaaaAAAK..
+...KaaaAAAK...
+....KaAAAK....
+.....KAAK.....
+......KK......""".split()), (5, 5))
+    return img
+strip("diamond", [gem(0), gem(math.pi / 8), gem(math.pi / 4), gem(math.pi * 3 / 8)])
+
+strip("spark", [art(r.split()) for r in ("""
+K......KK......K
+KyK...KyyK...KyK
+.KyK.KyyK...KyK.
+..KyKKKyKKKKyK..
+...KyyyyyyyyK...
+...KyyWWWWyyK...
+KKKKyWKWWKWyK...
+KyyyyWKWWKWyyyyK
+...KyWWWWWWyKKKK
+...KyyWWWWyyK...
+...KyyyyyyyyK...
+..KyKKKKyKKKyK..
+.KyK...KyyK.KyK.
+KyK...KyyK...KyK
+K......KK......K""", """
+......K..K......
+.....KyKKyK.....
+.KK..KyK.KyK.KK.
+.KyKKKyKKKyKKyK.
+..KyyyyyyyyyyK..
+...KyyWWWWyyK...
+KKKKyWKWWKWyKKKK
+KyyyyWKWWKWyyyyK
+KKKKyWWWWWWyKKKK
+...KyyWWWWyyK...
+..KyyyyyyyyyyK..
+.KyKKyKKKyKKKyK.
+.KK.KyK.KyK..KK.
+.....KyKKyK.....
+......K..K......""")])
+
+def crusher(angry):
+    body = [(252, 116, 96, 255), RED, BROWN] if angry else [GRAY, GRAY_DARK, (76, 76, 88, 255)]
+    img = Image.new("RGBA", (32, 38))
+    for y in range(32):
+        for x in range(32):
+            c = body[1]
+            if x < 3 or y < 3:
+                c = body[0]
+            if x > 28 or y > 28:
+                c = body[2]
+            if x in (0, 31) or y in (0, 31):
+                c = K
+            img.putpixel((x, y), c)
+    face = art("""
+KKK..............KKK
+KWWKKK........KKKWWK
+.KWWWWKK....KKWWWWK.
+.KWWWKWWK..KWWKWWWK.
+..KWWKKWK..KWKKWWK..
+...KKKKK....KKKKK...
+....................
+..KKKKKKKKKKKKKKKK..
+..KWKKWKKWKKWKKWKK..
+..KKKKKKKKKKKKKKKK..""".split())
+    img.alpha_composite(face, (6, 9))
+    for bx, by in ((4, 4), (25, 4), (4, 25), (25, 25)):
+        for dx, dy, c in ((0, 0, WHITE), (1, 0, K), (0, 1, K), (1, 1, K)):
+            img.putpixel((bx + dx, by + dy), c)
+    for t in range(4):
+        for y in range(6):
+            for x in range(8 - y):
+                xx = t * 8 + x + y // 2
+                img.putpixel((xx, 32 + y), K if x in (0, 7 - y) or y == 5 else (WHITE if x < 3 else GRAY))
+    return img
+strip("crusher", [crusher(False), crusher(True)])
+
+def link():
+    return art(".KKKK. KGrrrK KrKKrK KrKKrK KrrrrK .KKKK.".replace("G", "W").replace("r", "s").split())
+strip("chain", [link()])
+
+def plank(warn):
+    img = Image.new("RGBA", (T_ := 16, 12))
+    a, b, c = (RED, (252, 116, 96, 255), BROWN) if warn else (ORANGE, TAN, BROWN)
+    for y in range(12):
+        for x in range(16):
+            col = b if y in (1, 2) else (c if y == 10 or x == 14 else a)
+            if y == 6 and 3 < x < 11:
+                col = c
+            if (x, y) in ((2, 5), (12, 5)):
+                col = K
+            if y in (0, 11) or x == 15:
+                col = K
+            img.putpixel((x, y), col)
+    return img
+strip("plank", [plank(False), plank(True)])
+
+def fan(k, warn):
+    img = Image.new("RGBA", (20, 56))
+    a, b, c = ((252, 116, 96, 255), RED, BROWN) if warn else (GRAY, GRAY_DARK, (76, 76, 88, 255))
+    for y in range(56):
+        for x in range(20):
+            col = a if x < 3 or y < 3 else (c if x > 16 or y > 52 else b)
+            if 5 <= x <= 14 and 6 <= y <= 49:
+                col = K if x in (5, 14) or y in (6, 49) else (20, 24, 60, 255)
+                blade = (y + k * 5) % 15
+                if 6 < x < 13 and 8 < y < 47 and blade < 6:
+                    col = WHITE if blade < 2 else (GRAY if blade < 5 else GRAY_DARK)
+            if x in (0, 19) or y in (0, 55):
+                col = K
+            img.putpixel((x, y), col)
+    return img
+strip("fan", [fan(0, False), fan(1, False), fan(2, False), fan(0, True)])
+
+strip("button", [art(r.split()) for r in ("""
+....KKKKKKKKKKKKKKKK....
+...KpprrrrrrrrrrrrrbK...
+...KrrrrrrrrrrrrrrrbK...
+KKKKKKKKKKKKKKKKKKKKKKKK
+KsssxxxxxxxxxxxxxxxxxxxK
+KKKKKKKKKKKKKKKKKKKKKKKK""", """
+........................
+........................
+....KKKKKKKKKKKKKKKK....
+KKKKxxxxxxxxxxxxxxxxKKKK
+KsssxxxxxxxxxxxxxxxxxxxK
+KKKKKKKKKKKKKKKKKKKKKKKK""")])
+strip("sign", [art("""
+.......KK.......
+......KGGK......
+......KGGK......
+.....KGKKGK.....
+.....KGKKGK.....
+....KGGKKGGK....
+....KGGKKGGK....
+...KGGGGGGGGK...
+...KGGGKKGGGK...
+..KoGGGKKGGGoK..
+..KKKKKKKKKKKK..
+......KobK......
+......KobK......
+......KobK......
+......KobK......
+......KobK......""".split())])
+
+strip("torch", [art(r.split()) for r in ("""
+.....K......
+....KrK.....
+...KrrK.K...
+...KroKKrK..
+..KrrorrrK..
+..KroGGorK..
+.KroGGGGorK.
+.KroGWWGorK.
+.KroGWWGorK.
+..KroGGorK..
+...KKKKKK...
+..KxxxxxxK..
+...KobooK...
+....KobK....
+....KobK....
+....KKKK....""", """
+......K.....
+.....KrK....
+..K.KrrK....
+..KrKKorK...
+..KrrrorrK..
+..KroGGorK..
+.KroGGGGorK.
+.KroGWWGorK.
+.KroGWWGorK.
+..KroGGorK..
+...KKKKKK...
+..KxxxxxxK..
+...KobooK...
+....KobK....
+....KobK....
+....KKKK....""")])
+
+# White cloth and rubber: painted with the color they get in the game
+def banner(shift):
+    img = Image.new("RGBA", (18, 38))
+    for x in range(18):
+        for y in range(3):
+            img.putpixel((x, y), K if y in (0, 2) or x in (0, 17) else GOLD)
+    for y in range(3, 38):
+        dx = [0, 0, 1, 1][(y // 7 + shift) % 4] if y > 12 else 0
+        for x in range(12):
+            end = 37 - (5 - abs(x - 5)) if x < 6 else 37 - (5 - abs(x - 6))
+            end = 32 + abs(x * 2 - 11) // 2
+            if y > end:
+                continue
+            c = K if x in (0, 11) or y == end else (WHITE if x < 9 else GRAY)
+            if y in (5, 6) and c != K:
+                c = GOLD
+            if 14 <= y <= 21 and abs(x * 2 - 11) + abs(y * 2 - 35) <= 7 and c != K:
+                c = GOLD
+            img.putpixel((3 + x + dx, y), c)
+    return img
+strip("banner", [banner(0), banner(1), banner(2), banner(3)])
+
+def balloon():
+    img = Image.new("RGBA", (32, 62))
+    for y in range(36):
+        for x in range(32):
+            d = math.hypot((x - 15.5) / 15.2, (y - 17) / 17.2)
+            if d <= 1:
+                inner = math.hypot((x - 15.5) / 13.9, (y - 17) / 15.9) <= 1
+                c = K if not inner else (GRAY if math.hypot((x - 12) / 15, (y - 13) / 17) > .92 else WHITE)
+                img.putpixel((x, y), c)
+    for y in range(3):
+        for x in range(-1 - y, 3 + y):
+            img.putpixel((15 + x, 34 + y), K)
+    for y in range(37, 62):
+        img.putpixel((15 + [0, 1, 1, 0, -1, -1][(y // 2) % 6], y), WHITE)
+    return img
+strip("balloon", [balloon()])
+strip("shine", [art("..KK KWWK KWWK .KK.".replace("K", "W").split())])
+
+strip("lava", [art(r.split()) for r in ("""
+....yyyy....yyyy
+yyyyGGGGyyyyGGGG
+GGGGooooGGGGoooo
+ooooooooooooooro
+oorooooooooooooo
+rrrorrrrrrorrrrr
+rrrrrrrrrrrrrrrr
+rrrrrGGrrrrrrrrr
+rrrrrGrrrrrrrrrr
+rrrrrrrrrrrrbrrr
+rrrrrrrrrrrbbrrr
+rbrrrrrrrrrrrrrr
+bbrrrrrrrGrrrrrr
+rrrrrrrrrrrrrrrr
+rrrrrbrrrrrrrrrr
+rrrrbbrrrrrrrrrr""", """
+yyyy....yyyy....
+GGGGyyyyGGGGyyyy
+ooooGGGGooooGGGG
+ooroooooooooooor
+oooooooorooooooo
+rrrrrorrrrrrorrr
+rrrrrrrrrrrrrrrr
+rrrrrrrrrrGGrrrr
+rrGrrrrrrrGrrrrr
+rrrrrrrrrrrrbrrr
+rrrrrrrrrrrbbrrr
+rbrrrrrGrrrrrrrr
+bbrrrrrrrrrrrrrr
+rrrrrrrrrrrrrrrr
+rrrrrbrrrrrrrrrr
+rrrrbbrrrrrrrrrr""")])
+strip("ice", [art("""
+KKKKKKKKKKKKKKKK
+WWWWWWWWWWWWWWWW
+aaaWWaaaaaaaWaaa
+aaWWaaaaaaaWaaaa
+AAAAAAAAAAAAAAAA""".split())])
+
+# --- Power-ups (16 x 16), the bubble and what floats around the racers
+
+ICONS = {"peel": """
+......KKK.......
+......KbbK......
+......KGGK......
+.....KGGGK......
+.....KGyGK......
+....KGGyGGK.....
+...KGGyyyGGK....
+..KGGKyyyKGGK...
+.KGGK.KyyK.KGGK.
+KGGK..KyyK..KGGK
+KGK...KyyK...KGK
+KK....KyyyK...KK
+.......KyyK.....
+.......KyK......
+........K.......""", "shield": """
+................
+.KKKKKKKKKKKKKK.
+.KWWWWWWWWWWWWK.
+.KWaaaaaaAAAAWK.
+.KWaaaaaaAAAAWK.
+.KWaaaWWAAAAAWK.
+.KWaaWWWWAAAAWK.
+.KWaWWWWWWAAAWK.
+.KWaaaWWAAAAAWK.
+..KWaaWWAAAAWK..
+..KWaaWWAAAAWK..
+...KWaaaAAAWK...
+....KWaaAAWK....
+.....KWaAWK.....
+......KWWK......
+.......KK.......""", "turbo": """
+................
+KKK...KKK.......
+KrrK..KrrK......
+.KrrK..KrrK.....
+.KrrrK.KrrrK....
+..KorrK.KorrK...
+..KoorrK.KoorrK.
+...KGoorKKGoorrK
+...KGoorKKGoorrK
+..KoorrK.KoorrK.
+..KorrK.KorrK...
+.KrrrK.KrrrK....
+.KrrK..KrrK.....
+KrrK..KrrK......
+KKK...KKK.......""", "star": """
+.......KK.......
+......KGGK......
+......KGGK......
+.....KWGGGK.....
+.....KWGGGK.....
+KKKKKKWGGGKKKKKK
+KGGGGGGGGGGGGGoK
+.KGGGGKGGKGGGoK.
+..KGGGKGGKGGoK..
+...KGGKGGKGoK...
+...KGGGGGGGoK...
+..KGGGGGGGGGoK..
+..KGGGoooGGGoK..
+.KGGooKKKooGGoK.
+.KooKK...KKoooK.
+..KK.......KKK..""", "lightning": """
+........KKKKKK..
+.......KyyyyK...
+......KyyyyK....
+.....KyyyyK.....
+....KyyyyK......
+...KyyyyKKKKK...
+..KyyyyyyyyK....
+..KKKKGyyyK.....
+.....KGyyK......
+....KGyyK.......
+....KGyK........
+...KGyK.........
+...KGK..........
+..KGK...........
+..KK............""", "portal": """
+.....KKKKKK.....
+...KKvvvvvvKK...
+..KvvuuuuuuvvK..
+.KvuuaaaaaauuvK.
+.KvuaaKKKKaauvK.
+KvuaaKKKKKKaauvK
+KvuaKKWKKKKKauvK
+KvuaKKKKKKKKauvK
+KvuaKKKKKKWKauvK
+KvuaKKKKKKKKauvK
+KvuaaKKKKKKaauvK
+.KvuaaKKKKaauvK.
+.KvuuaaaaaauuvK.
+..KvvuuuuuuvvK..
+...KKvvvvvvKK...
+.....KKKKKK.....""", "wings": """
+................
+KK............KK
+KWKK........KKWK
+KWWWK......KWWWK
+KWWWWK....KWWWWK
+.KWWWWKKKKWWWWK.
+KWWWWWKGGKWWWWWK
+KsWWWWKGGKWWWWsK
+.KsWWWKGGKWWWsK.
+.KKWWWKGGKWWWKK.
+.KsWWKKGGKKWWsK.
+..KKWK.KK.KWKK..
+...KsK....KsK...
+....K......K....""", "rocket": """
+................
+.KKK............
+.KrrK...........
+..KrrKKKKKKKK...
+.KKKrrWWWWWrrKK.
+KoGKrrWWWWWrrrrK
+oGWKrrWWKKWWrrrK
+oGWKrrWKaaKWrrrK
+oGWKrrWKaaKWrrrK
+oGWKrrssKKssrrrK
+KoGKrrsssssrrrrK
+.KKKrrsssssrrKK.
+..KrrKKKKKKKK...
+.KrrK...........
+.KKK............""", "ink": """
+......WWWW......
+..WW.WKKKKW.....
+.WKKWWKKKKKWWW..
+.WKKKKKKKKKKKKW.
+..WKKvvKKKKKKKW.
+..WKvvKKKKKKKW..
+.WKKvKKKKKKKKKW.
+WKKKKKKKKKKKKKKW
+WKKKKKKKKKKKKKKW
+.WKKKKKKKKKKKKW.
+..WKKKKKKKKKKW..
+..WKKKKKKKKKKKW.
+.WKKKWKKKWWKKKW.
+.WKKW.WKKW.WWW..
+..WW..WKKW......
+.......WW......."""}
+strip("icons", [art(ICONS[k].split()) for k in ("peel", "shield", "turbo", "star", "lightning", "portal", "wings", "rocket", "ink")])
+
+def bubble(shine):
+    n = 30
+    img = Image.new("RGBA", (n, n))
+    c = (n - 1) / 2
+    for y in range(n):
+        for x in range(n):
+            d = math.hypot(x - c, y - c)
+            a = math.atan2(y - c, x - c)
+            if c - 1.5 < d <= c + .3:
+                img.putpixel((x, y), WHITE if (a + shine) % 2.1 < .8 else (60, 188, 252, 255))
+            elif d <= c - 1.5 and (x + y) % 4 == 0 and y % 2:
+                img.putpixel((x, y), (60, 188, 252, 120))
+    return img
+strip("bubble", [bubble(0), bubble(.7), bubble(1.4)])
+strip("storm", [art(r.split()) for r in ("""
+.....KKKKK......
+...KKsssssKKK...
+..KsssssssssxK..
+.KssssssssssxxK.
+.KxxxxxxxxxxxxK.
+..KKKKKKKKKKKK..
+................
+................
+................""", """
+.....KKKKK......
+...KKsssssKKK...
+..KsssssssssxK..
+.KssssssssssxxK.
+.KxxxxxxxxxxxxK.
+..KKKKKyyKKKKK..
+......yy........
+.....yyyy.......
+.......yy.......
+......yy........
+......y.........""")])
+strip("wing", [art("KKK... KWWKK. .KWWWK ..KWsK ...KKK".split()), art("....KK ..KKWK .KWWsK KWWsK. KKKK..".split())])
+strip("stun", [art("...K... ..KGK.. KKKGKKK KGGGGGK .KGGGK. .KGKGK. .KK.KK.".split())])
+strip("ember", [art("GG Go".split()), art("or r.".split())])
+strip("flake", [art(".W. WWW .W.".split()), art("WW WW".split())])
+strip("glint", [art("..W.. ..W.. WWyWW ..W.. ..W..".split()), art("... .y. ...".split())])
+
+# The cannon, brought to the console's colors
+PALETTE = [K, WHITE, GRAY, GRAY_DARK, (76, 76, 88, 255), ORANGE, BROWN, TAN, GOLD, RED, (60, 188, 252, 255)]
+def quantized(source, name):
+    img = Image.open(f"{sys.argv[1]}/{source}").convert("RGBA")
+    out = Image.new("RGBA", img.size)
+    for y in range(img.height):
+        for x in range(img.width):
+            r, g, b, a = img.getpixel((x, y))
+            if a > 127:
+                out.putpixel((x, y), min(PALETTE, key=lambda c: (c[0] - r) ** 2 * 2 + (c[1] - g) ** 2 * 3 + (c[2] - b) ** 2))
+    out.save(f"{OUT}/{name}.png")
+quantized("Idle.png", "cannon_idle")
+quantized("Shoot (44x28).png", "cannon_shoot")
+
+
 # --- Ground tiles (same places as in the nature tileset) ---------------------
 
 T = 16
@@ -522,7 +1191,52 @@ for row in (3, 4, 5):    # vines
 ......KgK.......
 ......KgK.......
 ......KgK.......""")
-tiles.save(f"{OUT}/tiles.png")
+GRASS = [LIME, GREEN, GREEN_DARK, TAN, ORANGE, BROWN]
+# The same ground in the light of each kind of level (grass: light, middle,
+# dark; earth: light, middle, dark)
+GROUNDS = {
+    "day": GRASS,
+    "sunset": [(252, 224, 120), (200, 144, 0), (120, 72, 0), (252, 176, 104), (208, 80, 24), (124, 8, 32)],
+    "night": [(120, 232, 216), (0, 136, 136), (0, 72, 96), (112, 112, 208), (64, 56, 160), (28, 20, 92)],
+    "forest": [(160, 224, 32), (0, 144, 24), (0, 80, 24), (208, 144, 88), (140, 76, 24), (80, 36, 0)],
+    "snow": [(252, 252, 252), (212, 236, 252), (128, 188, 252), (164, 200, 240), (92, 140, 212), (44, 80, 160)],
+    "volcano": [(252, 228, 100), (248, 96, 0), (176, 20, 0), (128, 100, 112), (80, 52, 68), (40, 16, 32)],
+    "sky": [(200, 248, 120), (72, 200, 72), (16, 136, 72), (252, 228, 240), (240, 152, 188), (176, 80, 136)],
+}
+for theme, colors in GROUNDS.items():
+    colors = [tuple(c[:3]) + (255,) for c in colors]
+    swap(tiles, dict(zip(GRASS, colors))).save(f"{OUT}/tiles_{theme}.png")
+
+# Stone blocks, where the dungeon's and the castle's are in summer_.png
+stone = Image.new("RGBA", (224, 320))
+def block(col, row, light, mid, dark, top, bottom):
+    for y in range(T):
+        for x in range(T):
+            shift = 8 if y >= 8 else 0
+            jx, jy = (x + shift) % 16, y % 8
+            c = mid
+            if jy == 0 or jx == 0:
+                c = light
+            if jy == 6 or jx == 14:
+                c = dark
+            if jy == 7 or jx == 15:
+                c = K
+            if top:
+                c = K if y == 0 else (WHITE if y == 1 else (light if y < 4 else c))
+            if bottom and y == T - 1:
+                c = K
+            stone.putpixel((col * T + x, row * T + y), c)
+for row, light, mid, dark in ((7, (188, 188, 200, 255), (124, 124, 140, 255), (76, 76, 96, 255)),
+                              (12, (232, 208, 248, 255), (168, 136, 208, 255), (108, 76, 152, 255))):
+    for col in (6, 7, 8):
+        for d in range(3):
+            block(col, row + d, light, mid, dark, d == 0, d == 2)
+        for y in range(T):      # floating slabs, two rows above
+            for x in range(T):
+                edge = y in (0, 13) or col == 6 and x == 0 or col == 8 and x == T - 1
+                if y < 14:
+                    stone.putpixel((col * T + x, (row - 2) * T + y), K if edge else (light if y < 3 else (dark if y == 12 or x == 15 else mid)))
+stone.save(f"{OUT}/stone.png")
 
 
 # --- Parallax layers ---------------------------------------------------------
@@ -564,30 +1278,6 @@ def dome_layer(name, height, domes, fill, dark, light, dots, edge=None):
                     img.putpixel(p, dark)
     img.save(f"{OUT}/{name}.png")
 
-# Far away, no outline: paler and bluer the further back
-dome_layer("hills_far", 220, [(40, 30, 90, 1.0), (165, 8, 70, 1.5), (270, 40, 90, 0.9), (390, 0, 80, 1.6), (460, 45, 80, .8)],
-           (120, 188, 252, 255), None, (148, 208, 252, 255), 0)
-dome_layer("hills_mid", 220, [(90, 36, 100, .8), (230, 10, 74, 1.3), (330, 44, 80, .7), (440, 24, 86, 1.0)],
-           (104, 204, 220, 255), (72, 172, 204, 255), (152, 228, 236, 255), 40, (56, 148, 188, 255))
-rnd = random.Random(4)
-dome_layer("hills_near", 200, [(60, 6, 46, 1.6), (120, 40, 60, .7), (215, 26, 60, 1.0), (300, 0, 40, 2.0), (350, 44, 70, .6), (440, 28, 56, 1.0)],
-           (88, 208, 156, 255), (48, 172, 132, 255), (152, 236, 184, 255), 46, (24, 128, 112, 255))
-bushes = []
-x = 0
-while x < W:
-    r = rnd.randint(12, 24)
-    bushes.append((x, rnd.randint(4, 20), r, 1.0))
-    x += int(r * 1.35)
-dome_layer("bushes", 190, bushes, (36, 160, 120, 255), (16, 124, 100, 255), (84, 200, 148, 255), 50, (8, 88, 80, 255))
-# Leaves right in front of the camera, along the bottom of the screen
-front = []
-x = 0
-while x < W:
-    r = rnd.randint(9, 20)
-    if rnd.random() < .72:
-        front.append((x, 34 - r - rnd.randint(0, 6), r, 1.0))
-    x += int(r * 1.3)
-dome_layer("front", 34, front, (0, 64, 40, 255), None, (0, 96, 56, 255), 0)
 
 def clouds(name, spots, height, body, shade, outline):
     puff = Image.new("RGBA", (W, height))
@@ -603,9 +1293,319 @@ def clouds(name, spots, height, body, shade, outline):
                 low = not hit(x + 1, y + 4) or (y > cy + 5 * s and (x // 6) % 2 == 0)
                 puff.putpixel((x % W, y), outline if edge and outline else (shade if low else body))
     puff.save(f"{OUT}/{name}.png")
-clouds("clouds_far", [(70, 26, .6), (190, 50, .5), (300, 18, .7), (420, 44, .55)], 70, (188, 228, 252, 255), (164, 212, 252, 255), None)
-clouds("clouds_near", [(110, 30, 1.0), (275, 62, .8), (400, 24, 1.15)], 90, WHITE, SKY_LIGHT, K)
 
-Image.new("RGBA", (W, 270), SKY).save(f"{OUT}/sky.png")
+def rgb(*c):
+    return tuple(c) + (255,)
+
+def mix(a, b, t):
+    return tuple(int(x + (y - x) * t) for x, y in zip(a[:3], b[:3])) + (255,)
+
+def sky_bands(name, colors):
+    """Flat bands from top to bottom, with a checkered row between them"""
+    img = Image.new("RGBA", (W, 270))
+    band = 270 / len(colors)
+    for y in range(270):
+        i = min(int(y / band), len(colors) - 1)
+        into = y - i * band
+        for x in range(W):
+            c = colors[i]
+            if i + 1 < len(colors) and into > band - 6 and (x // 2 + y // 2) % 2:
+                c = colors[i + 1]
+            img.putpixel((x, y), c)
+    img.save(f"{OUT}/{name}.png")
+
+def stars(name, count, seed, color):
+    img = Image.new("RGBA", (W, 200))
+    r = random.Random(seed)
+    for _ in range(count):
+        x, y = r.randrange(W), r.randrange(200)
+        img.putpixel((x, y), color)
+        if r.random() < .25:
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                if 0 <= y + dy < 200:
+                    img.putpixel(((x + dx) % W, y + dy), mix(color, (60, 60, 140), .5))
+    img.save(f"{OUT}/{name}.png")
+
+def disc(name, r, body, shade, craters=()):
+    img = Image.new("RGBA", (r * 2 + 1, r * 2 + 1))
+    for y in range(r * 2 + 1):
+        for x in range(r * 2 + 1):
+            if (x - r) ** 2 + (y - r) ** 2 <= r * r + r * .6:
+                c = shade if (x - r + 4) ** 2 + (y - r + 4) ** 2 > (r - 1) ** 2 else body
+                if any((x - cx) ** 2 + (y - cy) ** 2 <= cr * cr for cx, cy, cr in craters):
+                    c = shade
+                img.putpixel((x, y), c)
+    img.save(f"{OUT}/{name}.png")
+
+def peaks(name, height, tops, slope, fill, dark, edge, cap=None, cap_dark=None, glow=None):
+    """Triangular mountains. tops: (x, y). cap: snow; glow: a crater of lava"""
+    img = Image.new("RGBA", (W, height))
+    for y in range(height):
+        for x in range(W):
+            best = None
+            for (cx, cy) in tops:
+                dx = (x - cx + W / 2) % W - W / 2
+                jag = [0, 2, 1, 3, 1, 2][(x // 3) % 6]
+                inside = y - cy - abs(dx) * slope - jag
+                if glow and abs(dx) < 16 and y < cy + 16 * slope + 2:
+                    continue
+                if inside >= 0 and (best is None or inside < best[0]):
+                    best = (inside, dx, y - cy)
+            if best is None:
+                continue
+            inside, dx, down = best
+            c = dark if dx > 0 and inside > 2 and (dx + down) % 24 < 15 else fill
+            if cap and down < 30 + [0, 5, 2, 7, 3, 8][(x // 4) % 6]:
+                c = cap_dark if dx > 2 else cap
+            if glow and down < 60 and abs(dx) < 14 and (int(dx + 40) // 5) % 2 == 0 and down < 26 + (int(dx + 40) // 5) * 7 % 40:
+                c = glow
+            if inside < 1.6:
+                c = edge
+            img.putpixel((x, y), c)
+    img.save(f"{OUT}/{name}.png")
+
+def pines(name, height, count, seed, size, fill, light, edge, trunk, snow=None):
+    """A row of stepped pines over a solid body"""
+    img = Image.new("RGBA", (W, height))
+    r = random.Random(seed)
+    trees = sorted((r.random(), int((i + r.random() * .6) * W / count), size * r.uniform(.75, 1.2)) for i in range(count))
+    base = int(size * 1.25)
+    for x in range(W):
+        for y in range(base - 4 + [0, 1, 2, 1][(x // 5) % 4], height):
+            img.putpixel((x, y), fill)
+    for _, cx, h in trees:
+        h = int(h)
+        top = base - h
+        for y in range(h + 4):
+            step = max(1, h // 4)
+            half = int((y % step + (y // step) * step * .55) * .42) + 1
+            if y >= h - 2:
+                for x in range(-2, 3):
+                    if 0 <= top + y < height:
+                        img.putpixel(((cx + x) % W, top + y), trunk)
+                continue
+            for x in range(-half, half + 1):
+                c = edge if abs(x) == half or y % step == step - 1 else (light if x < -half * .3 else fill)
+                if snow and y % step < 3 and abs(x) < half:
+                    c = snow
+                if 0 <= top + y < height:
+                    img.putpixel(((cx + x) % W, top + y), c)
+    img.save(f"{OUT}/{name}.png")
+
+def castle_line(name, height, towers, fill, edge, window):
+    """Towers and walls with battlements and lit windows"""
+    img = Image.new("RGBA", (W, height))
+    def rect(x0, y0, w, h, c):
+        for y in range(max(y0, 0), min(y0 + h, height)):
+            for x in range(x0, x0 + w):
+                img.putpixel((x % W, y), c)
+    wall = max(t[1] for t in towers) + 26
+    rect(0, wall, W, height, fill)
+    rect(0, wall, W, 1, edge)
+    for x in range(0, W, 16):
+        rect(x, wall - 6, 8, 7, fill), rect(x, wall - 7, 8, 1, edge)
+    for (x, top, w, roof) in towers:
+        rect(x, top, w, height - top, fill)
+        rect(x, top, 1, height - top, edge), rect(x + w - 1, top, 1, height - top, edge)
+        if roof:
+            for i in range(w // 2 + 4):
+                rect(x + w // 2 - i, top - (w // 2 + 4) * 2 + i * 2, i * 2 + 1, 2, edge)
+        else:
+            for bx in range(x - 2, x + w, 8):
+                rect(bx, top - 6, 5, 8, fill), rect(bx, top - 7, 5, 1, edge)
+        for wy in range(top + 14, min(top + 100, height - 8), 24):
+            if (wy + x) % 5:
+                rect(x + w // 2 - 2, wy, 4, 7, window), rect(x + w // 2 - 1, wy - 1, 2, 1, window)
+    img.save(f"{OUT}/{name}.png")
+
+def rock_wall(name, dark, line, spark):
+    img = Image.new("RGBA", (W, 270), dark)
+    r = random.Random(name)
+    for row in range(0, 270, 30):
+        shift = 24 if (row // 30) % 2 else 0
+        for x in range(W):
+            img.putpixel((x, row), line)
+        for x in range(shift, W, 48):
+            for y in range(row, min(row + 30, 270)):
+                img.putpixel((x, y), line)
+        for _ in range(9):
+            x, y = r.randrange(W - 6), min(row + r.randrange(6, 26), 268)
+            for i in range(r.randint(3, 6)):
+                img.putpixel((x + i, y), line)
+    for _ in range(26):
+        x, y = r.randrange(4, W - 4), r.randrange(20, 250)
+        for dx, dy in ((0, -2), (0, -1), (-1, 0), (0, 0), (1, 0), (0, 1), (0, 2)):
+            img.putpixel((x + dx, y + dy), WHITE if (dx, dy) == (0, -1) else spark[_ % len(spark)])
+    img.save(f"{OUT}/{name}.png")
+
+def teeth(name, height, seed, fill, light, edge, down):
+    """Stalactites (down) or stalagmites"""
+    img = Image.new("RGBA", (W, height))
+    r = random.Random(seed)
+    x = 0
+    spikes = []
+    while x < W:
+        w = r.randint(16, 40)
+        spikes.append((x + w // 2, w / 2 + 3, r.randint(height // 4, int(height * .62))))
+        x += w
+    for x in range(W):
+        depth = max([8] + [int(h * (1 - abs((x - cx + W / 2) % W - W / 2) / half)) for cx, half, h in spikes if abs((x - cx + W / 2) % W - W / 2) < half])
+        for y in range(depth + (0 if down else height // 3)):
+            c = fill if y < depth + (0 if down else height // 3) - 2 else edge
+            if c == fill and (x + y // 3) % 11 == 0:
+                c = light
+            yy = y if down else height - 1 - y
+            if 0 <= yy < height:
+                img.putpixel((x, yy), c)
+    img.save(f"{OUT}/{name}.png")
+
+
+FAR = [(40, 30, 90, 1.0), (165, 8, 70, 1.5), (270, 40, 90, 0.9), (390, 0, 80, 1.6), (460, 45, 80, .8)]
+MID = [(90, 36, 100, .8), (230, 10, 74, 1.3), (330, 44, 80, .7), (440, 24, 86, 1.0)]
+NEAR = [(60, 6, 46, 1.6), (120, 40, 60, .7), (215, 26, 60, 1.0), (300, 0, 40, 2.0), (350, 44, 70, .6), (440, 28, 56, 1.0)]
+rnd = random.Random(4)
+BUSHES, x = [], 0
+while x < W:
+    r = rnd.randint(12, 24)
+    BUSHES.append((x, rnd.randint(4, 20), r, 1.0))
+    x += int(r * 1.35)
+FRONT, x = [], 0
+while x < W:
+    r = rnd.randint(9, 20)
+    if rnd.random() < .72:
+        FRONT.append((x, 34 - r - rnd.randint(0, 6), r, 1.0))
+    x += int(r * 1.3)
+
+def hills(theme, far, mid, near, bush, front):
+    """Four rows of hills from pale to strong, and the ones before the camera.
+    Each color comes with a lighter and a darker tone made from it"""
+    def layer(name, height, shape, c, dots, flat=False):
+        c = rgb(*c)
+        dome_layer(f"{theme}_{name}", height, shape, c, None if flat else mix(c, (0, 0, 60), .22), mix(c, WHITE, .3 if not flat else .18),
+                   dots, None if flat else mix(c, (0, 0, 60), .42))
+    if far: layer("far", 220, FAR, far, 0, True)
+    if mid: layer("mid", 220, MID, mid, 40)
+    if near: layer("near", 200, NEAR, near, 46)
+    if bush: layer("bushes", 190, BUSHES, bush, 50)
+    layer("front", 34, FRONT, front, 0, True)
+
+# --- One background per kind of level ----------------------------------------
+# Layers: (image, scroll x, scroll y, y on screen at the start, autoscroll)
+
+SCENES = {}
+Image.new("RGBA", (W, 270), SKY).save(f"{OUT}/day_sky.png")
+clouds("clouds_far", [(70, 26, .6), (190, 50, .5), (300, 18, .7), (420, 44, .55)], 70, rgb(188, 228, 252), rgb(164, 212, 252), None)
+clouds("clouds_near", [(110, 30, 1.0), (275, 62, .8), (400, 24, 1.15)], 90, WHITE, SKY_LIGHT, K)
+hills("day", (120, 188, 252), (104, 204, 220), (88, 208, 156), (36, 160, 120), (0, 64, 40))
+def rolling(theme, sky_far="clouds_far", sky_near="clouds_near"):
+    return [(f"{theme}_sky", 0, 0, 0, 0), (sky_far, .03, 0, 10, -3), (f"{theme}_far", .08, .02, 47, 0), (sky_near, .12, .03, 2, -9),
+            (f"{theme}_mid", .2, .04, 80, 0), (f"{theme}_near", .36, .07, 115, 0), (f"{theme}_bushes", .58, .12, 145, 0)]
+SCENES["day"] = (rolling("day"), "leaf")
+
+sky_bands("sunset_sky", [rgb(88, 40, 136), rgb(168, 48, 136), rgb(228, 84, 96), rgb(252, 136, 72), rgb(252, 188, 96), rgb(252, 224, 152)])
+disc("sun", 34, rgb(252, 240, 176), rgb(252, 216, 120))
+clouds("sunset_clouds", [(110, 30, 1.0), (275, 62, .8), (400, 24, 1.15)], 90, rgb(252, 200, 168), rgb(228, 120, 136), None)
+hills("sunset", (216, 96, 112), (172, 64, 120), (124, 44, 116), (84, 28, 96), (36, 8, 48))
+SCENES["sunset"] = ([("sunset_sky", 0, 0, 0, 0), ("sun", .02, .01, 22, 0)] + rolling("sunset", "sunset_clouds", "sunset_clouds")[2:], "leaf")
+
+Image.new("RGBA", (W, 270), rgb(120, 188, 252)).save(f"{OUT}/sky_sky.png")
+hills("sky", (164, 212, 252), (140, 216, 232), (112, 208, 184), None, (232, 244, 252))
+clouds("sky_front", [(60, 40, 1.6), (250, 70, 1.3), (400, 34, 1.8)], 100, WHITE, rgb(188, 228, 252), rgb(92, 148, 232))
+SCENES["sky"] = ([("sky_sky", 0, 0, 0, 0), ("clouds_far", .03, .01, 24, -3), ("sky_far", .08, .02, 60, 0), ("sky_mid", .16, .04, 100, 0),
+                  ("clouds_near", .25, .1, 2, -9), ("sky_near", .3, .08, 140, 0), ("sky_front", .5, .18, 150, -14)], "leaf")
+
+sky_bands("night_sky", [rgb(0, 0, 40), rgb(8, 8, 72), rgb(24, 24, 112), rgb(48, 40, 144)])
+stars("stars", 90, 5, WHITE)
+stars("stars_far", 120, 9, rgb(120, 120, 220))
+disc("moon", 22, rgb(252, 248, 208), rgb(216, 200, 152), ((16, 14, 4), (28, 26, 5), (17, 31, 3)))
+clouds("night_clouds", [(110, 30, 1.0), (275, 62, .8), (400, 24, 1.15)], 90, rgb(72, 64, 168), rgb(48, 40, 136), None)
+hills("night", (40, 36, 128), (28, 32, 108), (16, 40, 92), (8, 36, 72), (0, 8, 24))
+SCENES["night"] = ([("night_sky", 0, 0, 0, 0), ("stars_far", .01, 0, 0, 0), ("stars", .02, 0, 0, 0), ("moon", .03, .01, 22, 0)]
+                   + rolling("night", "", "night_clouds")[2:], "firefly")
+
+sky_bands("forest_sky", [rgb(60, 188, 220), rgb(120, 220, 220), rgb(184, 244, 208)])
+hills("forest", (112, 208, 176), None, None, (0, 88, 56), (0, 40, 24))
+pines("forest_pines_far", 230, 15, 3, 74, rgb(64, 172, 136), rgb(96, 200, 156), rgb(40, 144, 120), rgb(40, 120, 104))
+pines("forest_pines", 220, 9, 8, 104, rgb(16, 124, 92), rgb(48, 156, 108), rgb(0, 84, 72), rgb(0, 72, 64))
+SCENES["forest"] = ([("forest_sky", 0, 0, 0, 0), ("clouds_near", .06, .02, 0, -6), ("forest_far", .1, .02, 50, 0),
+                     ("forest_pines_far", .2, .04, 74, 0), ("forest_pines", .38, .07, 78, 0), ("forest_bushes", .6, .12, 148, 0)], "leaf")
+
+sky_bands("snow_sky", [rgb(92, 148, 232), rgb(140, 188, 248), rgb(196, 224, 252)])
+peaks("snow_peaks", 240, [(60, 30), (190, 4), (300, 44), (410, 14)], .95, rgb(116, 148, 220), rgb(88, 116, 196), rgb(64, 88, 168), WHITE, rgb(196, 216, 248))
+hills("snow", None, None, (200, 224, 252), None, (92, 128, 200))
+pines("snow_pines", 210, 11, 12, 62, rgb(72, 128, 168), rgb(104, 164, 196), rgb(40, 84, 136), rgb(48, 64, 112), WHITE)
+SCENES["snow"] = ([("snow_sky", 0, 0, 0, 0), ("clouds_far", .04, 0, 8, -4), ("snow_peaks", .12, .03, 44, 0), ("snow_near", .28, .06, 118, 0),
+                   ("snow_pines", .5, .1, 112, 0)], "snow")
+
+sky_bands("volcano_sky", [rgb(24, 0, 16), rgb(64, 0, 16), rgb(120, 16, 0), rgb(184, 48, 0)])
+peaks("volcano_far", 240, [(240, 0)], .8, rgb(88, 24, 32), rgb(60, 12, 28), rgb(28, 0, 12), glow=rgb(252, 152, 0))
+peaks("volcano_peaks", 230, [(30, 40), (130, 10), (350, 24), (440, 50)], 1.2, rgb(64, 16, 32), rgb(44, 8, 24), rgb(20, 0, 8))
+clouds("smoke", [(60, 30, 1.2), (230, 40, 1.5), (390, 26, 1.0)], 90, rgb(72, 32, 40), rgb(48, 16, 28), None)
+hills("volcano", None, None, None, (40, 4, 20), (12, 0, 4))
+SCENES["volcano"] = ([("volcano_sky", 0, 0, 0, 0), ("volcano_far", .08, .02, 40, 0), ("smoke", .1, .01, -14, -7),
+                      ("volcano_peaks", .28, .06, 96, 0), ("volcano_bushes", .55, .12, 150, 0)], "ember")
+
+rock_wall("cave_wall", rgb(28, 24, 48), rgb(44, 40, 72), [rgb(60, 188, 252), rgb(152, 120, 248)])
+teeth("cave_far", 150, 2, rgb(48, 44, 84), rgb(68, 64, 112), rgb(24, 20, 48), True)
+teeth("cave_floor", 150, 6, rgb(56, 48, 92), rgb(76, 68, 120), rgb(24, 20, 48), False)
+teeth("cave_near", 120, 11, rgb(20, 16, 40), rgb(32, 28, 60), rgb(8, 4, 20), True)
+hills("cave", None, None, None, None, (8, 4, 20))
+SCENES["cave"] = ([("cave_wall", .08, 0, 0, 0), ("cave_far", .2, 0, -6, 0), ("cave_floor", .34, .05, 126, 0), ("cave_near", .5, 0, -30, 0)], "spark")
+
+sky_bands("castle_sky", [rgb(16, 0, 40), rgb(40, 8, 72), rgb(76, 24, 104), rgb(120, 48, 128)])
+castle_line("castle_far", 230, [(20, 60, 22, True), (120, 40, 30, True), (150, 74, 40, False), (260, 58, 24, True), (360, 30, 28, True), (420, 70, 36, False)],
+            rgb(60, 28, 92), rgb(88, 48, 124), rgb(200, 120, 56))
+castle_line("castle_near", 210, [(60, 66, 34, False), (210, 40, 40, True), (330, 74, 30, True), (440, 60, 36, False)],
+            rgb(32, 12, 60), rgb(64, 36, 100), rgb(252, 188, 60))
+hills("castle", None, None, None, None, (12, 0, 24))
+SCENES["castle"] = ([("castle_sky", 0, 0, 0, 0), ("stars", .02, 0, 0, 0), ("moon", .03, .01, 20, 0), ("night_clouds", .08, .01, 34, -6),
+                     ("castle_far", .16, .03, 58, 0), ("castle_near", .34, .05, 100, 0)], "firefly")
+
+FRONTS = {"sky": None}
+for theme, (layers, drift) in SCENES.items():
+    layers = [l for l in layers if l[0]]
+    front = f"{theme}_front"
+    if theme != "sky":
+        layers = layers + [(front, 1.45, 0, 246, 0)]
+    images = sorted({l[0] for l in layers})
+    o = "[gd_scene format=3]\n\n"
+    o += '[ext_resource type="Script" path="res://race/backgrounds/drift.gd" id="drift"]\n'
+    for name in images:
+        o += f'[ext_resource type="Texture2D" path="res://resources/nes/{name}.png" id="{name}"]\n'
+    o += '\n[node name="Background" type="Node2D"]\nz_index = -10\n'
+    o += 'editor_description = "Written by tools/gen_nes.py. Layers from far to near; the last one passes in front of the camera. The nearer ones also move a little when you climb."\n'
+    for i, (name, sx, sy, y, auto) in enumerate(layers):
+        node = f"Layer{i}"
+        single = name in ("sun", "moon")
+        o += f'\n[node name="{node}" type="Parallax2D" parent="."]\n'
+        if name == front and theme != "sky":
+            o += "z_index = 30\n"
+        o += f"scroll_scale = Vector2({sx}, {sy})\n"
+        if single:
+            o += "repeat_size = Vector2(960, 0)\nrepeat_times = 3\n"
+        elif not name.endswith("_sky"):
+            o += "repeat_size = Vector2(480, 0)\nrepeat_times = 3\n"
+        if auto:
+            o += f"autoscroll = Vector2({auto}, 0)\n"
+        # Levels start with the top of the screen around y = 461
+        o += f'\n[node name="Sprite2D" type="Sprite2D" parent="{node}"]\nposition = Vector2({350 if single else 0}, {round(y + 461 * sy)})\n'
+        o += f'texture = ExtResource("{name}")\ncentered = false\n'
+    o += f'\n[node name="Drift" type="Node2D" parent="."]\nz_index = 29\nscript = ExtResource("drift")\nkind = "{drift}"\n'
+    with open(f"{sys.argv[1]}/../race/backgrounds/{theme}.tscn", "w", newline="\n") as scene:
+        scene.write(o)
+
 strip("leaf", [art("....KK .KKlgK KlggdK KggdK. .KKK..".split()), art("...... .KKKK. KlgggK KgdddK .KKKK.".split())])
+# The game's icon: a racer in full stride over the grass
+icon = Image.new("RGBA", (32, 32), SKY)
+icon.alpha_composite(Image.open(f"{OUT}/clouds_near.png").crop((82, 6, 114, 26)).convert("RGBA"), (0, 0))
+icon.alpha_composite(Image.open(f"{OUT}/tiles_day.png").crop((16, 0, 32, 16)), (0, 24))
+icon.alpha_composite(Image.open(f"{OUT}/tiles_day.png").crop((16, 0, 32, 16)), (16, 24))
+racers = Image.open(f"{OUT}/runner.png").convert("RGBA")
+w = racers.width // 5
+racer = swap(racers.crop((w, 0, w * 2, racers.height)), {PAINT: RED})
+icon.alpha_composite(racer, ((32 - w) // 2, 24 - racers.height))
+for i in range(32):
+    for x, y in ((i, 0), (i, 31), (0, i), (31, i)):
+        icon.putpixel((x, y), K)
+icon.resize((256, 256), 0).save(f"{sys.argv[1]}/../icon.png")
 print("ok")

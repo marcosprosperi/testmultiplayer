@@ -8,7 +8,6 @@ class_name ItemBox extends Area2D
 
 const SIZE = 12.0
 const BACK_AFTER = 4.0
-const OUTLINE = Color(0.17, 0.11, 0.23)
 
 # Race time when it shows up again after being taken
 var _back_at := -1.0
@@ -49,20 +48,6 @@ func _draw() -> void:
 	if not Engine.is_editor_hint() and not is_available():
 		return
 	var t = Time.get_ticks_msec() / 1000.0
-	if Nes.on():
-		# Mostly bright, with a quick glow now and then, like the old ones
-		var glow = [0, 0, 0, 1, 2, 3][Nes.frame(6, 7.0)]
-		Nes.stamp(self, "box", glow, Vector2(0, 8 + roundf(sin(t * 3.0 + position.x * 0.05) * 1.5)))
-		return
-	var center := Vector2(0, sin(t * 3.0 + position.x * 0.05) * 1.5)
-	var edge := Color.from_hsv(fposmod(t * 0.2 + position.x * 0.002, 1.0), 0.70, 1.0)
-	draw_set_transform(center, sin(t * 2.6) * 0.11)
-	draw_rect(Rect2(-8,-8,16,16), OUTLINE)
-	draw_rect(Rect2(-7,-7,14,14), edge)
-	draw_rect(Rect2(-6,-6,12,12), edge.darkened(0.52))
-	draw_colored_polygon(PackedVector2Array([Vector2(-6,-6),Vector2(6,-6),Vector2(-6,3)]),Color(1,1,1,0.3))
-	draw_line(Vector2(-6,-6),Vector2(3,-6),Color.WHITE,1)
-	var font := preload("res://ui/fonts/LilitaOne-Regular.ttf")
-	draw_string_outline(font, Vector2(-7,5), "?", HORIZONTAL_ALIGNMENT_CENTER, 14, 14, 2, OUTLINE)
-	draw_string(font, Vector2(-7,5), "?", HORIZONTAL_ALIGNMENT_CENTER, 14, 14, Color.WHITE)
-	draw_set_transform(Vector2.ZERO)
+	# Mostly bright, with a quick glow now and then, like the old ones
+	var glow = [0, 0, 0, 1, 2, 3][Nes.frame(6, 7.0)]
+	Nes.stamp(self, "box", glow, Vector2(0, 8 + roundf(sin(t * 3.0 + position.x * 0.05) * 1.5)))

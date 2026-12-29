@@ -102,16 +102,14 @@ func _draw() -> void:
 				Color(p.color, 1.0 - maxf(t - 0.7, 0.0) / 0.3))
 		elif p.shape == "star":
 			# Four-pointed twinkle with a white heart
-			var r = size * 1.6
-			var w = size * 0.45
+			var r = roundf(size * 1.4)
 			var at = p.pos.round()
-			draw_colored_polygon(PackedVector2Array([at + Vector2(0, -r), at + Vector2(w, 0), at + Vector2(0, r),
-				at + Vector2(-w, 0)]), c)
-			draw_colored_polygon(PackedVector2Array([at + Vector2(-r, 0), at + Vector2(0, -w), at + Vector2(r, 0),
-				at + Vector2(0, w)]), c)
-			draw_circle(at, w, Color(1, 1, 1, c.a))
+			draw_rect(Rect2(at + Vector2(-0.5, -r), Vector2(1, r * 2)), c)
+			draw_rect(Rect2(at + Vector2(-r, -0.5), Vector2(r * 2, 1)), c)
+			draw_rect(Rect2(at - Vector2.ONE, Vector2(2, 2)), Color(1, 1, 1, c.a))
 		else:
-			draw_circle(p.pos.round(), size, c)
+			# Puffs are little blocks that shrink instead of fading
+			Nes.glow(self, p.pos.round(), maxi(1, roundi(p.size * (1.0 - t))), Color(p.color, minf(p.color.a * 1.5, 1.0)))
 	if _text != "":
 		var font = ThemeDB.get_project_theme().default_font
 		var at = Vector2(-6, -12 - t * 14)

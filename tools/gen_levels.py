@@ -1,15 +1,14 @@
 # Builds the race levels with levelgen2. Usage: gen_levels.py <scenes dir> [level numbers]
 import hashlib
 import sys
-from levelgen2 import LevelBuilder
+from levelgen2 import LevelBuilder, STONE
 
 OUT = sys.argv[1]
 
 
 def level1():
     """Pradera (easy): runs, small gaps, stairs, slimes, climbs and drops"""
-    b = LevelBuilder("Level_1", "nes_day", "nes", uid="uid://bxwdv7rjp1mf5", seed=11)
-    b.root_extra = "retro = true\ncamera_offset = Vector2(0, -44)\nbackground_color = Color(0.36, 0.58, 0.99, 1)\n"
+    b = LevelBuilder("Level_1", "day", "grass", uid="uid://bxwdv7rjp1mf5", seed=11)
     b.run(20)
     b.item_boxes()
     b.spikes_run(groups=2, length=2)
@@ -590,7 +589,7 @@ def level15():
     for col in range(level.x):
         bottom = roof.get(col, 31)
         for row in range(22, bottom):
-            level.extra_tiles[col, row] = (0, 7, 9 if row == bottom - 1 else 8)
+            level.extra_tiles[col, row] = (STONE, 7, 9 if row == bottom - 1 else 8)
     return level
 
 
@@ -634,7 +633,7 @@ def level16():
     for col in range(b.x):
         bottom = roof.get(col, 30)
         for row in range(21, bottom):
-            b.extra_tiles[col, row] = (0, 7, 9 if row == bottom - 1 else 8)
+            b.extra_tiles[col, row] = (STONE, 7, 9 if row == bottom - 1 else 8)
     return b
 
 
@@ -657,7 +656,7 @@ def level17():
         for c in range(width):
             if floor < floors - 1 and (c >= 104 or (floor in (1, 3, 6) and 82 <= c < 90)):
                 continue
-            b.extra_tiles[c if right else width - c - 1, row - rise] = (0, 7, 9)
+            b.extra_tiles[c if right else width - c - 1, row - rise] = (STONE, 7, 9)
         above_fork = floor in (2, 4, 7)
         if floor:
             b.node("Flag", "checkpoint", mirror(36 if above_fork else 18) * 16, y)
@@ -671,16 +670,16 @@ def level17():
             blind = floor in (1, 6)
             end = 49 if blind else 51
             for c in range(40, end):
-                b.extra_tiles[mirror(c), row - 8] = (0, 7, 9)
+                b.extra_tiles[mirror(c), row - 8] = (STONE, 7, 9)
             if blind:
                 for depth in (9, 10, 11):
-                    b.extra_tiles[mirror(end - 1), row - depth] = (0, 7, 8)
+                    b.extra_tiles[mirror(end - 1), row - depth] = (STONE, 7, 8)
             for c in range(42, end - 1, 2):
                 b.coin(mirror(c) * 16, y - 146)
         if floor in (2, 4, 5):
             for c in range(39, 49):
                 for r in range(1, 4):
-                    b.extra_tiles[mirror(c), row - rise + r] = (0, 7, 9 if r == 3 else 8)
+                    b.extra_tiles[mirror(c), row - rise + r] = (STONE, 7, 9 if r == 3 else 8)
             b.node("Blade", "saw", mirror(45) * 16, y - 10, travel="Vector2(0, -12)", radius=11)
         if floor < floors - 1:
             b.course.extend([(mirror(110) * 16, y - 56), (mirror(110) * 16, y - 248)])
@@ -688,7 +687,7 @@ def level17():
                 b.coin(mirror(110) * 16, y - dy)
     for row in range(40 - rise * floors - 4, 40):
         for col in (-2, -1, width, width + 1):
-            b.extra_tiles[col, row] = (0, 7, 8)
+            b.extra_tiles[col, row] = (STONE, 7, 8)
     b.finish_col = 8
     b.finish_row = 40 - (floors - 1) * rise
     b.course.append((128, b.finish_row * 16 - 56))

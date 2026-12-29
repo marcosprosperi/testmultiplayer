@@ -5,10 +5,7 @@ class_name Spark extends Enemy
 ## from the node to each corner), turning sharp at the corners. The track
 ## glows faintly so you can see where it goes. Can't be squashed.
 
-const CORE = Color("#fff36b")
-const GLOW = Color(1.0, 0.95, 0.4, 0.35)
-const TRACK = Color(1.0, 0.95, 0.5, 0.22)
-const OUTLINE = Color(0.17, 0.11, 0.23)
+const TRACK = Color(1.0, 0.95, 0.5, 0.6)
 const CORNERS = [Vector2(1, 0), Vector2(0, -1), Vector2(-1, 0), Vector2(0, 1)]
 
 func _init() -> void:
@@ -28,26 +25,13 @@ func patrol_offset(t: float) -> Vector2:
 	return from.lerp(to, (s - i * side) / side) + Vector2(0, 5)
 
 func _draw() -> void:
-	var r = maxf(travel.x, 1.0)
-	# The track, around where the node started
+	# The track, dotted, around where the node started
 	var center = (_origin - position) if not Engine.is_editor_hint() else Vector2.ZERO
-	var points = PackedVector2Array()
-	for corner in CORNERS + [CORNERS[0]]:
-		points.append(center + corner * r)
-	draw_polyline(points, TRACK, 1.0)
+	var r = maxf(travel.x, 1.0)
+	for i in 4:
+		for step in 6:
+			var dot = center + (CORNERS[i] * r).lerp(CORNERS[(i + 1) % 4] * r, step / 6.0)
+			draw_rect(Rect2(dot.round() - Vector2.ONE, Vector2(2, 2)), TRACK)
 	if draw_state() == "gone":
 		return
-	var c = Vector2(0, -5)
-	var buzz = Time.get_ticks_msec() / 1000.0 * 40.0
-	draw_circle(c, 7.0 + sin(buzz) * 0.8, GLOW)
-	# Little lightning bolts sticking out, jumping around
-	for k in 5:
-		var a = k * TAU / 5.0 + floorf(buzz / 3.0) * 1.3
-		var p1 = c + Vector2(cos(a), sin(a)) * 4.0
-		var p2 = c + Vector2(cos(a + 0.4), sin(a + 0.4)) * 6.5
-		var p3 = c + Vector2(cos(a - 0.1), sin(a - 0.1)) * 9.0
-		draw_polyline(PackedVector2Array([p1, p2, p3]), CORE, 1.0)
-	draw_circle(c, 4.0, CORE)
-	draw_circle(c, 2.0, Color.WHITE)
-	draw_rect(Rect2(c + Vector2(-2, -1), Vector2(1, 1.5)), OUTLINE)
-	draw_rect(Rect2(c + Vector2(1, -1), Vector2(1, 1.5)), OUTLINE)
+	Nes.stamp(self, "spark", Nes.frame(2, 14.0), Vector2(0, 3))

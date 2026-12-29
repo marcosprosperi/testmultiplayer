@@ -4,10 +4,11 @@
 import base64, random, re, struct, zlib
 
 T = 16
-NATURE = 4      # nature tileset source in level_tileset.tres
-# Recolored copies of the nature tiles (tools/gen_tilesets.py), same layout
-GRASSY = {"grass": 4, "snow": 5, "volcano": 6, "nes": 7}
-SUMMER = 0      # summer_.png source (grey stone blocks)
+# Tile sources in level_tileset.tres (images by tools/gen_nes.py): the same
+# ground in the light of each background, and the stone blocks
+GROUND = {"day": 7, "sunset": 8, "night": 9, "forest": 10, "snow": 11, "volcano": 12, "sky": 13, "castle": 9, "cave": 9}
+STONE = 14
+GRASSY = ("grass", "snow", "volcano")
 CEILING_GAP = 9 # rows between floor and ceiling in cave levels
 FLAG_EVERY = 1800  # px of route between checkpoint flags (at most, about)
 # The level never seems to end: ground goes this many rows down under every
@@ -26,7 +27,7 @@ class LevelBuilder:
         self.background = background
         self.style = style          # "grass", "snow", "volcano" or "stone" (stone has a ceiling)
         self.grassy = style in GRASSY
-        self.src = GRASSY.get(style, NATURE)
+        self.src = GROUND[background]
         self.uid = uid
         self.rnd = random.Random(seed)
         self.x = 0                  # cursor column
@@ -44,7 +45,7 @@ class LevelBuilder:
         self.root_extra = ""
         self.wide_spacing = False   # see enemies_run
         self.last_flag = 0.0        # route length at the last checkpoint flag
-        self.stone_row = 7          # summer_.png stone band: 7 grey (dungeon), 12 light (castle)
+        self.stone_row = 7          # stone.png band: 7 grey (dungeon), 12 light (castle)
         self.margin = 1.0           # scales the flat runs between hazards (extreme levels: less)
         self.flag_every = FLAG_EVERY
 
@@ -501,14 +502,14 @@ color = {colors[i]}''')
                 else:
                     col = 6 if left_open else (8 if right_open else 7)
                     sr = self.stone_row
-                    tiles[(x, y)] = (SUMMER, col, sr if top else (sr + 2 if bottom else sr + 1))
+                    tiles[(x, y)] = (STONE, col, sr if top else (sr + 2 if bottom else sr + 1))
         # Floating platforms
         for x0, x1, row in self.platforms:
             for x in range(x0, x1 + 1):
                 if self.grassy:
                     tiles[(x, row)] = (self.src, 3 if x == x0 else (5 if x == x1 else 4), 0)
                 else:
-                    tiles[(x, row)] = (SUMMER, 6 if x == x0 else (8 if x == x1 else 7), self.stone_row - 2)
+                    tiles[(x, row)] = (STONE, 6 if x == x0 else (8 if x == x1 else 7), self.stone_row - 2)
         # Ceiling for stone levels: lowest floor around minus CEILING_GAP, with
         # side walls where its height changes
         self.ceiling = {}
@@ -526,10 +527,10 @@ color = {colors[i]}''')
                 top = min(ceiling.get(x - 1, c), ceiling.get(x + 1, c), c) - 4
                 self.ceiling[x] = c
                 for y in range(top, c + 1):
-                    tiles[(x, y)] = (SUMMER, 7, self.stone_row + (2 if y == c else 1))
+                    tiles[(x, y)] = (STONE, 7, self.stone_row + (2 if y == c else 1))
         # Stone levels end in solid rock, from above the ceiling to the depths
         if not self.grassy:
-            rock = (SUMMER, 7, self.stone_row + 1)
+            rock = (STONE, 7, self.stone_row + 1)
             for (xs, r) in ((range(first - BORDER, first), r0), (range(last + 1, last + BORDER + 1), r1)):
                 for x in xs:
                     for y in range(r - 20, r + FILL + 1):
@@ -666,16 +667,14 @@ color = {rnd.choice(colors)}''')
             "banner": "res://race/decor/banner.tscn",
             "lava": "res://race/hazards/lava.tscn",
         }
-        tile_textures = {"snow": "nature_snow.png", "volcano": "nature_volcano.png", "nes": "nes/tiles.png"}
-        # The ground takes the light of its sky (night is bluish, sunset warm...)
-        tints = {"night": "Color(0.62, 0.68, 0.95, 1)", "sunset": "Color(1, 0.86, 0.8, 1)",
-                 "cave": "Color(0.8, 0.76, 0.82, 1)", "castle": "Color(0.78, 0.72, 0.92, 1)",
-                 "volcano": "Color(1, 0.9, 0.86, 1)"}
-        root_extra = self.root_extra + (f"ground_tint = {tints[self.background]}\n" if self.background in tints else "")
+        root_extra = self.root_extra
+        if "camera_offset" not in root_extra:
+            root_extra += "camera_offset = Vector2(0, -44)\n"    # more sky than earth
+        if self.background in ("day", "sunset", "sky", "forest", "snow"):
+            root_extra += "cloud_shadows = true\n"
         ext = [
             f'[ext_resource type="Script" path="res://race/{self.script}.gd" id="race_level"]',
-        ] + ([f'[ext_resource type="Texture2D" path="res://resources/{tile_textures[self.style]}" id="platform_tex"]']
-             if self.style in tile_textures else []) + [
+            f'[ext_resource type="Texture2D" path="res://resources/nes/tiles_{[k for k, v in GROUND.items() if v == self.src][0]}.png" id="platform_tex"]',
             '[ext_resource type="Script" path="res://race/kill_zone.gd" id="race_kill"]',
             '[ext_resource type="Script" path="res://race/hazards/balloon_column.gd" id="column"]',
             '[ext_resource type="TileSet" path="res://resources/level_tileset.tres" id="level_tileset"]',
@@ -720,7 +719,8 @@ point_count = {len(self.course)}
 
 [node name="{self.name}" type="Node2D"]
 script = ExtResource("race_level")
-{root_extra}{'platform_texture = ExtResource("platform_tex")' + chr(10) if self.style in tile_textures else ''}
+{root_extra}platform_texture = ExtResource("platform_tex")
+
 [node name="Background" parent="." instance=ExtResource("background")]
 
 [node name="Spawn" type="Marker2D" parent="." groups=["spawn"]]
@@ -731,13 +731,11 @@ visible = false
 curve = SubResource("Curve2D_course")
 
 [node name="Deeper" type="TileMapLayer" parent="."]
-modulate = Color(0.62, 0.6, 0.68, 1)
-tile_map_data = PackedByteArray("{encode(layers["Deeper"])}")
+{"" if self.grassy else "modulate = Color(0.62, 0.6, 0.68, 1)" + chr(10)}tile_map_data = PackedByteArray("{encode(layers["Deeper"])}")
 tile_set = ExtResource("level_tileset")
 
 [node name="Deep" type="TileMapLayer" parent="."]
-modulate = Color(0.8, 0.78, 0.84, 1)
-tile_map_data = PackedByteArray("{encode(layers["Deep"])}")
+{"" if self.grassy else "modulate = Color(0.8, 0.78, 0.84, 1)" + chr(10)}tile_map_data = PackedByteArray("{encode(layers["Deep"])}")
 tile_set = ExtResource("level_tileset")
 
 [node name="TileMapLayer" type="TileMapLayer" parent="."]

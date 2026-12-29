@@ -46,18 +46,14 @@ func _trap_process(_delta: float) -> void:
 			body.push.x += direction * strength
 
 func _draw() -> void:
-	var box = Rect2(Vector2(-8, -wind_height / 2.0 - 4), Vector2(16, wind_height + 8))
-	draw_rect(box, Color("#c0392b") if is_warning_blink_on() else Color(0.35, 0.37, 0.42))
-	draw_rect(box, Color(0.2, 0.2, 0.25), false, 2.0)
-	# Spinning blades
-	var spin = Time.get_ticks_msec() / 1000.0 * (25.0 if phase == Phase.ACTIVE else 2.0)
-	for i in 3:
-		var tip = Vector2(0, 1).rotated(spin + i * TAU / 3.0) * 7.0
-		draw_line(Vector2.ZERO, Vector2(tip.x * 0.3, tip.y), Color(0.85, 0.85, 0.9), 2.0)
+	var blade = 3 if is_warning_blink_on() else (Nes.frame(3, 20.0) if phase == Phase.ACTIVE else 0)
+	Nes.stamp(self, "fan", blade, Vector2(0, 24), direction > 0)
 	if phase == Phase.ACTIVE or Engine.is_editor_hint():
-		# Wind lines moving along
+		# Gusts moving along, in dashes
 		var t = fposmod(Time.get_ticks_msec() / 1000.0 * 2.0, 1.0)
-		for i in 5:
-			var y = -wind_height / 2.0 + (i + 0.5) * wind_height / 5.0
-			var along = fposmod(t + i * 0.37, 1.0) * reach
-			draw_line(Vector2(direction * along, y), Vector2(direction * (along + 18.0), y), Color(1, 1, 1, 0.5), 1.0)
+		for i in 6:
+			var y = roundf(-wind_height / 2.0 + (i + 0.5) * wind_height / 6.0)
+			var along = roundf(fposmod(t + i * 0.37, 1.0) * reach)
+			for dash in 3:
+				var x = direction * (along + dash * 9.0)
+				draw_rect(Rect2(x if direction > 0 else x - 6.0, y, 6.0 - dash, 1), Color(1, 1, 1, 0.9 - dash * 0.25))

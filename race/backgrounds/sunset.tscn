@@ -1,49 +1,100 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://resources/backgrounds/sky_sunset.png" id="sky_sunset"]
-[ext_resource type="Texture2D" path="res://resources/backgrounds/clouds_sunset.png" id="clouds_sunset"]
-[ext_resource type="Texture2D" path="res://resources/backgrounds/mountains_sunset.png" id="mountains_sunset"]
-[ext_resource type="Texture2D" path="res://resources/backgrounds/hills_sunset.png" id="hills_sunset"]
+[ext_resource type="Script" path="res://race/backgrounds/drift.gd" id="drift"]
+[ext_resource type="Texture2D" path="res://resources/nes/sun.png" id="sun"]
+[ext_resource type="Texture2D" path="res://resources/nes/sunset_bushes.png" id="sunset_bushes"]
+[ext_resource type="Texture2D" path="res://resources/nes/sunset_clouds.png" id="sunset_clouds"]
+[ext_resource type="Texture2D" path="res://resources/nes/sunset_far.png" id="sunset_far"]
+[ext_resource type="Texture2D" path="res://resources/nes/sunset_front.png" id="sunset_front"]
+[ext_resource type="Texture2D" path="res://resources/nes/sunset_mid.png" id="sunset_mid"]
+[ext_resource type="Texture2D" path="res://resources/nes/sunset_near.png" id="sunset_near"]
+[ext_resource type="Texture2D" path="res://resources/nes/sunset_sky.png" id="sunset_sky"]
 
 [node name="Background" type="Node2D"]
 z_index = -10
-editor_description = "Parallax layers for a sideways level. scroll_scale x: how fast each layer follows the camera (0 = fixed like the sky, 1 = moves with the level). Vertically they stay put on screen."
+editor_description = "Written by tools/gen_nes.py. Layers from far to near; the last one passes in front of the camera. The nearer ones also move a little when you climb."
 
-[node name="Sky" type="Parallax2D" parent="."]
+[node name="Layer0" type="Parallax2D" parent="."]
 scroll_scale = Vector2(0, 0)
 
-[node name="Sprite2D" type="Sprite2D" parent="Sky"]
+[node name="Sprite2D" type="Sprite2D" parent="Layer0"]
 position = Vector2(0, 0)
-texture = ExtResource("sky_sunset")
+texture = ExtResource("sunset_sky")
 centered = false
 
-[node name="Clouds" type="Parallax2D" parent="."]
-scroll_scale = Vector2(0.05, 0)
-repeat_size = Vector2(480, 0)
-repeat_times = 3
-autoscroll = Vector2(-6, 0)
-
-[node name="Sprite2D" type="Sprite2D" parent="Clouds"]
-position = Vector2(0, 4)
-texture = ExtResource("clouds_sunset")
-centered = false
-
-[node name="Mountains" type="Parallax2D" parent="."]
-scroll_scale = Vector2(0.15, 0)
-repeat_size = Vector2(480, 0)
+[node name="Layer1" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.02, 0.01)
+repeat_size = Vector2(960, 0)
 repeat_times = 3
 
-[node name="Sprite2D" type="Sprite2D" parent="Mountains"]
-position = Vector2(0, -5)
-texture = ExtResource("mountains_sunset")
+[node name="Sprite2D" type="Sprite2D" parent="Layer1"]
+position = Vector2(350, 27)
+texture = ExtResource("sun")
 centered = false
 
-[node name="Hills" type="Parallax2D" parent="."]
-scroll_scale = Vector2(0.35, 0)
+[node name="Layer2" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.08, 0.02)
 repeat_size = Vector2(480, 0)
 repeat_times = 3
 
-[node name="Sprite2D" type="Sprite2D" parent="Hills"]
-position = Vector2(0, 72)
-texture = ExtResource("hills_sunset")
+[node name="Sprite2D" type="Sprite2D" parent="Layer2"]
+position = Vector2(0, 56)
+texture = ExtResource("sunset_far")
 centered = false
+
+[node name="Layer3" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.12, 0.03)
+repeat_size = Vector2(480, 0)
+repeat_times = 3
+autoscroll = Vector2(-9, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="Layer3"]
+position = Vector2(0, 16)
+texture = ExtResource("sunset_clouds")
+centered = false
+
+[node name="Layer4" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.2, 0.04)
+repeat_size = Vector2(480, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="Layer4"]
+position = Vector2(0, 98)
+texture = ExtResource("sunset_mid")
+centered = false
+
+[node name="Layer5" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.36, 0.07)
+repeat_size = Vector2(480, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="Layer5"]
+position = Vector2(0, 147)
+texture = ExtResource("sunset_near")
+centered = false
+
+[node name="Layer6" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.58, 0.12)
+repeat_size = Vector2(480, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="Layer6"]
+position = Vector2(0, 200)
+texture = ExtResource("sunset_bushes")
+centered = false
+
+[node name="Layer7" type="Parallax2D" parent="."]
+z_index = 30
+scroll_scale = Vector2(1.45, 0)
+repeat_size = Vector2(480, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="Layer7"]
+position = Vector2(0, 246)
+texture = ExtResource("sunset_front")
+centered = false
+
+[node name="Drift" type="Node2D" parent="."]
+z_index = 29
+script = ExtResource("drift")
+kind = "leaf"

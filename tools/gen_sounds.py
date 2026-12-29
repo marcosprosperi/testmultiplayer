@@ -23,18 +23,16 @@ def envelope(n, attack=0.005, release=0.6):
     r = int(n * release)
     if r:
         env[-r:] *= np.linspace(1, 0, r) ** 1.5
-    return env
+    return np.round(env * 15) / 15      # the console had 16 volume steps
 
-def noise(seconds):
-    return rng.uniform(-1, 1, int(RATE * seconds))
+def noise(seconds, period=2):
+    """The noise channel: one random level held for `period` samples"""
+    n = int(RATE * seconds)
+    return np.repeat(rng.choice([-1.0, 1.0], n // period + 1), period)[:n] * 0.7
 
 def lowpass(x, amount):
-    y = np.zeros_like(x)
-    acc = 0.0
-    for i, v in enumerate(x):
-        acc += amount * (v - acc)
-        y[i] = acc
-    return y
+    """Deeper noise: the same channel, held for longer"""
+    return noise(len(x) / RATE, max(2, int(1.2 / amount)))[:len(x)] * 0.35
 
 def note(freq, seconds, volume=0.5, duty=0.5, release=0.6):
     s = square(freq, seconds, duty)
@@ -69,11 +67,11 @@ save("results", np.concatenate([chord((392, 494, 587), 0.16), silence(0.04), cho
 fanfare = [(523, 0.12), (523, 0.12), (523, 0.12), (659, 0.36), (587, 0.12), (659, 0.12), (784, 0.6)]
 save("champion", np.concatenate([np.concatenate([note(f, s * 0.9, 0.4, release=0.4), silence(s * 0.1)]) for f, s in fanfare]))
 # Cannon shot: low-passed noise burst with a thump
-boom = lowpass(noise(0.3), 0.15) * envelope(int(RATE * 0.3), release=0.9) * 1.6
+boom = lowpass(noise(0.3), 0.15) * envelope(int(RATE * 0.3), release=0.9) * 1.8
 save("cannon", boom + note(np.linspace(140, 50, int(RATE * 0.3)), 0.3, 0.3, release=0.9))
 # Falling platform starting to give way: crackle
 crack = noise(0.25) * (rng.uniform(0, 1, int(RATE * 0.25)) > 0.85) * envelope(int(RATE * 0.25), release=0.8)
-save("crack", lowpass(crack, 0.5) * 1.5)
+save("crack", crack * 0.9)
 # Trap button: short click
 save("click", np.concatenate([note(1800, 0.02, 0.4, release=0.5), note(900, 0.05, 0.3, release=0.8)]))
 # Spikes coming out: quick metallic rising scrape
@@ -82,7 +80,7 @@ save("spikes", note(np.linspace(900, 1700, int(RATE * 0.12)), 0.12, 0.25, duty=0
 thud = lowpass(noise(0.35), 0.08) * envelope(int(RATE * 0.35), release=0.95) * 2.2
 save("slam", thud + note(np.linspace(90, 40, int(RATE * 0.35)), 0.35, 0.4, release=0.9))
 # Fan: filtered noise swell
-whoosh = lowpass(noise(1.0), 0.05) * 2.5
+whoosh = lowpass(noise(1.0), 0.05) * 1.0
 swell = np.concatenate([np.linspace(0, 1, int(RATE * 0.3)), np.ones(int(RATE * 0.4)), np.linspace(1, 0, int(RATE * 0.3))])
 save("wind", whoosh * swell[:len(whoosh)] * 0.8)
 # Squashing an enemy: soft boing

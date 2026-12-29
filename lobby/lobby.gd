@@ -277,8 +277,8 @@ func _make_level_card(index: int) -> Button:
 	difficulty.add_theme_color_override("font_color", DIFFICULTY_COLOR[info.difficulty])
 	difficulty.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var tag := StyleBoxFlat.new()
-	tag.bg_color = Color("#131939ed")
-	tag.set_corner_radius_all(3)
+	tag.bg_color = Color.BLACK
+	tag.set_corner_radius_all(0)
 	tag.content_margin_left = 3
 	tag.content_margin_right = 3
 	difficulty.add_theme_stylebox_override("normal", tag)
@@ -292,12 +292,12 @@ func _make_level_card(index: int) -> Button:
 	badge.custom_minimum_size = Vector2(15, 15)
 	badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	badge.add_theme_color_override("font_color", Color(0.17, 0.11, 0.23))
+	badge.add_theme_color_override("font_color", Color.BLACK)
 	var circle = StyleBoxFlat.new()
-	circle.bg_color = Color("#ffd23f")
-	circle.border_color = Color(0.17, 0.11, 0.23)
+	circle.bg_color = Color("#f8b800")
+	circle.border_color = Color.BLACK
 	circle.set_border_width_all(2)
-	circle.set_corner_radius_all(8)
+	circle.set_corner_radius_all(0)
 	badge.add_theme_stylebox_override("normal", circle)
 	card.add_child(badge)
 	return card
@@ -305,10 +305,10 @@ func _make_level_card(index: int) -> Button:
 func _update_level_card(card: Button, order: int) -> void:
 	var chosen = order != -1
 	var style = StyleBoxFlat.new()
-	style.bg_color = Color(0.33, 0.24, 0.5) if chosen else Color(0.15, 0.1, 0.24)
-	style.border_color = Color("#ffd23f") if chosen else Color(0.17, 0.11, 0.23)
+	style.bg_color = Color("#5838b0") if chosen else Color.BLACK
+	style.border_color = Color("#f8b800") if chosen else Color("#7c7c7c")
 	style.set_border_width_all(3 if chosen else 2)
-	style.set_corner_radius_all(7)
+	style.set_corner_radius_all(0)
 	var hover = style.duplicate()
 	hover.bg_color = style.bg_color.lightened(0.12)
 	for state in ["normal", "pressed", "focus", "disabled"]:
@@ -330,7 +330,7 @@ func _on_level_card_pressed(index: int) -> void:
 func _style_color_button(button: Button, color: Color, selected: bool, taken: bool) -> void:
 	var style = StyleBoxFlat.new()
 	style.bg_color = color.darkened(0.6) if taken else color
-	style.set_corner_radius_all(3)
+	style.set_corner_radius_all(0)
 	style.set_border_width_all(2 if selected else 0)
 	style.border_color = Color.WHITE
 	for state in ["normal", "hover", "pressed", "disabled", "focus"]:

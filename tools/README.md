@@ -13,13 +13,11 @@ Scripts de Python que generan contenido del juego. Godot no los procesa (`.gdign
   Un nivel nuevo también hay que sumarlo a la lista `levels` de `scenes/main.tscn` (nombre y dificultad).
   Al generar se actualiza `race/levels_version.gd`, la "huella" de los niveles: es parte de la versión
   del juego, y dos versiones con niveles distintos no se dejan jugar juntas.
-- `gen_tilesets.py`: recolorea el tileset de naturaleza en versión nieve y volcán
-  (`resources/nature_snow.png`, `nature_volcano.png`; `python3 gen_tilesets.py ../resources`).
-- `gen_nes.py`: el estilo NES (`resources/nes/`): tiles, sprites y capas de parallax
-  (`python3 gen_nes.py ../resources`). Un nivel lo usa con el estilo `"nes"`, el fondo `"nes_day"` y
-  `retro = true` en `root_extra` (ver `level1`). Quién dibuja qué está en `ui/nes.gd`.
-- `gen_backgrounds.py`: genera las capas de fondo de `resources/backgrounds/`
-  (`python3 gen_backgrounds.py ../resources/backgrounds ../resources/sky_.png`).
+- `gen_nes.py`: todo el arte (`resources/nes/`, `race/backgrounds/*.tscn` y el ícono): los terrenos con la paleta
+  de cada ambiente, la piedra, los personajes, enemigos, trampas, poderes y las capas de parallax
+  (`python3 gen_nes.py ../resources`). Los dibujos están escritos con letras, una por color (`LETTERS`).
+  `ui/nes.gd` es quien los estampa en el juego. Un ambiente nuevo: su paleta en `GROUNDS`, sus capas en `SCENES`,
+  y su fuente de tiles en `level_tileset.tres` y en `GROUND` de `levelgen2.py`.
 - `gen_sounds.py`: genera los efectos de sonido de `sounds/` (`python3 gen_sounds.py ../sounds`). Necesita numpy.
 - `gen_music.py`: genera la música en loop de `sounds/` (`music_menu`, `music_race` y `music_dark`
   para la cueva y la noche) con melodías escritas como notas (`python3 gen_music.py ../sounds`).

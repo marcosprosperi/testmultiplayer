@@ -52,18 +52,11 @@ func _press(id: int) -> void:
 
 func _draw() -> void:
 	var ready = _cooldown_left <= 0.0 or Engine.is_editor_hint()
-	# Base and button
-	draw_rect(Rect2(-WIDTH / 2.0, -3, WIDTH, 3), Color(0.25, 0.25, 0.3))
-	var button_height = 4.0 if ready else 1.5
-	draw_rect(Rect2(-WIDTH / 2.0 + 3, -3 - button_height, WIDTH - 6, button_height), Color("#e74c3c") if ready else Color(0.5, 0.5, 0.5))
+	Nes.stamp(self, "button", 0 if ready else 1)
 	if not ready:
 		# Recharge bar
-		var progress = 1.0 - _cooldown_left / cooldown
-		draw_rect(Rect2(-WIDTH / 2.0, 2, WIDTH * progress, 2), Color("#f1c40f"))
-	# Little warning sign on a post
-	draw_line(Vector2(-WIDTH / 2.0 - 4, 0), Vector2(-WIDTH / 2.0 - 4, -18), Color(0.4, 0.3, 0.2), 1.0)
-	draw_colored_polygon(PackedVector2Array([Vector2(-WIDTH / 2.0 - 10, -17), Vector2(-WIDTH / 2.0 + 2, -17), Vector2(-WIDTH / 2.0 - 4, -27)]), Color("#f1c40f"))
-	draw_line(Vector2(-WIDTH / 2.0 - 4, -24), Vector2(-WIDTH / 2.0 - 4, -20), Color.BLACK, 1.0)
+		draw_rect(Rect2(-WIDTH / 2.0, 1, roundf(WIDTH * (1.0 - _cooldown_left / cooldown)), 2), Color("#f8b800"))
+	Nes.stamp(self, "sign", 0, Vector2(-WIDTH / 2.0 - 8, 0))
 	# In the editor, a line to each trap it fires
 	if Engine.is_editor_hint():
 		for path in targets:

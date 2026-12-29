@@ -3,7 +3,7 @@ class_name InkSplats extends Control
 ## The Tinta power-up: blots of ink over your screen while someone's ink is
 ## on you. They drip a little and fade at the end
 
-const INK = Color(0.1, 0.07, 0.16)
+const INK = Color.BLACK
 const FADE_TIME = 0.8
 
 var _blots: Array = []
@@ -38,7 +38,7 @@ func _splat() -> void:
 
 func _draw() -> void:
 	var left = _time_left()
-	var alpha = clampf(left / FADE_TIME, 0.0, 1.0) * 0.93
+	var alpha = clampf(left / FADE_TIME, 0.0, 1.0)
 	var drip = (PowerUps.INK_TIME - left) * 4.0
 	for blot in _blots:
-		draw_circle(blot[0] + Vector2(0, drip), blot[1], Color(INK, alpha))
+		Nes.glow(self, (blot[0] + Vector2(0, drip)).round(), int(blot[1]), Color(INK, alpha))

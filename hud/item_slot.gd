@@ -4,7 +4,6 @@ class_name ItemSlot extends Control
 
 const ART := preload("res://ui/race_art.gd")
 const BOX = 34.0
-const OUTLINE = Color(0.17, 0.11, 0.23)
 ## The slot spins through power-ups this long before showing yours
 const ROLL_TIME = 0.9
 
@@ -51,29 +50,21 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var item = RaceManager.item_of(multiplayer.get_unique_id())
 	var rect = Rect2(Vector2(2, 0), Vector2(BOX, BOX))
-	var t = Time.get_ticks_msec() / 1000.0
-	var style = StyleBoxFlat.new()
-	style.bg_color = ART.BLUE
-	style.border_color = ART.GOLD if item != "" else ART.INK
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(10)
-	draw_style_box(style, rect)
-	draw_line(Vector2(10,4), Vector2(27,4), Color(1,1,1,0.32), 1.5)
-	if rolling:
-		draw_arc(rect.get_center(), 15, -PI/2, TAU * (1 - _roll_left / ROLL_TIME) - PI/2, 32, ART.AQUA, 2.0)
+	ART.plate(self, rect, ART.BLUE)
 	var font = get_theme_default_font()
 	if item == "":
-		draw_string(font, rect.position + Vector2(0, BOX / 2.0 + 4), "?", HORIZONTAL_ALIGNMENT_CENTER,
-			BOX, 12, Color(1, 1, 1, 0.25))
+		ART.text(self, ART.FONT, Vector2(2, BOX / 2.0 + 6), "?", 12, Color(1, 1, 1, 0.25), BOX)
 		return
+	# A gold edge once it's yours to use; while it spins, it fills up
+	var edge = 1.0 - _roll_left / ROLL_TIME if rolling else 1.0
+	draw_rect(Rect2(rect.position + Vector2(1, 1), Vector2((BOX - 2) * edge, 1)), ART.GOLD)
+	draw_rect(Rect2(rect.position + Vector2(1, BOX - 2), Vector2((BOX - 2) * edge, 1)), ART.GOLD)
 	if rolling:
-		PowerUps.draw_icon(self, _roll_shown, rect.get_center(), 20.0)
+		PowerUps.draw_icon(self, _roll_shown, rect.get_center(), 16.0)
 		return
-	var bounce = absf(sin(t * 4.0)) * 1.5
-	PowerUps.draw_icon(self, item, rect.get_center() + Vector2(0, -bounce), 22.0)
-	var hint = Settings.key_name("use_item")
-	draw_string_outline(font, Vector2(0, BOX + 11), hint, HORIZONTAL_ALIGNMENT_CENTER, BOX + 4, 9, 3, OUTLINE)
-	draw_string(font, Vector2(0, BOX + 11), hint, HORIZONTAL_ALIGNMENT_CENTER, BOX + 4, 9, Color.WHITE)
+	var bounce = roundf(absf(sin(Time.get_ticks_msec() / 250.0)) * 2.0)
+	PowerUps.draw_icon(self, item, rect.get_center() + Vector2(0, 1 - bounce), 24.0)
+	ART.text(self, font, Vector2(0, BOX + 11), Settings.key_name("use_item"), 9, Color.WHITE, BOX + 4)
 
 # The slot jumps when the spinning stops on your power-up
 func _pop() -> void:

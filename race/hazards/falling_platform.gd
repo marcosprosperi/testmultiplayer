@@ -5,7 +5,7 @@ class_name FallingPlatform extends AnimatableBody2D
 ## it, then comes back. The server notices the player and tells everyone.
 
 const TILE = 16
-const TILESET = preload("res://resources/nature-paltformer-tileset-16x16.png")
+const TILESET = preload("res://resources/nes/tiles_day.png")
 
 @export_range(2, 16) var tiles := 3:
 	set(value):
@@ -86,8 +86,6 @@ func _draw() -> void:
 		var column = 3 if i == 0 else (5 if i == tiles - 1 else 4)
 		draw_texture_rect_region(_tiles(), Rect2(i * TILE, 0, TILE, TILE), Rect2(column * TILE, 0, TILE, TILE))
 
-# The level's own look (snow, volcano...) if it has one, in its light
+# The level's own look (snow, volcano...) if it has one
 func _tiles() -> Texture2D:
-	if owner is Level:
-		self_modulate = owner.ground_tint
 	return owner.platform_texture if owner is Level and owner.platform_texture else TILESET

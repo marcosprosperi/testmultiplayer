@@ -3,8 +3,8 @@ class_name TitleLogo extends Control
 
 ## Big cartoon title: one chunky letter per color, bouncing in a wave
 
-const COLORS = [Color("#ffdc32"), Color("#fff5ce"), Color("#ffdc32")]
-const OUTLINE = Color("#121a40")
+const COLORS = [Color("#f83800"), Color("#f8b800"), Color("#00b800"), Color("#3cbcfc")]
+const OUTLINE = Color.BLACK
 
 @export var text := "CARRERAS":
 	set(value):
@@ -14,11 +14,11 @@ const OUTLINE = Color("#121a40")
 	set(value):
 		font = value
 		_build()
-@export var font_size := 49:
+@export var font_size := 38:
 	set(value):
 		font_size = value
 		_build()
-@export var bounce_height := 2.5
+@export var bounce_height := 4.0
 
 var _letters: Array[Label] = []
 var _time := 0.0
@@ -44,7 +44,7 @@ func _build() -> void:
 		letter.add_theme_constant_override("outline_size", maxi(4, font_size / 6))
 		letter.add_theme_color_override("font_shadow_color", OUTLINE)
 		letter.add_theme_constant_override("shadow_offset_x", 0)
-		letter.add_theme_constant_override("shadow_offset_y", maxi(2, font_size / 12))
+		letter.add_theme_constant_override("shadow_offset_y", 5)
 		letter.add_theme_constant_override("shadow_outline_size", maxi(4, font_size / 6))
 		add_child(letter, false, Node.INTERNAL_MODE_FRONT)
 		_letters.append(letter)
@@ -65,5 +65,5 @@ func _process(delta: float) -> void:
 	_time += delta
 	for i in _letters.size():
 		var wave = _time * 3.0 - i * 0.55
-		_letters[i].position.y = (size.y - _letters[i].size.y) / 2.0 - absf(sin(wave)) * bounce_height
-		_letters[i].rotation = -0.07 + sin(wave * 0.5) * 0.025
+		_letters[i].position.y = (size.y - _letters[i].size.y) / 2.0 - roundf(absf(sin(wave)) * bounce_height)
+		_letters[i].rotation = 0.0

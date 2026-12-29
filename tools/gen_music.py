@@ -33,7 +33,7 @@ def envelope(n, attack=0.004, decay=0.08, sustain=0.7, release=0.03):
     env[a:a + d] = np.linspace(1, sustain, d)
     r = min(r, n)
     env[n - r:] *= np.linspace(1, 0, r)
-    return env
+    return np.round(env * 15) / 15      # the console had 16 volume steps
 
 
 def pulse(f, n, duty=0.5, vibrato=0.0):
@@ -45,27 +45,34 @@ def pulse(f, n, duty=0.5, vibrato=0.0):
 
 def triangle(f, n):
     phase = np.cumsum(np.full(n, f)) / RATE
-    return 4 * np.abs(phase % 1.0 - 0.5) - 1
+    return np.round((4 * np.abs(phase % 1.0 - 0.5) - 1) * 7.5 + .5) / 7.5 - 1 / 15   # a 16-step staircase
+
+
+def noise(n, period):
+    """The noise channel: one random level held for `period` samples"""
+    return np.repeat(rng.choice([-1.0, 1.0], n // period + 1), period)[:n]
+
+
+def fade(n, speed):
+    return np.round(np.exp(-np.arange(n) / RATE * speed) * 15) / 15
 
 
 def kick(n):
-    n = min(n, int(RATE * 0.16))
-    t = np.arange(n) / RATE
-    f = 55 + 110 * np.exp(-t * 35)
-    return np.sin(2 * np.pi * np.cumsum(f) / RATE) * np.exp(-t * 18)
+    # The triangle dropping fast, as those games did
+    n = min(n, int(RATE * 0.13))
+    f = 48 + 190 * np.exp(-np.arange(n) / RATE * 32)
+    phase = np.cumsum(f) / RATE
+    return np.round((4 * np.abs(phase % 1.0 - 0.5) - 1) * 7.5) / 7.5 * fade(n, 14)
 
 
 def snare(n):
-    n = min(n, int(RATE * 0.14))
-    t = np.arange(n) / RATE
-    return (rng.uniform(-1, 1, n) * 0.8 + np.sin(2 * np.pi * 190 * t) * 0.4) * np.exp(-t * 26)
+    n = min(n, int(RATE * 0.13))
+    return noise(n, 3) * fade(n, 24)
 
 
 def hat(n):
-    n = min(n, int(RATE * 0.035))
-    noise = rng.uniform(-1, 1, n)
-    noise = noise - np.convolve(noise, np.ones(4) / 4, "same")  # keep the hiss
-    return noise * np.exp(-np.arange(n) / RATE * 120)
+    n = min(n, int(RATE * 0.03))
+    return noise(n, 1) * fade(n, 90)
 
 
 # --- Song --------------------------------------------------------------------

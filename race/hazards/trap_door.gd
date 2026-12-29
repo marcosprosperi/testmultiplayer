@@ -5,8 +5,6 @@ class_name TrapDoor extends Trap
 ## floor; the node's position is the gap's top-left corner.
 
 const TILE = 16.0
-const WOOD = Color("#a0703c")
-const WOOD_DARK = Color("#6b4423")
 
 @export_range(1, 16) var tiles := 4:
 	set(value):
@@ -32,16 +30,13 @@ func _on_phase_changed(new_phase: Phase) -> void:
 		Sfx.play_at("crack", global_position)
 
 func _draw() -> void:
-	var width = tiles * TILE
 	if phase == Phase.ACTIVE and not Engine.is_editor_hint():
-		# Open: the two halves hang down from the sides
-		draw_rect(Rect2(0, 0, 4, TILE * 1.5), WOOD)
-		draw_rect(Rect2(width - 4, 0, 4, TILE * 1.5), WOOD)
+		# Open: a plank hangs down on each side
+		for x in [0.0, tiles * TILE - 12.0]:
+			draw_set_transform(Vector2(x + 12.0, 0), PI / 2.0)
+			draw_texture_rect_region(Nes.sheet_of("plank"), Rect2(0, 0, 16, 12), Rect2(0, 0, 16, 12))
+		draw_set_transform(Vector2.ZERO)
 		return
-	var shake = Vector2(randf_range(-1, 1), 0) if phase == Phase.WARNING else Vector2.ZERO
+	var shake = roundf(randf_range(-1, 1)) if phase == Phase.WARNING else 0.0
 	for i in tiles:
-		var plank = Rect2(Vector2(i * TILE, 0) + shake, Vector2(TILE - 1, TILE - 4))
-		draw_rect(plank, WOOD_DARK if is_warning_blink_on() else WOOD)
-		draw_rect(plank, WOOD_DARK, false, 1.0)
-	# Hinge line in the middle
-	draw_line(Vector2(width / 2.0, 0) + shake, Vector2(width / 2.0, TILE - 4) + shake, WOOD_DARK, 1.0)
+		Nes.stamp(self, "plank", 1 if is_warning_blink_on() else 0, Vector2(i * TILE + TILE / 2.0 + shake, 12))

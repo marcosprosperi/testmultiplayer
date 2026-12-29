@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://bfsx5wh40fsn8"]
 
-[ext_resource type="Texture2D" uid="uid://b60se7w2dlhnf" path="res://resources/Idle.png" id="1_3cmqd"]
+[ext_resource type="Texture2D" path="res://resources/nes/cannon_idle.png" id="1_3cmqd"]
 [ext_resource type="Script" uid="uid://c72gcp360417w" path="res://Enemies/Cannon/cannon.gd" id="1_61pc6"]
-[ext_resource type="Texture2D" uid="uid://d1p4yljxb3fy2" path="res://resources/Shoot (44x28).png" id="2_61pc6"]
+[ext_resource type="Texture2D" path="res://resources/nes/cannon_shoot.png" id="2_61pc6"]
 
 [sub_resource type="Animation" id="Animation_sb34h"]
 length = 0.001

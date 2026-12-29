@@ -19,7 +19,7 @@ func _ready() -> void:
 	RaceManager.item_used.connect(_on_item_used)
 	toast.text = ""
 	toast.add_theme_stylebox_override("normal", pill())
-	toast.add_theme_color_override("font_outline_color", Color(0.17, 0.11, 0.23))
+	toast.add_theme_color_override("font_outline_color", Color.BLACK)
 	add_child(ItemSlot.new())
 	add_child(RaceBanner.new())
 	_badge = PlaceBadge.new()
@@ -32,7 +32,7 @@ func _ready() -> void:
 	_deadline.position = Vector2(8, 9)
 	_deadline.add_theme_font_size_override("font_size", 9)
 	_deadline.add_theme_stylebox_override("normal", pill())
-	_deadline.add_theme_color_override("font_outline_color", Color(0.17, 0.11, 0.23))
+	_deadline.add_theme_color_override("font_outline_color", Color.BLACK)
 	_deadline.visible = false
 	add_child(_deadline)
 	add_child(InkSplats.new())
@@ -108,8 +108,8 @@ func _update_deadline() -> void:
 ## Dark rounded tag behind on-screen messages, so they read on any background
 static func pill() -> StyleBoxFlat:
 	var style = StyleBoxFlat.new()
-	style.bg_color = Color(0.1, 0.06, 0.15, 0.75)
-	style.set_corner_radius_all(8)
+	style.bg_color = Color(0, 0, 0, 0.8)
+	style.set_corner_radius_all(0)
 	style.content_margin_left = 8
 	style.content_margin_right = 8
 	style.content_margin_top = 1

@@ -1,61 +1,90 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://resources/backgrounds/sky_climb.png" id="sky_day"]
-[ext_resource type="Texture2D" path="res://resources/backgrounds/clouds_far.png" id="clouds_far"]
-[ext_resource type="Texture2D" path="res://resources/backgrounds/mountains_day.png" id="mountains_day"]
-[ext_resource type="Texture2D" path="res://resources/backgrounds/hills_day.png" id="hills_day"]
-[ext_resource type="Texture2D" path="res://resources/backgrounds/clouds_near.png" id="clouds_near"]
+[ext_resource type="Script" path="res://race/backgrounds/drift.gd" id="drift"]
+[ext_resource type="Texture2D" path="res://resources/nes/clouds_far.png" id="clouds_far"]
+[ext_resource type="Texture2D" path="res://resources/nes/clouds_near.png" id="clouds_near"]
+[ext_resource type="Texture2D" path="res://resources/nes/sky_far.png" id="sky_far"]
+[ext_resource type="Texture2D" path="res://resources/nes/sky_front.png" id="sky_front"]
+[ext_resource type="Texture2D" path="res://resources/nes/sky_mid.png" id="sky_mid"]
+[ext_resource type="Texture2D" path="res://resources/nes/sky_near.png" id="sky_near"]
+[ext_resource type="Texture2D" path="res://resources/nes/sky_sky.png" id="sky_sky"]
 
 [node name="Background" type="Node2D"]
 z_index = -10
-editor_description = "Parallax layers for the vertical balloon level: they also move up and down at different speeds while you climb. Placed for a level whose floor starts around y = 640 (the layers sink out of sight as you go up)."
+editor_description = "Written by tools/gen_nes.py. Layers from far to near; the last one passes in front of the camera. The nearer ones also move a little when you climb."
 
-[node name="Sky" type="Parallax2D" parent="."]
-scroll_scale = Vector2(0, 0.1)
+[node name="Layer0" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0, 0)
 
-[node name="Sprite2D" type="Sprite2D" parent="Sky"]
-position = Vector2(0, -180)
-texture = ExtResource("sky_day")
+[node name="Sprite2D" type="Sprite2D" parent="Layer0"]
+position = Vector2(0, 0)
+texture = ExtResource("sky_sky")
 centered = false
 
-[node name="FarClouds" type="Parallax2D" parent="."]
-scroll_scale = Vector2(0.1, 0.25)
-repeat_size = Vector2(480, 300)
+[node name="Layer1" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.03, 0.01)
+repeat_size = Vector2(480, 0)
 repeat_times = 3
-autoscroll = Vector2(-4, 0)
+autoscroll = Vector2(-3, 0)
 
-[node name="Sprite2D" type="Sprite2D" parent="FarClouds"]
-position = Vector2(0, 0)
+[node name="Sprite2D" type="Sprite2D" parent="Layer1"]
+position = Vector2(0, 29)
 texture = ExtResource("clouds_far")
 centered = false
 
-[node name="Mountains" type="Parallax2D" parent="."]
-scroll_scale = Vector2(0.15, 0.3)
+[node name="Layer2" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.08, 0.02)
 repeat_size = Vector2(480, 0)
 repeat_times = 3
 
-[node name="Sprite2D" type="Sprite2D" parent="Mountains"]
-position = Vector2(0, 194)
-texture = ExtResource("mountains_day")
+[node name="Sprite2D" type="Sprite2D" parent="Layer2"]
+position = Vector2(0, 69)
+texture = ExtResource("sky_far")
 centered = false
 
-[node name="Hills" type="Parallax2D" parent="."]
-scroll_scale = Vector2(0.3, 0.5)
+[node name="Layer3" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.16, 0.04)
 repeat_size = Vector2(480, 0)
 repeat_times = 3
 
-[node name="Sprite2D" type="Sprite2D" parent="Hills"]
-position = Vector2(0, 300)
-texture = ExtResource("hills_day")
+[node name="Sprite2D" type="Sprite2D" parent="Layer3"]
+position = Vector2(0, 118)
+texture = ExtResource("sky_mid")
 centered = false
 
-[node name="NearClouds" type="Parallax2D" parent="."]
-scroll_scale = Vector2(0.5, 0.7)
-repeat_size = Vector2(480, 300)
+[node name="Layer4" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.25, 0.1)
+repeat_size = Vector2(480, 0)
 repeat_times = 3
-autoscroll = Vector2(-10, 0)
+autoscroll = Vector2(-9, 0)
 
-[node name="Sprite2D" type="Sprite2D" parent="NearClouds"]
-position = Vector2(0, 0)
+[node name="Sprite2D" type="Sprite2D" parent="Layer4"]
+position = Vector2(0, 48)
 texture = ExtResource("clouds_near")
 centered = false
+
+[node name="Layer5" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.3, 0.08)
+repeat_size = Vector2(480, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="Layer5"]
+position = Vector2(0, 177)
+texture = ExtResource("sky_near")
+centered = false
+
+[node name="Layer6" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.5, 0.18)
+repeat_size = Vector2(480, 0)
+repeat_times = 3
+autoscroll = Vector2(-14, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="Layer6"]
+position = Vector2(0, 233)
+texture = ExtResource("sky_front")
+centered = false
+
+[node name="Drift" type="Node2D" parent="."]
+z_index = 29
+script = ExtResource("drift")
+kind = "leaf"

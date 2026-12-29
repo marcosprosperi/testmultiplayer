@@ -1,9 +1,6 @@
 @tool
 class_name FinishLine extends Area2D
 
-const HEIGHT = 48.0
-const SQUARE = 6.0
-
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
@@ -16,8 +13,7 @@ func _celebrate(_id: int, _place: int) -> void:
 
 # The NES flags wave
 func _process(_delta: float) -> void:
-	if Nes.on():
-		queue_redraw()
+	queue_redraw()
 
 func _on_body_entered(body: Node2D) -> void:
 	if body is Player and body.is_multiplayer_authority() \
@@ -28,21 +24,9 @@ func _on_body_entered(body: Node2D) -> void:
 			Sfx.play("finish")
 			RaceManager.report_finish.rpc_id(1)
 
-# Lighted finish mast. The checker beam follows the actual gate height.
 func _draw() -> void:
-	if Nes.on():
-		Nes.stamp(self, "finish", Nes.frame(4, 6.0), Vector2(16, 0))
-		return
-	var art := preload("res://ui/race_art.gd")
-	var height := 64.0
-	if has_node("CollisionShape2D"):
-		height = $CollisionShape2D.shape.size.y
-	for y in range(0, int(height), 8):
-		draw_rect(Rect2(-3, -y-8, 6, 8), Color(1,1,1,0.35 if y % 16 else 0.14))
-	draw_line(Vector2.ZERO, Vector2(0,-HEIGHT-9), art.INK, 5)
-	draw_line(Vector2.ZERO, Vector2(0,-HEIGHT-9), art.GOLD, 2)
-	draw_circle(Vector2(0,-HEIGHT-9), 4, art.INK)
-	draw_circle(Vector2(0,-HEIGHT-9), 2.5, art.GOLD)
-	art.plate(self, Rect2(-2,-HEIGHT-5,41,22), art.GOLD, 4)
-	art.checks(self, Vector2(4,-HEIGHT-3), 7, 4, 4.5, 0.85)
-	art.plate(self, Rect2(-7,-6,15,6), art.BLUE, 2)
+	# On levels whose gate is taller, a beam shows how far up it goes
+	var height: float = $CollisionShape2D.shape.size.y if has_node("CollisionShape2D") else 64.0
+	for y in range(64, int(height), 8):
+		draw_rect(Rect2(-1, -y - 6, 3, 4), Color(1, 1, 1, 0.8))
+	Nes.stamp(self, "finish", Nes.frame(4, 6.0), Vector2(16, 0))

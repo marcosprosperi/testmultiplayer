@@ -52,4 +52,4 @@ func _on_body_entered(body: Node2D) -> void:
 	RaceManager.peel_hit(name)
 
 func _draw() -> void:
-	PowerUps.draw_icon(self, PowerUps.PEEL, Vector2(0, -3), 12.0)
+	PowerUps.draw_icon(self, PowerUps.PEEL, Vector2(0, -7), 16.0)

@@ -11,9 +11,6 @@ class_name Lava extends KillZone
 		queue_redraw()
 @export var depth := 48.0
 
-const TOP = Color("#ffcf4a")
-const HOT = Color("#ff8a1e")
-const DEEP = Color("#c8361a")
 
 func _ready() -> void:
 	pit = true
@@ -37,17 +34,9 @@ func _process(_delta: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	var width = tiles * 16.0
-	var t = Time.get_ticks_msec() / 1000.0
-	draw_rect(Rect2(0, 6, width, depth - 6), DEEP)
-	draw_rect(Rect2(0, 2, width, 6), HOT)
-	# Wavy bright surface and a few bubbles
-	var wave = PackedVector2Array()
-	for x in range(0, int(width) + 1, 4):
-		wave.append(Vector2(x, 1 + sin(t * 3 + x * 0.25) * 1.2))
-	wave.append(Vector2(width, 4))
-	wave.append(Vector2(0, 4))
-	draw_colored_polygon(wave, TOP)
+	var wave = Nes.frame(2, 2.5)
 	for i in tiles:
-		var phase = fposmod(t * 0.8 + i * 0.37, 1.0)
-		draw_circle(Vector2(i * 16 + 8, 10 + (1.0 - phase) * 12), 1.5 * (1.0 - phase) + 0.5, Color(TOP, 0.8))
+		Nes.stamp(self, "lava", wave, Vector2(i * 16 + 8, 16))
+	draw_rect(Rect2(0, 16, tiles * 16.0, depth - 16), Color("#f83800"))
+	# Down past the bottom of the screen
+	draw_rect(Rect2(0, 28, tiles * 16.0, depth + 150), Color("#881400"))

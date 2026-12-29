@@ -3,9 +3,8 @@ class_name Podium extends Control
 ## End of the championship: the top three on pedestals (the champion
 ## jumping for joy), everyone else underneath, and confetti
 
-const OUTLINE = Color(0.17, 0.11, 0.23)
-const TITLE_FONT = preload("res://ui/fonts/LilitaOne-Regular.ttf")
-const PEDESTAL_COLORS = [Color("#ffd23f"), Color("#dfe6ee"), Color("#e0975a")]
+const TITLE_FONT = preload("res://ui/fonts/PressStart2P-Regular.ttf")
+const PEDESTAL_COLORS = [Color("#f8b800"), Color("#7c7c8c"), Color("#e45c10")]
 ## Pedestal heights for 1st, 2nd and 3rd, and where each one stands (x offset)
 const HEIGHTS = [68.0, 52.0, 42.0]
 const SPOTS = [0.0, -84.0, 84.0]
@@ -58,14 +57,14 @@ func _base() -> Vector2:
 	return Vector2(size.x / 2.0, size.y - 52)
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.08, 0.04, 0.12, 0.88))
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.88))
 	if _results.is_empty():
 		return
 	var font = get_theme_default_font()
 	var champion = _results[0]
 	var title_scale = 1.0 + maxf(0.0, 0.4 - _time) * 1.5
 	draw_set_transform(Vector2(size.x / 2.0, 34), 0.0, Vector2.ONE * title_scale)
-	_text(TITLE_FONT, "¡%s gana el campeonato!" % champion.name, Vector2(-240, 0), 480, 22, champion.color)
+	_text(TITLE_FONT, "¡%s gana el campeonato!" % champion.name, Vector2(-240, 0), 480, 12, champion.color)
 	draw_set_transform(Vector2.ZERO)
 	_text(font, "Campeonato terminado", Vector2(0, 50), size.x, 9, Color(1, 1, 1, 0.75))
 	var base = _base()
@@ -76,14 +75,14 @@ func _draw() -> void:
 		var rect = Rect2(base.x + SPOTS[i] - WIDTH / 2.0, base.y - height * grow, WIDTH, height * grow)
 		var style = StyleBoxFlat.new()
 		style.bg_color = PEDESTAL_COLORS[i]
-		style.border_color = OUTLINE
+		style.border_color = Color.BLACK
 		style.set_border_width_all(3)
-		style.corner_radius_top_left = 6
-		style.corner_radius_top_right = 6
+		style.corner_radius_top_left = 0
+		style.corner_radius_top_right = 0
 		draw_style_box(style, rect)
 		if grow < 1.0:
 			continue
-		_text(TITLE_FONT, "%dº" % (i + 1), Vector2(rect.position.x, rect.position.y + 24), WIDTH, 20, Color.WHITE)
+		_text(TITLE_FONT, "%dº" % (i + 1), Vector2(rect.position.x, rect.position.y + 24), WIDTH, 16, Color.WHITE)
 		_text(font, "%d pts" % _results[i].total, Vector2(rect.position.x, rect.position.y + 38), WIDTH, 9, Color.WHITE)
 		_text(font, _results[i].name, Vector2(rect.position.x - 20, rect.position.y - 52), WIDTH + 40, 9,
 			_results[i].color.lightened(0.2))
@@ -95,6 +94,5 @@ func _draw() -> void:
 		_text(font, "   ·   ".join(rest), Vector2(0, base.y + 16), size.x, 8, Color(1, 1, 1, 0.8))
 	_text(font, footer_text, Vector2(0, size.y - 10), size.x, 9, Color(1, 1, 1, 0.7))
 
-func _text(font: Font, text: String, at: Vector2, width: float, font_size: int, color: Color) -> void:
-	draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_CENTER, width, font_size, maxi(3, font_size / 5), OUTLINE)
-	draw_string(font, at, text, HORIZONTAL_ALIGNMENT_CENTER, width, font_size, color)
+func _text(font: Font, value: String, at: Vector2, width: float, font_size: int, color: Color) -> void:
+	preload("res://ui/race_art.gd").text(self, font, at, value, font_size, color, width)

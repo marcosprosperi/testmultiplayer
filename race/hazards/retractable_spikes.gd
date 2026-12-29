@@ -34,23 +34,11 @@ func _on_phase_changed(new_phase: Phase) -> void:
 func _draw() -> void:
 	var height = 0.0
 	if phase == Phase.ACTIVE or Engine.is_editor_hint():
-		height = 9.0
+		height = 1.0
 	elif is_warning_blink_on():
-		height = 3.0
-	if Nes.on():
-		for i in tiles:
-			draw_rect(Rect2(i * TILE + 1, -2, TILE - 2, 2), Color.BLACK)
-			if height > 0.0:
-				# Only the tips show during the warning
-				Nes.stamp(self, "spikes", 0, Vector2(i * TILE + TILE / 2.0, 0), false, Vector2(1, height / 9.0))
-		return
+		height = 0.35
 	for i in tiles:
-		# Slots in the floor
-		draw_rect(Rect2(i * TILE + 2, -2, TILE - 4, 2), Color(0.15, 0.15, 0.18))
-		if height <= 0.0:
-			continue
-		for half in 2:
-			var x = i * TILE + half * TILE / 2.0
-			var points = PackedVector2Array([Vector2(x, 0), Vector2(x + TILE / 4.0, -height), Vector2(x + TILE / 2.0, 0)])
-			draw_colored_polygon(points, Color("#e08080") if phase == Phase.WARNING else Color("#c8ccd4"))
-			draw_polyline(points, Color("#5b6170"), 1.0)
+		# Slots in the floor; only the tips show during the warning
+		draw_rect(Rect2(i * TILE + 1, -2, TILE - 2, 2), Color.BLACK)
+		if height > 0.0:
+			Nes.stamp(self, "spikes", 0, Vector2(i * TILE + TILE / 2.0, 0), false, Vector2(1, height))

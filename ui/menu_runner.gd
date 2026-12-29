@@ -41,5 +41,5 @@ func _process(delta: float) -> void:
 
 # A dot in the racer's color over their head, like in the race
 func _draw() -> void:
-	draw_circle(Vector2(0, -30), 3.5, Color(0.17, 0.11, 0.23))
-	draw_circle(Vector2(0, -30), 2.5, color)
+	draw_rect(Rect2(-3, -33, 6, 6), Color.BLACK)
+	draw_rect(Rect2(-2, -32, 4, 4), color)

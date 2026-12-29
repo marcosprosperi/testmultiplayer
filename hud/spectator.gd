@@ -52,7 +52,7 @@ func _set_text(value: String, color: Color) -> void:
 	add_theme_color_override("font_color", color)
 	if not get_theme_stylebox("normal") is StyleBoxFlat:
 		add_theme_stylebox_override("normal", Hud.pill())
-		add_theme_color_override("font_outline_color", Color(0.17, 0.11, 0.23))
+		add_theme_color_override("font_outline_color", Color.BLACK)
 	visible = value != ""
 	Hud.fit_centered(self)
 

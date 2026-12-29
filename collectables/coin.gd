@@ -39,17 +39,7 @@ func _take(id: int) -> void:
 	queue_free()
 
 func _draw() -> void:
-	if Nes.on():
-		var turn = [0, 1, 2, 1][($AnimatedSprite2D.frame as int) % 4]
-		Nes.stamp(self, "coin", turn)
-		return
-	var f := $AnimatedSprite2D.frame as int
-	var width := 0.35 + 0.65 * absf(cos(f * PI / 6))
-	draw_set_transform(Vector2(0,-6), 0, Vector2(width,1))
-	draw_circle(Vector2.ZERO, 6.1, Color("#492347"))
-	draw_circle(Vector2.ZERO, 5.1, Color("#ff9e1b"))
-	draw_circle(Vector2(0,-0.6), 4.65, Color("#ffec56"))
-	draw_circle(Vector2.ZERO, 3.5, Color("#e88813"))
-	preload("res://ui/race_art.gd").bolt(self, Vector2.ZERO, 0.58, Color("#fff9a1"))
-	draw_arc(Vector2.ZERO, 4.4, 3.7, 4.85, 6, Color.WHITE, 1)
-	draw_set_transform(Vector2.ZERO)
+	Nes.stamp(self, "coin", [0, 1, 2, 1][($AnimatedSprite2D.frame as int) % 4])
+	# A glint now and then
+	if Nes.frame(24, 8.0, position.x * 0.1) < 2:
+		Nes.stamp(self, "glint", Nes.frame(2, 8.0), Vector2(3, -6))

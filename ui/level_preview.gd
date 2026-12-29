@@ -6,13 +6,15 @@ class_name LevelPreview extends TextureRect
 ## Pixels of the map per tile, in tiles (3 = one pixel every 3x3 tiles)
 const SCALE = 3
 # Ground color by tile source (see level_tileset.tres)
-const GROUND = {0: Color("#9b948c"), 4: Color("#5aa54a"), 5: Color("#eef4ff"), 6: Color("#5a3438"), 7: Color("#fcd8a8")}
-const SURFACE = {0: Color("#c9c2b6"), 4: Color("#8be06a"), 5: Color("#ffffff"), 6: Color("#ff8a2e"), 7: Color("#00b800")}
+const GROUND = {7: Color("#fcd8a8"), 8: Color("#fcb068"), 9: Color("#7070d0"), 10: Color("#d09058"), 11: Color("#a4c8f0"),
+	12: Color("#806470"), 13: Color("#fce4f0"), 14: Color("#7c7c8c")}
+const SURFACE = {7: Color("#00b800"), 8: Color("#c89000"), 9: Color("#008888"), 10: Color("#009018"), 11: Color("#fcfcfc"),
+	12: Color("#f86000"), 13: Color("#48c848"), 14: Color("#fcfcfc")}
 
 # Sky color by background theme (else the level's background_color)
-const SKIES = {"nes_day": Color("#5c94fc"), "day": Color("#7ec0ee"), "sunset": Color("#e98a6a"), "sky": Color("#7dbfe6"),
-	"night": Color("#1d2147"), "cave": Color("#2a2224"), "forest": Color("#73aed9"),
-	"snow": Color("#bcd6ef"), "volcano": Color("#5a1c16"), "castle": Color("#2c1a40")}
+const SKIES = {"day": Color("#5c94fc"), "sunset": Color("#e45460"), "sky": Color("#78bcfc"),
+	"night": Color("#080848"), "cave": Color("#1c1830"), "forest": Color("#3cbcdc"),
+	"snow": Color("#5c94e8"), "volcano": Color("#780010"), "castle": Color("#280848")}
 
 static var _cache = {}
 
@@ -61,7 +63,7 @@ static func _build(scene: PackedScene) -> Texture2D:
 	var ground = GROUND.get(main_source, Color.GRAY)
 	var surface = SURFACE.get(main_source, Color.WHITE)
 	var image = Image.create(rect.size.x, rect.size.y, false, Image.FORMAT_RGBA8)
-	image.fill(sky.lerp(Color.WHITE, 0.15))
+	image.fill(sky)
 	for block in cells:
 		var p = block - rect.position
 		var top = not cells.has(block + Vector2i.UP)

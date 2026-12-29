@@ -1,10 +1,10 @@
 @tool
 class_name CartoonButton extends Button
 
-## Big round button with a thick outline in its own color that grows a bit
+## Big square button with a thick black edge in its own color that grows a bit
 ## when you point at it and squishes when you press it
 
-const OUTLINE = Color("#151939")
+const OUTLINE = Color.BLACK
 
 @export var color := Color("#ffd23f"):
 	set(value):
@@ -45,7 +45,7 @@ func _make_styles() -> void:
 	add_theme_color_override("font_outline_color", OUTLINE)
 	add_theme_constant_override("outline_size", 0 if text == OUTLINE else 4)
 
-# top/bottom: a thicker bottom edge looks like a 3D key; pressed swaps them
+# top/bottom: a thicker bottom edge looks like a key; pressed swaps them
 func _style(bg: Color, top: int, bottom: int) -> StyleBoxFlat:
 	var style = StyleBoxFlat.new()
 	style.bg_color = bg
@@ -53,14 +53,9 @@ func _style(bg: Color, top: int, bottom: int) -> StyleBoxFlat:
 	style.set_border_width_all(2)
 	style.border_width_top = top
 	style.border_width_bottom = bottom
-	style.set_corner_radius_all(8)
-	style.corner_radius_top_left = 14
-	style.corner_radius_bottom_right = 14
-	style.shadow_size = 2
-	style.shadow_offset = Vector2(0, 1)
-	style.shadow_color = Color("#1019374a")
-	style.content_margin_left = 14
-	style.content_margin_right = 14
+	style.anti_aliasing = false
+	style.content_margin_left = 12
+	style.content_margin_right = 12
 	style.content_margin_top = 3 + top
 	style.content_margin_bottom = 2 + bottom
 	return style

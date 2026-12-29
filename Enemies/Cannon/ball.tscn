@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://dvsy05ku6fb48"]
 
 [ext_resource type="Script" uid="uid://jqlano0j24yy" path="res://Enemies/Cannon/ball.gd" id="1_w4dqp"]
-[ext_resource type="Texture2D" uid="uid://bnexfkoe3tia2" path="res://resources/Cannon Ball.png" id="2_l678d"]
+[ext_resource type="Texture2D" path="res://resources/nes/cannonball.png" id="2_l678d"]
 
 [sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_l678d"]
 properties/0/path = NodePath(".:position")
@@ -26,7 +26,6 @@ script = ExtResource("1_w4dqp")
 replication_config = SubResource("SceneReplicationConfig_l678d")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=841342665]
-position = Vector2(-7, -5)
 texture = ExtResource("2_l678d")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1272523090]

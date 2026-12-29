@@ -5,7 +5,6 @@ class_name Rocket extends Node2D
 ## the hit does (see Player.rocket_hit)
 
 const SPEED = 900.0
-const OUTLINE = Color(0.17, 0.11, 0.23)
 
 var target: Node2D
 
@@ -25,4 +24,4 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	PowerUps.draw_icon(self, PowerUps.ROCKET, Vector2.ZERO, 14.0)
+	PowerUps.draw_icon(self, PowerUps.ROCKET, Vector2.ZERO, 16.0)

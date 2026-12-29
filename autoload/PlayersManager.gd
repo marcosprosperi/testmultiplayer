@@ -4,9 +4,10 @@ const MAX_NAME_LENGTH = 12
 const MAX_GAME_NAME_LENGTH = 24
 const MAX_PLAYERS = 8
 const BOT_NAMES = ["Turbo", "Chispa", "Tuerca", "Pixel", "Rayo", "Byte", "Cohete", "Rulo"]
+## In the tones of the NES palette
 const COLORS = [
-	Color("#e74c3c"), Color("#3498db"), Color("#2ecc71"), Color("#f1c40f"),
-	Color("#9b59b6"), Color("#e67e22"), Color("#1abc9c"), Color("#ecf0f1"),
+	Color("#f83800"), Color("#0078f8"), Color("#00b800"), Color("#f8b800"),
+	Color("#9878f8"), Color("#fc7820"), Color("#00d8b8"), Color("#fcfcfc"),
 ]
 
 # Only players that confirmed a name and color:

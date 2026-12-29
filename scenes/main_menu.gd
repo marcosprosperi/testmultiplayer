@@ -20,7 +20,7 @@ class_name MainMenu extends Control
 
 const RUNNERS = 5
 # Grass tiles (nature tileset in level_tileset.tres)
-const NATURE = 4
+const NATURE = 7
 const BUSHES = [Vector2i(6, 6), Vector2i(5, 6), Vector2i(3, 6), Vector2i(4, 6)]
 
 # ip of each row in games_list

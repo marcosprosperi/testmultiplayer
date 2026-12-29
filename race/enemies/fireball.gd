@@ -5,9 +5,6 @@ class_name Fireball extends Enemy
 ## above it) and falls back in. It can't be squashed; it can't hurt while
 ## it's under the lava.
 
-const CORE = Color("#fff0a0")
-const FLAME = Color("#ff9a2e")
-const OUTER = Color("#e8401c")
 
 ## Seconds between jumps (the jump itself takes air_time)
 @export var period := 2.6
@@ -37,14 +34,8 @@ func _draw() -> void:
 		draw_dashed_line(Vector2.ZERO, Vector2(0, travel.y), Color(1, 0.5, 0.3, 0.7), 1.0, 4.0)
 	if draw_state() == "gone" or position.y > _origin.y + 4:
 		return
-	var t = Time.get_ticks_msec() / 1000.0
-	# Flames trail behind (below when going up, above when coming down)
-	var trail = Vector2(0, 5 * facing)
-	for i in 3:
-		var r = 4.0 - i
-		draw_circle(Vector2(sin(t * 20 + i) * 1.5, -6) + trail * (i + 1) * 0.8, r, Color(OUTER, 0.8 - i * 0.2))
-	draw_circle(Vector2(0, -6), 6.0, OUTER)
-	draw_circle(Vector2(0, -6), 4.5, FLAME)
-	draw_circle(Vector2(0, -6 - facing), 2.5, CORE)
-	draw_rect(Rect2(Vector2(-3, -8), Vector2(1, 2)), Color.BLACK)
-	draw_rect(Rect2(Vector2(2, -8), Vector2(1, 2)), Color.BLACK)
+	# Its flames trail behind: down on the way up, up on the way down
+	if facing < 0:
+		Nes.stamp(self, "fireball", Nes.frame(2, 12.0))
+	else:
+		Nes.stamp(self, "fireball", Nes.frame(2, 12.0), Vector2(0, -14), false, Vector2(1, -1))

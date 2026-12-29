@@ -30,13 +30,14 @@ func _extend_gate(gate: Area2D) -> void:
 	sensor.position.y = -rect.size.y / 2
 
 func _draw_sign(canvas: Node2D) -> void:
-	var lines := ["%s   Disparar / soltar la soga" % Settings.key_name("jump"),
-		"%s %s   Balancearse     %s %s   Apuntar / acortar y alargar" % [Settings.key_name("left"), Settings.key_name("right"),
-		Settings.key_name("up"), Settings.key_name("down")]]
+	var font := ThemeDB.get_project_theme().default_font
+	var lines := ["%s: disparar y soltar la soga" % Settings.key_name("jump"),
+		"%s %s: balancearse" % [Settings.key_name("left"), Settings.key_name("right")],
+		"%s %s: apuntar, acortar y alargar" % [Settings.key_name("up"), Settings.key_name("down")]]
+	preload("res://ui/race_art.gd").plate(canvas, Rect2(18, 540, 190, 48), Color.BLACK)
 	for i in lines.size():
-		var at := Vector2(22, 554 + 18 * i)
-		canvas.draw_string_outline(ThemeDB.fallback_font, at, lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 4, Color("211938"))
-		canvas.draw_string(ThemeDB.fallback_font, at, lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE)
+		canvas.draw_string(font, Vector2(26, 554 + 13 * i), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 10,
+			Color("#f8b800") if i == 0 else Color.WHITE)
 
 	if tower:
 		_draw_tower_markers(canvas)

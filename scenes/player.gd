@@ -345,16 +345,16 @@ func _draw_rope() -> void:
 			and is_instance_valid(RaceManager.current_level) and RaceManager.current_level.has_method("bot_rope"):
 		# The crosshair, a fixed distance away
 		var cross := ROPE_HAND + rope.aim_way() * 58.0
-		for pen in [[Color("201733"), 4.0], [Color("59ffdf"), 1.5]]:
-			draw_arc(cross, 5.0, 0, TAU, 16, pen[0], pen[1])
+		for pen in [[Color.BLACK, 1.0], [Color("#3cbcfc"), 0.0]]:
 			for way in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
-				draw_line(cross + way * 3.0, cross + way * 8.0, pen[0], pen[1])
+				var mark := Rect2(cross.round() + way * 6.0 - Vector2.ONE, Vector2(2, 2)).expand(cross.round() + way * 9.0)
+				draw_rect(mark.grow(pen[1]), pen[0])
 	if line.size() < 2:
 		return
-	draw_polyline(line, Color("231932"), 4.0)
-	draw_polyline(line, Color("ffdf87"), 2.0)
-	draw_circle(line[-1], 4, Color("201733"))
-	draw_circle(line[-1], 2.5, Color("ffdf87"))
+	draw_polyline(line, Color.BLACK, 4.0)
+	draw_polyline(line, Color("#fcd8a8"), 2.0)
+	draw_rect(Rect2(line[-1].round() - Vector2(4, 4), Vector2(8, 8)), Color.BLACK)
+	draw_rect(Rect2(line[-1].round() - Vector2(2, 2), Vector2(5, 5)), Color("#f8b800"))
 
 # Name tag over the head, in the player's color on a dark pill. Yours is
 # a "VOS" arrow instead, so you always find yourself
@@ -363,8 +363,8 @@ func _create_name_label() -> void:
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name_label.add_theme_font_size_override("font_size", 7)
 	var pill = StyleBoxFlat.new()
-	pill.bg_color = Color(0.1, 0.06, 0.15, 0.6)
-	pill.set_corner_radius_all(4)
+	pill.bg_color = Color(0, 0, 0, 0.6)
+	pill.set_corner_radius_all(0)
 	pill.content_margin_left = 3
 	pill.content_margin_right = 3
 	name_label.add_theme_stylebox_override("normal", pill)
@@ -376,7 +376,7 @@ func _update_name_label() -> void:
 	if is_local():
 		name_label.text = "▼ VOS"
 		name_label.add_theme_color_override("font_color", Color("#ffd23f"))
-		name_label.add_theme_color_override("font_outline_color", Color(0.17, 0.11, 0.23))
+		name_label.add_theme_color_override("font_outline_color", Color.BLACK)
 		name_label.add_theme_constant_override("outline_size", 3)
 		name_label.get_theme_stylebox("normal").bg_color = Color(0, 0, 0, 0)
 	else:
@@ -564,27 +564,19 @@ func _draw_effects() -> void:
 		tint.a = 0.35
 	animated_sprite_2d.modulate = tint
 	if RaceManager.has_effect(id, "shield"):
-		draw_circle(Vector2(0, -8), 13.0, Color(0.45, 0.8, 1.0, 0.18))
-		draw_arc(Vector2(0, -8), 13.0, 0, TAU, 24, Color(0.5, 0.85, 1.0, 0.8), 1.0)
+		Nes.stamp(self, "bubble", Nes.frame(3, 8.0), Vector2(0, 7))
 	if RaceManager.has_effect(id, "wings"):
-		var flap = sin(t * 14.0) * 3.0
 		for side in [-1.0, 1.0]:
-			draw_colored_polygon(PackedVector2Array([Vector2(side * 4, -10), Vector2(side * 13, -15 - flap),
-				Vector2(side * 11, -8)]), Color(0.96, 0.97, 1.0, 0.9))
+			Nes.stamp(self, "wing", 0 if side < 0 else 1, Vector2(side * 10, -8 - Nes.frame(2, 9.0) * 2))
 	if RaceManager.has_effect(id, "turbo"):
 		var back = -signf(animated_sprite_2d.scale.x)
 		for i in 3:
-			var length = 6.0 + fposmod(t * 30.0 + i * 3.0, 6.0)
-			draw_line(Vector2(back * 7, -4 - i * 3), Vector2(back * (7 + length), -4 - i * 3),
-				[Color("#ffd23f"), Color("#ff9f1c"), Color("#ff5e5b")][i], 2.0)
+			var length = 6.0 + roundf(fposmod(t * 30.0 + i * 3.0, 6.0))
+			draw_rect(Rect2(back * 7 - (length if back < 0 else 0.0), -5 - i * 4, length, 2),
+				[Color("#f8b800"), Color("#fc7820"), Color("#f83800")][i])
 	if RaceManager.has_effect(id, "slow"):
-		var cloud = Vector2(0, -34)
-		for x in [-5.0, 0.0, 5.0]:
-			draw_circle(cloud + Vector2(x, absf(x) * 0.3), 4.0, Color(0.45, 0.47, 0.55))
-		if fposmod(t, 0.5) < 0.12:
-			draw_polyline(PackedVector2Array([cloud + Vector2(1, 3), cloud + Vector2(-2, 8), cloud + Vector2(1, 8),
-				cloud + Vector2(-1, 13)]), Color("#fff36b"), 1.0)
+		Nes.stamp(self, "storm", 1 if fposmod(t, 0.5) < 0.15 else 0, Vector2(0, -26))
 	if _stun_left > 0.0:
 		for i in 3:
 			var a = t * 8.0 + i * TAU / 3.0
-			PowerUps.draw_icon(self, PowerUps.STAR, Vector2(cos(a) * 8, -30 + sin(a) * 3), 5.0)
+			Nes.stamp(self, "stun", 0, Vector2(cos(a) * 9, -26 + sin(a) * 3).round())

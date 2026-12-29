@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://ui/settings_menu.gd" id="script"]
 [ext_resource type="Script" path="res://ui/cartoon_button.gd" id="cartoon_button"]
-[ext_resource type="FontFile" path="res://ui/fonts/LilitaOne-Regular.ttf" id="title_font"]
+[ext_resource type="FontFile" path="res://ui/fonts/PressStart2P-Regular.ttf" id="title_font"]
 
 [sub_resource type="ButtonGroup" id="tabs_group"]
 
@@ -11,11 +11,11 @@ content_margin_left = 8.0
 content_margin_top = 6.0
 content_margin_right = 8.0
 content_margin_bottom = 6.0
-bg_color = Color(0.15, 0.1, 0.24, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
+bg_color = Color(0, 0, 0, 1)
+corner_radius_top_left = 0
+corner_radius_top_right = 0
+corner_radius_bottom_right = 0
+corner_radius_bottom_left = 0
 
 [node name="SettingsMenu" type="Control"]
 anchors_preset = 15
@@ -61,10 +61,10 @@ theme_override_constants/separation = 6
 [node name="Title" type="Label" parent="Panel/Margin/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.82, 0.25, 1)
-theme_override_colors/font_outline_color = Color(0.17, 0.11, 0.23, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 6
 theme_override_fonts/font = ExtResource("title_font")
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 12
 text = "Opciones"
 horizontal_alignment = 1
 
