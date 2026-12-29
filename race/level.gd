@@ -25,7 +25,15 @@ func _ready() -> void:
 	for player in get_tree().get_nodes_in_group("player"):
 		player.camera_2d.zoom = Vector2.ONE * camera_zoom
 		player.camera_2d.offset = camera_offset
+		limit_camera(player.camera_2d)
 		# Players already in the game (level change) go back to the new start
 		if player.is_multiplayer_authority():
 			player.respawn()
 	RaceManager.notify_local_ready()
+
+## How far the camera can go: anywhere, in a race
+func limit_camera(camera: Camera2D) -> void:
+	camera.limit_left = -10000000
+	camera.limit_top = -10000000
+	camera.limit_right = 10000000
+	camera.limit_bottom = 10000000

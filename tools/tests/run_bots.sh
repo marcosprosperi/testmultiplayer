@@ -6,7 +6,7 @@ GODOT="$1"; shift
 [ -x "$GODOT" ] || { echo "usage: $0 <godot binary> [level numbers]"; exit 1; }
 cd "$(dirname "$0")/../.." || exit 1
 OUT="${OUT:-/tmp/bots_race}"; mkdir -p "$OUT"
-LEVELS="${*:-$(ls scenes/level_*.tscn | sed 's/.*level_\([0-9]*\)\.tscn/\1/' | sort -n)}"
+LEVELS="${*:-$(ls scenes/level_*.tscn | sed 's/.*level_\([0-9]*\)\.tscn/\1/' | sort -n | head -17)}"
 for n in $LEVELS; do
 	timeout 300 "$GODOT" --headless --path . -s tools/tests/bots_race.gd -- $((n - 1)) --port=$((8400 + n)) > "$OUT/level_$n.txt" 2>&1 &
 done

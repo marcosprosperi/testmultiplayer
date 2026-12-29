@@ -9,6 +9,7 @@ var _toast_left := 0.0
 
 var _flash: ColorRect
 var _badge: PlaceBadge
+var _arena_board: ArenaBoard
 var _flags_level: Node
 # "Termina en 0:45", once the race has a time limit
 var _deadline: Label
@@ -21,6 +22,8 @@ func _ready() -> void:
 	toast.add_theme_stylebox_override("normal", pill())
 	toast.add_theme_color_override("font_outline_color", Color.BLACK)
 	add_child(ItemSlot.new())
+	_arena_board = ArenaBoard.new()
+	add_child(_arena_board)
 	add_child(RaceBanner.new())
 	_badge = PlaceBadge.new()
 	_badge.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
@@ -83,6 +86,16 @@ func _process(delta: float) -> void:
 	visible = is_connected_to_game(multiplayer) and not Standings.showing \
 		and get_tree().get_nodes_in_group("player").any(func(p): return p.is_local())
 	if !visible:
+		return
+	# The balloon levels have their own board, along the top
+	var in_arena = RaceManager.arena() != null
+	race_track.visible = not in_arena
+	_badge.visible = not in_arena
+	_arena_board.visible = in_arena
+	if in_arena:
+		_update_deadline()
+		_deadline.visible = false
+		_arena_board.queue_redraw()
 		return
 	var ranking = get_ranking()
 	_update_track_flags()

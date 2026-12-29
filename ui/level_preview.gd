@@ -46,12 +46,14 @@ static func _build(scene: PackedScene) -> Texture2D:
 	# tile_map_data: 2 bytes of header, then 12 bytes per cell:
 	# x, y (int16), source, atlas x, atlas y, alternative (uint16)
 	var cells = {}
+	# A level of a single screen shows tile by tile
+	var scale = SCALE if data.size() > 12 * 1000 else 1
 	var sources = {}
 	var rect = Rect2i()
 	for offset in range(2, data.size() - 11, 12):
 		var cell = Vector2i(data.decode_s16(offset), data.decode_s16(offset + 2))
 		var source = data.decode_u16(offset + 4)
-		var block = cell / SCALE
+		var block = cell / scale
 		cells[block] = source
 		sources[source] = sources.get(source, 0) + 1
 		rect = Rect2i(block, Vector2i.ONE) if rect.size == Vector2i.ZERO else rect.expand(block).expand(block + Vector2i.ONE)

@@ -8,6 +8,8 @@ JUMP = 100           # px from the floor to the highest coin a jump gets (the bo
 bad = hanging = coins = 0
 for path in sorted(glob.glob("scenes/level_*.tscn")):
     text = open(path).read()
+    if "balloon_arena.gd" in text:      # one screen, no finish line
+        continue
     tiles = set()
     for data in re.findall(r'tile_map_data = PackedByteArray\("([^"]*)"\)', text):
         raw = base64.b64decode(data)

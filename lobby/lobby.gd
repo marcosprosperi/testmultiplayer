@@ -246,7 +246,7 @@ func _refresh_level_rows() -> void:
 func _make_level_card(index: int) -> Button:
 	var info = main.levels[index]
 	var card = Button.new()
-	card.custom_minimum_size = Vector2(64, 51)
+	card.custom_minimum_size = Vector2(59, 51)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.clip_contents = true
 	card.focus_mode = Control.FOCUS_ALL
@@ -283,6 +283,14 @@ func _make_level_card(index: int) -> Button:
 	tag.content_margin_right = 3
 	difficulty.add_theme_stylebox_override("normal", tag)
 	preview.add_child(difficulty)
+	if info.balloons:
+		card.tooltip_text += " · Globos: gana quien junta más"
+		var globe = TextureRect.new()
+		globe.texture = Nes.sheet_of("globe")
+		globe.modulate = Color("#f83800")
+		globe.position = Vector2(34, 0)
+		globe.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		preview.add_child(globe)
 	difficulty.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE)
 	var badge = Label.new()
 	badge.name = "Badge"

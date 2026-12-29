@@ -70,7 +70,9 @@ func _on_results_shown(results: Array, final: bool) -> void:
 	var rows = []
 	for result in results:
 		var race_text = "%dº  +%d" % [result.position, result.gained]
-		if PlayersManager.coins_enabled():
+		if result.get("balloons", false):
+			race_text += "   +%d globos" % result.coins
+		elif PlayersManager.coins_enabled():
 			race_text += "   +%d mon." % result.coins
 		rows.append([result.name + (" (bot)" if result.id < 0 else ""), result.color, race_text, result.total])
 	_fill(rows)

@@ -49,6 +49,9 @@ var effects = {}
 var _peels := 0
 # Coins picked up by each player in this race (synced by the server)
 var race_coins = {}
+# When each player got their last one (balloon levels: a tie goes to whoever
+# got there first)
+var _coins_at = {}
 # Which race of the championship this is (0-based) and how many there are
 var round_index := 0
 # Name and difficulty (1-3) of the level being raced
@@ -97,7 +100,7 @@ func register_level(level: Node2D) -> void:
 		_ready_players.clear()
 		_race_token += 1
 		_sync_finish_order.rpc(finish_order)
-		_sync_coins.rpc({})
+		_sync_coins.rpc({}, {})
 		_sync_items.rpc({})
 		_sync_effects.rpc({})
 		_sync_deadline.rpc(-1.0)
@@ -124,6 +127,7 @@ func reset() -> void:
 	grid_order = []
 	_last_finish_order = []
 	race_coins = {}
+	_coins_at = {}
 	_announced_finishes = []
 	items = {}
 	effects = {}
@@ -137,7 +141,7 @@ func send_state_to(id: int) -> void:
 	_sync_state.rpc_id(id, state, countdown_value, race_time())
 	_sync_grid.rpc_id(id, grid_order)
 	_sync_round.rpc_id(id, round_index, rounds_total, level_title, level_difficulty)
-	_sync_coins.rpc_id(id, race_coins)
+	_sync_coins.rpc_id(id, race_coins, _coins_at)
 	_sync_items.rpc_id(id, items)
 	_sync_effects.rpc_id(id, effects)
 	_sync_deadline.rpc_id(id, finish_deadline)
@@ -162,14 +166,17 @@ func speed_factor(id: int, on_floor := true) -> float:
 	return factor
 
 ## Server only: called by a coin when a player touches it
-func collect_coin(id: int) -> void:
+## (or by a balloon level: there they're balloons)
+func collect_coin(id: int, amount := 1) -> void:
 	if multiplayer.is_server():
-		race_coins[id] = coins_of(id) + 1
-		_sync_coins.rpc(race_coins)
+		race_coins[id] = coins_of(id) + amount
+		_coins_at[id] = race_time()
+		_sync_coins.rpc(race_coins, _coins_at)
 
 @rpc("authority", "call_local", "reliable")
-func _sync_coins(coins: Dictionary) -> void:
+func _sync_coins(coins: Dictionary, at: Dictionary) -> void:
 	race_coins = coins
+	_coins_at = at
 	coins_changed.emit()
 
 ## Server only: called by Main before loading each level
@@ -254,6 +261,8 @@ func _run_countdown() -> void:
 		if token != _race_token:
 			return
 	_sync_state.rpc(State.RACING, 0)
+	if arena():
+		_set_deadline(arena().duration)
 
 @rpc("authority", "call_local", "reliable")
 func _sync_state(new_state: State, value: int, elapsed := 0.0) -> void:
@@ -262,6 +271,11 @@ func _sync_state(new_state: State, value: int, elapsed := 0.0) -> void:
 	state = new_state
 	countdown_value = value
 	state_changed.emit()
+
+## The level being played if it's a balloon level (no finish line: whoever has
+## the most balloons when the time is up wins), or null
+func arena() -> BalloonArena:
+	return current_level as BalloonArena if is_instance_valid(current_level) else null
 
 func get_spawn_position() -> Vector2:
 	var spawn = _find_in_level("spawn")
@@ -273,6 +287,8 @@ func get_spawn_position() -> Vector2:
 func get_start_position(id: int) -> Vector2:
 	var spawn = get_spawn_position()
 	var index = grid_order.find(id)
+	if arena():
+		return arena().start_spot(index if index != -1 else grid_order.size())
 	if index == -1:
 		return spawn
 	var slots_from_back = grid_order.size() - 1 - index
@@ -300,6 +316,9 @@ func get_progress(player: Node2D) -> float:
 	return _progress_cache[key]
 
 func _measure_progress(player: Node2D) -> float:
+	if arena():
+		var id = player.name.to_int()
+		return coins_of(id) + 0.5 - _coins_at.get(id, 0.0) / 1000.0
 	var path = current_level.get_node_or_null("Course") as Path2D if is_instance_valid(current_level) else null
 	if path and path.curve and path.curve.point_count >= 2:
 		var curve = path.curve
@@ -379,9 +398,9 @@ func _check_everyone_finished() -> void:
 		if not PlayersManager.has_player(id):
 			continue
 		var gained = POINTS[results.size()] if results.size() < POINTS.size() else 0
-		var coins = coins_of(id) if PlayersManager.coins_enabled() else 0
+		var coins = coins_of(id) if PlayersManager.coins_enabled() or arena() else 0
 		PlayersManager.add_race_result(id, results.size() + 1, gained + coins)
-		results.append({"id": id, "position": results.size() + 1, "gained": gained, "coins": coins})
+		results.append({"id": id, "position": results.size() + 1, "gained": gained, "coins": coins, "balloons": arena() != null})
 	for result in results:
 		result["name"] = PlayersManager.name_of(result.id)
 		result["color"] = PlayersManager.color_of(result.id)

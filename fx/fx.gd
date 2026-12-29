@@ -70,6 +70,11 @@ func _setup(kind: String, color: Color) -> void:
 			_duration = 0.7
 			_text = "+1"
 			_text_color = color
+		_:
+			# Any other text floats up as it is ("+3")
+			_duration = 0.8
+			_text = kind
+			_text_color = color
 
 func _add(velocity: Vector2, size: float, color: Color, shape: String) -> void:
 	_particles.append({"pos": Vector2.ZERO, "vel": velocity, "size": size, "color": color, "shape": shape})

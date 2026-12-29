@@ -45,6 +45,9 @@ var rope_anchor := Vector2.ZERO
 var rope_bends := PackedVector2Array()
 var rope_tip := Vector2.ZERO
 var rope := NinjaRope.new(self)
+# Balloons you fly with in the balloon levels (synced; see BalloonFlight)
+var balloons := BalloonFlight.FULL
+var flight := BalloonFlight.new(self)
 # Synced so everyone sees the speed lines
 var slipstream := false
 var _draft_left := 0.0
@@ -104,6 +107,8 @@ func _ready() -> void:
 
 	camera_2d.zoom = Vector2.ONE * RaceManager.get_camera_zoom()
 	camera_2d.offset = RaceManager.get_camera_offset()
+	if RaceManager.current_level is Level:
+		RaceManager.current_level.limit_camera(camera_2d)
 	camera_2d.position_smoothing_enabled = true
 	camera_2d.position_smoothing_speed = 7.0
 	_create_name_label()
@@ -133,6 +138,11 @@ func _physics_process(delta: float) -> void:
 		_follow_net(delta)
 		return
 	if _dying:
+		net_position = position
+		return
+
+	if RaceManager.arena():
+		flight.update(delta)
 		net_position = position
 		return
 
@@ -294,7 +304,9 @@ func _follow_net(delta: float) -> void:
 func _process(delta: float) -> void:
 	queue_redraw()
 	_update_name_visibility()
-	if is_local():
+	if is_local() and RaceManager.arena():
+		camera_2d.offset = Vector2.ZERO     # the whole level fits on the screen
+	elif is_local():
 		# Look ahead the way you're running (smoothly, so turning isn't jumpy)
 		var target = signf(velocity.x) * LOOK_AHEAD if absf(velocity.x) > 40.0 else _look_ahead
 		_look_ahead = move_toward(_look_ahead, target, 120.0 * delta)
@@ -320,6 +332,8 @@ func _is_in_slipstream(direction: float) -> bool:
 
 # Speed lines behind the player while in the slipstream
 func _draw() -> void:
+	if RaceManager.arena():
+		flight.draw()
 	_draw_rope()
 	_draw_effects()
 	if not slipstream and _launch_left <= 0:
@@ -392,8 +406,9 @@ func _update_name_visibility() -> void:
 		return
 	if is_local():
 		name_label.visible = true
-		name_label.position.y = -38 + sin(Time.get_ticks_msec() / 200.0) * 1.5
+		name_label.position.y = (-54 if RaceManager.arena() else -38) + sin(Time.get_ticks_msec() / 200.0) * 1.5
 		return
+	name_label.position.y = -52 if RaceManager.arena() else -36
 	var id = name.to_int()
 	var crowded = false
 	for other in get_tree().get_nodes_in_group("player"):
@@ -492,7 +507,8 @@ func die(pit := false) -> void:
 	_show_fx.rpc(Fx.POOF, global_position + Vector2(0, -8))
 	if _fade:
 		create_tween().tween_property(_fade, "color:a", 0.55, DEATH_TIME)
-	await get_tree().create_timer(DEATH_TIME).timeout
+	# (in the balloon levels it costs you a bit more time)
+	await get_tree().create_timer(BalloonFlight.DEATH_TIME if RaceManager.arena() else DEATH_TIME).timeout
 	if not is_inside_tree():
 		return
 	respawn()
@@ -527,7 +543,12 @@ func respawn() -> void:
 	_launch_left = 0
 	_draft_left = 0
 	slipstream = false
+	flight.reset()
 	if not RaceManager.has_spawn():
+		return
+	if RaceManager.arena():
+		global_position = RaceManager.get_start_position(name.to_int())
+		snap_camera()
 		return
 	if RaceManager.can_move():
 		if checkpoint != null and PlayersManager.checkpoints_enabled():

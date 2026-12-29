@@ -68,7 +68,7 @@ func _draw() -> void:
 	var count = RaceManager.COUNTDOWN_FROM
 	var center := Vector2(size.x / 2.0, 14.0)
 	var width = (count - 1) * LIGHT_GAP
-	if _last_red > 0 and RaceManager.state == RaceManager.State.COUNTDOWN:
+	if not RaceManager.arena() and _last_red > 0 and RaceManager.state == RaceManager.State.COUNTDOWN:
 		var ready := _last_red <= 0.33
 		var pos := center + Vector2(64, -9)
 		ART.plate(self, Rect2(pos, Vector2(72, 18)), ART.GOLD if ready else ART.INK)

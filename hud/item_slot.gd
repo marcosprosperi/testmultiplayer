@@ -44,7 +44,7 @@ func _process(delta: float) -> void:
 			Sfx.play("item_box")
 			_pop()
 	rolling = _roll_left > 0.0
-	visible = PlayersManager.items_enabled() and not RaceManager.has_finished(multiplayer.get_unique_id())
+	visible = RaceManager.arena() == null and (PlayersManager.items_enabled() and not RaceManager.has_finished(multiplayer.get_unique_id()))
 	queue_redraw()
 
 func _draw() -> void:

@@ -9,7 +9,8 @@ const FRAMES = {"runner": 5, "hen": 3, "ram": 5, "mole": 5, "spider": 3, "snail"
 	"skeleton": 4, "imp": 4, "bone": 2, "flare": 2, "golem": 3, "wave": 2, "croc": 3, "water": 2, "spiky": 2, "bat": 3, "bee": 3, "frog": 3, "ghost": 2, "fireball": 2,
 	"penguin": 3, "hawk": 3, "coin": 3, "box": 4, "flag": 4, "finish": 4, "saw": 3,
 	"crusher": 2, "plank": 2, "fan": 4, "button": 2, "torch": 2, "banner": 4, "lava": 2, "icons": 9, "bubble": 3,
-	"storm": 2, "wing": 2, "leaf": 2, "ember": 2, "flake": 2, "glint": 2}
+	"storm": 2, "wing": 2, "leaf": 2, "ember": 2, "flake": 2, "glint": 2,
+	"globe": 1, "float": 2, "flying_hen": 2, "fish": 1, "spark": 2, "thundercloud": 2}
 const PAINT = Color("#ff00ff")
 
 static var _sheets = {}

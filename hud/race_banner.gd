@@ -63,6 +63,13 @@ func _draw_card() -> void:
 	ART.text(self, font, at + Vector2(0, 15), race, 9, Color.WHITE, width)
 	ART.text(self, TITLE_FONT, at + Vector2(0, 37), title, 16, ART.GOLD, width)
 	ART.text(self, font, at + Vector2(0, 51), difficulty, 9, DIFFICULTY_COLOR[RaceManager.level_difficulty], width)
+	if RaceManager.arena():
+		# What this one is about
+		var help = "%s: aletear  ·  Juntá globos y pinchá los ajenos cayéndoles encima" % Settings.key_name("jump")
+		var wide = font.get_string_size(help, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x + 16
+		var under = Vector2(roundf(at.x + (width - wide) / 2.0), at.y + 60)
+		ART.plate(self, Rect2(under, Vector2(wide, 16)), ART.INK)
+		ART.text(self, font, under + Vector2(0, 11), help, 9, Color.WHITE, wide)
 
 func _draw_place() -> void:
 	var age = 2.2 - _place_left

@@ -35,6 +35,18 @@ En Soga lunar, Fundición y Torre de los ecos no se salta: se usa una soga como 
 
 Desde el piso: dispará, mantené arriba para despegarte y recién ahí balanceate.
 
+### Los niveles de globos
+
+Laguna, Tormenta y Caldera no son carreras: son una sola pantalla, al estilo de Balloon Fight, y a los 75 segundos
+gana quien juntó más globos (si empatan, quien llegó primero a esa cantidad).
+
+- **Volar:** cada toque de la tecla de saltar es un aleteo; mantenerla aletea sola. Izquierda / derecha empujan.
+  Si salís por un costado, volvés por el otro.
+- **Puntos:** globo rojo 1, dorado 3, gallina 2 (solo cayéndole encima), globo de un rival 1 (cayéndole encima).
+  Cada globo suma además 1 punto al campeonato, como las monedas.
+- **Tenés dos globos.** Si te pinchan los dos, quedás afuera un momento. Quieto en el piso te inflás uno nuevo.
+- **Cuidado con** el agua o la lava, los peces (avisan con burbujas), las chispas (la nube titila antes) y las bolas de fuego.
+
 ## Jugar con otros
 
 Quien arma la partida toca **Crear partida** y elige las reglas y los niveles en la sala.

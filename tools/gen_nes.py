@@ -1111,6 +1111,95 @@ def balloon():
 strip("balloon", [balloon()])
 strip("shine", [art("..KK KWWK KWWK .KK.".replace("K", "W").split())])
 
+# --- Balloon levels ------------------------------------------------------------
+
+def globe(w, h, tones, string):
+    """A balloon with a white glint and its string"""
+    out = Image.new("RGBA", (w, h + 2 + string))
+    for y in range(h):
+        for x in range(w):
+            d = math.hypot((x - (w - 1) / 2) / (w / 2), (y - (h - 1) / 2) / (h / 2))
+            if d <= 1:
+                shade = math.hypot((x - w * .38) / (w * .5), (y - h * .36) / (h * .5)) > .95
+                out.putpixel((x, y), K if d > 1 - 2.2 / w else tones[1 if shade else 0])
+    for x, y in ((0, 0), (1, 0), (0, 1), (0, 2)):
+        out.putpixel((int(w * .3) + x, int(h * .22) + y), WHITE)
+    for x in (-1, 0, 1):
+        out.putpixel((w // 2 + x, h), K)
+    for y in range(string):
+        out.putpixel((w // 2 + [0, 0, 1, 1][y % 4], h + 1 + y), WHITE if y % 4 else GRAY)
+    return out
+
+# The racers' (white and gray: tinted with their color), the ones to grab
+# (red, gold) and a hen that hangs from hers
+strip("globe", [globe(13, 14, (WHITE, GRAY), 5)])
+strip("float", [globe(15, 17, (RED, BROWN), 9), globe(15, 17, (GOLD, ORANGE), 9)])
+def flying_hen(legs, lift):
+    out = Image.new("RGBA", (20, 42))
+    out.alpha_composite(globe(17, 18, ((60, 188, 252, 255), (0, 88, 248, 255)), 9), (1, 0))
+    bird = art(HEN + legs.split())
+    out.alpha_composite(bird, (2, 42 - bird.height - lift))
+    return out
+strip("flying_hen", [flying_hen("....KoK.KoK..... ...KooK.KooK....", 0), flying_hen(".....KoKoK...... .....KooKoK.....", 1)])
+
+# What lives in the water: jumps out mouth first
+FISH = """
+...KKKKKK....
+..KWKWKWKK...
+.KrrrrrrrWK..
+.KWrrrrrrrK..
+KvKWKWKWKvvK.
+KvWKvvvvvWKK.
+KvKKvvvvKWWK.
+KttvvvvvvKKK.
+KtttvvvvvvK..
+.KttvvvvvKvK.
+.KttvvvvvKvvK
+..KttvvvKKKK.
+...KtvvK.....
+..KvKKvvK....
+.KvvK.KvvK...
+.KKK...KKK...""".split()
+strip("fish", [art(FISH)])
+strip("spark", [art(r.split()) for r in ("""
+.....K.....
+....KyK....
+.K.KyyK.K..
+KyKKyWKKyK.
+.KyyWWyyK..
+..KyWWWyKK.
+.KyWWWWWyyK
+..KyWWyyKK.
+.KyyKyyK...
+KyKK.KyyK..
+.K....KK...""", """
+..K....K...
+.KyK..KyK..
+.KyyKKyyK..
+..KyyWyK...
+KKyWWWWyKK.
+KyyWWWWWyyK
+.KKyWWWyKK.
+..KyWWyyK..
+.KyyKKyyK..
+.KyK..KyK..
+..K....K...""")])
+
+def thundercloud(lit):
+    out = Image.new("RGBA", (56, 34))
+    puffs = [(10, 20, 9), (20, 12, 11), (33, 11, 11), (45, 18, 10), (28, 22, 11), (16, 24, 8), (40, 25, 8)]
+    light, mid, dark = ((252, 252, 252, 255), (252, 224, 120, 255), (248, 184, 0, 255)) if lit else (GRAY, GRAY_DARK, (72, 72, 88, 255))
+    inside = lambda x, y: any(math.hypot(x - a, y - b) <= r for a, b, r in puffs)
+    for y in range(34):
+        for x in range(56):
+            if inside(x, y):
+                edge = not all(inside(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+                near = min(((math.hypot(x - a, y - b) / r, y - b) for a, b, r in puffs))
+                c = K if edge else (dark if near[1] > 3 else (light if near[1] < -3 else mid))
+                out.putpixel((x, y), c)
+    return out
+strip("thundercloud", [thundercloud(False), thundercloud(True)])
+
 strip("lava", [art(r.split()) for r in ("""
 ....yyyy....yyyy
 yyyyGGGGyyyyGGGG

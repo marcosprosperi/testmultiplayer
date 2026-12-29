@@ -109,4 +109,8 @@ save("slip", note(slide, 0.4, 0.3, duty=0.25, release=0.6))
 # Shield breaking: glassy crash
 glass = noise(0.3) * envelope(int(RATE * 0.3), attack=0.001, release=0.9) * 0.6
 save("shield_break", glass + note(np.linspace(2400, 1200, int(RATE * 0.3)), 0.3, 0.2, duty=0.125, release=0.8))
+# Balloons: a flap of the arms, and one popping
+save("flap", note(np.linspace(260, 420, int(RATE * 0.07)), 0.07, 0.2, duty=0.25, release=0.8))
+save("pop", noise(0.06) * envelope(int(RATE * 0.06), attack=0.001, release=0.9) * 0.6
+     + note(np.linspace(1500, 500, int(RATE * 0.06)), 0.06, 0.3, duty=0.5, release=0.8))
 print("ok")

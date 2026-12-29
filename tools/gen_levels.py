@@ -1,6 +1,7 @@
 # Builds the race levels with levelgen2. Usage: gen_levels.py <scenes dir> [level numbers]
 import hashlib
 import sys
+from arenas import ARENAS
 from levelgen2 import LevelBuilder, STONE
 
 OUT = sys.argv[1]
@@ -640,7 +641,7 @@ def level17():
 
 
 LEVELS = {1: level1, 2: level2, 3: level3, 4: level4, 5: level5, 6: level6, 7: level7, 8: level8, 9: level9,
-          10: level10, 11: level11, 12: level12, 13: level13, 14: level14, 15: level15, 16: level16, 17: level17}
+          10: level10, 11: level11, 12: level12, 13: level13, 14: level14, 15: level15, 16: level16, 17: level17, **ARENAS}
 for n in [int(a) for a in sys.argv[2:]] or list(LEVELS):
     LEVELS[n]().write(f"{OUT}/level_{n}.tscn")
 

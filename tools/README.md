@@ -58,6 +58,16 @@ En `tests/` hay guiones que juegan solos, sin ventana. Sirven para ver que un ca
 
       python3 tools/tests/check_levels.py
 
+- **Los niveles de globos:** con 7 bots de principio a fin (18 a 20, o sea índices 17 a 19), y las reglas una por una
+  (solo y con dos jugadores en red).
+
+      godot --headless --path . -s tools/tests/balloons.gd -- 17
+      godot --headless --path . -s tools/tests/balloons_rules.gd -- alone
+      godot --headless --path . -s tools/tests/balloons_rules.gd -- host &
+      godot --headless --path . -s tools/tests/balloons_rules.gd -- client
+
+  Los mapas están dibujados con letras en `arenas.py`. `run_bots.sh` es para las carreras (niveles 1 a 17).
+
 El juego acepta `-- --port=N` para usar otro puerto (así corren varias partidas a la vez en la misma PC).
 
 ## Cómo se diseña un nivel
