@@ -23,6 +23,18 @@ Las teclas se pueden cambiar en **Opciones → Controles**.
 - **Límite de tiempo:** cuando llega la primera persona, el resto tiene 2 minutos
   para terminar. Quien no llega queda atrás, ordenado por cuánto avanzó.
 
+### La soga
+
+En Soga lunar, Fundición y Torre de los ecos no se salta: se usa una soga como la del Worms Armageddon.
+
+- **Apuntar:** arriba / abajo mueven la mira; izquierda / derecha eligen el lado.
+- **Disparar y soltar:** la tecla de saltar. La punta vuela y se pega a cualquier superficie; si no llega, no engancha.
+- **Balancearse:** izquierda / derecha empujan. Arriba acorta la soga (y te acelera), abajo la alarga.
+- La soga se dobla en las esquinas, rebotás contra las paredes y con velocidad podés pasar por arriba.
+- Al soltar seguís con el impulso que traías, sin control en el aire: podés volver a disparar enseguida.
+
+Desde el piso: dispará, mantené arriba para despegarte y recién ahí balanceate.
+
 ## Jugar con otros
 
 Quien arma la partida toca **Crear partida** y elige las reglas y los niveles en la sala.

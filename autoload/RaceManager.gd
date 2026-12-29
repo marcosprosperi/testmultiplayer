@@ -643,7 +643,7 @@ func _teleport(id: int, at: Vector2) -> void:
 	var player = _player_node(id)
 	if player and player.is_multiplayer_authority():
 		Fx.spawn(Fx.SPARKLE, player.global_position + Vector2(0, -8), PlayersManager.color_of(id))
-		player.rope_anchor = Vector2.ZERO
+		player.rope.release()
 		player.global_position = at
 		player.velocity = Vector2.ZERO
 		player.snap_camera()

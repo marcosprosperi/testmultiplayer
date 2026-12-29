@@ -39,12 +39,12 @@ const NET_SNAP_DISTANCE = 48.0
 
 var name_label: Label
 const ROPE_HAND := Vector2(0, -10)
-var rope_length := 0.0
-var rope_goal := 0.0
-var rope_exit_velocity := Vector2.ZERO
-var rope_taut := false
-var rope_target := Vector2.ZERO
+# The rope (see NinjaRope). These three are synced, so everyone sees it: what
+# you swing from, the corners it goes around before that, and a shot's tip
 var rope_anchor := Vector2.ZERO
+var rope_bends := PackedVector2Array()
+var rope_tip := Vector2.ZERO
+var rope := NinjaRope.new(self)
 # Synced so everyone sees the speed lines
 var slipstream := false
 var _draft_left := 0.0
@@ -137,13 +137,12 @@ func _physics_process(delta: float) -> void:
 		return
 
 	var course = RaceManager.current_level
-	var rope_level := is_instance_valid(course) and course.has_method("swing")
-	rope_target = Vector2.ZERO
-	rope_taut = false
+	var rope_level := is_instance_valid(course) and course.has_method("bot_rope")
+	var hanging := rope_level and rope.is_attached()
 	if is_on_floor() && int(velocity.x) == 0:
 		animated_sprite_2d.play("idle")
 		
-	if not is_on_floor():
+	if hanging or not is_on_floor():
 		velocity += get_gravity() * delta * (0.62 if rope_level else 1.0)
 		animated_sprite_2d.play("jump")
 
@@ -236,18 +235,30 @@ func _physics_process(delta: float) -> void:
 	var on_ice = is_on_floor() and get_tree().get_nodes_in_group("ice").any(func(ice): return ice.overlaps_body(self))
 	if rope_level:
 		speed *= 0.72
-	if rope_level and not frozen and course.swing(self, direction, delta):
-		_can_cut_jump = false
-		_coyote_left = 0.0
-		_jump_buffer_left = 0.0
-		animated_sprite_2d.play("jump")
-	elif rope_level and not frozen and not is_on_floor():
-		rope_anchor = Vector2.ZERO
-		# Steer in flight without braking a faster launch in the same direction.
-		if direction and velocity.x * signf(direction) < absf(direction * speed):
-			velocity.x = move_toward(velocity.x, direction * speed, 210.0 * delta)
+	if rope_level and not frozen:
+		velocity += push
+		push = Vector2.ZERO
+		var on_rope := false
+		if brain:
+			var plan = course.bot_rope(self, direction)
+			on_rope = rope.update(direction, plan.reel, plan.fire, delta, plan.top_speed)
+		else:
+			on_rope = rope.update(direction, Input.get_axis("up", "down") if keys else 0.0,
+				keys and Input.is_action_just_pressed("jump"), delta)
+		animated_sprite_2d.scale.x = rope.facing
+		if on_rope:
+			_can_cut_jump = false
+			_coyote_left = 0.0
+			_was_on_floor = false
+			animated_sprite_2d.play("jump")
+			net_position = position
+			return
+	elif rope_level:
+		rope.release()
+	# In the air on a rope level you fly on as you were: no steering
+	if rope_level and (hanging or not is_on_floor()):
+		pass
 	elif direction:
-		rope_anchor = Vector2.ZERO
 		if on_ice:
 			velocity.x = move_toward(velocity.x, direction * speed, ICE_ACCEL * delta)
 		else:
@@ -255,17 +266,12 @@ func _physics_process(delta: float) -> void:
 		if is_on_floor():
 			animated_sprite_2d.play("run")
 	else:
-		rope_anchor = Vector2.ZERO
 		velocity.x = move_toward(velocity.x, 0, ICE_FRICTION * delta if on_ice else SPEED)
 
 	velocity.x += push.x
 	push = Vector2.ZERO
 	var rising = velocity.y < -100.0
 	move_and_slide()
-	# Move along the chord using normal collision handling, then keep the
-	# tangent at the end of the arc unless terrain changed our motion.
-	if rope_taut and get_slide_collision_count() == 0:
-		velocity = rope_exit_velocity
 	# A puff of dust when jumping off the floor and when landing
 	if _was_on_floor and not is_on_floor() and rising:
 		_show_fx.rpc(Fx.DUST, global_position)
@@ -314,24 +320,7 @@ func _is_in_slipstream(direction: float) -> bool:
 
 # Speed lines behind the player while in the slipstream
 func _draw() -> void:
-	if is_local() and rope_target != Vector2.ZERO and rope_anchor == Vector2.ZERO and not _dying:
-		var aim := to_local(rope_target)
-		for i in range(1, 5):
-			draw_circle(ROPE_HAND.lerp(aim, i * 0.2), 1.1, Color("99fff59c"))
-		draw_circle(aim, 6, Color("201733"))
-		draw_circle(aim, 4, Color("59ffdf"))
-		draw_circle(aim, 2, Color("201733"))
-	if rope_anchor != Vector2.ZERO and animated_sprite_2d.visible:
-		var end := to_local(rope_anchor)
-		var slack := clampf(rope_length - end.distance_to(ROPE_HAND), 0, 42)
-		var points := PackedVector2Array()
-		for i in 9:
-			var t := i / 8.0
-			points.append(ROPE_HAND.lerp(end, t) + Vector2.DOWN * (4 * t * (1 - t) * slack))
-		draw_polyline(points, Color("231932"), 4.0)
-		draw_polyline(points, Color("ffdf87"), 2.0)
-		draw_circle(end, 5, Color("201733"))
-		draw_circle(end, 3, Color("ffdf87"))
+	_draw_rope()
 	_draw_effects()
 	if not slipstream and _launch_left <= 0:
 		return
@@ -341,6 +330,31 @@ func _draw() -> void:
 		var y = -6.0 - i * 6.0
 		var start = 8.0 + ((i + flicker) % 3) * 3.0
 		draw_line(Vector2(back * start, y), Vector2(back * (start + 12.0), y), Color(1, 1, 1, 0.7), 1.0)
+
+func _draw_rope() -> void:
+	if not animated_sprite_2d.visible:
+		return
+	var line := PackedVector2Array([ROPE_HAND])
+	if rope_anchor != Vector2.ZERO:
+		line.append(to_local(rope_anchor))
+		for i in range(rope_bends.size() - 1, -1, -1):
+			line.append(to_local(rope_bends[i]))
+	elif rope_tip != Vector2.ZERO:
+		line.append(to_local(rope_tip))
+	elif is_local() and RaceManager.can_move() and not RaceManager.has_finished(name.to_int()) \
+			and is_instance_valid(RaceManager.current_level) and RaceManager.current_level.has_method("bot_rope"):
+		# The crosshair, a fixed distance away
+		var cross := ROPE_HAND + rope.aim_way() * 58.0
+		for pen in [[Color("201733"), 4.0], [Color("59ffdf"), 1.5]]:
+			draw_arc(cross, 5.0, 0, TAU, 16, pen[0], pen[1])
+			for way in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+				draw_line(cross + way * 3.0, cross + way * 8.0, pen[0], pen[1])
+	if line.size() < 2:
+		return
+	draw_polyline(line, Color("231932"), 4.0)
+	draw_polyline(line, Color("ffdf87"), 2.0)
+	draw_circle(line[-1], 4, Color("201733"))
+	draw_circle(line[-1], 2.5, Color("ffdf87"))
 
 # Name tag over the head, in the player's color on a dark pill. Yours is
 # a "VOS" arrow instead, so you always find yourself
@@ -471,7 +485,7 @@ func die(pit := false) -> void:
 	_dying = true
 	slipstream = false
 	_launch_left = 0
-	rope_anchor = Vector2.ZERO
+	rope.release()
 	velocity = Vector2.ZERO
 	_set_gone.rpc(true)
 	_show_fx.rpc(Fx.POOF, global_position + Vector2(0, -8))
@@ -496,7 +510,10 @@ func _set_gone(gone: bool) -> void:
 
 ## Before the start: your grid slot. During the race: the back of the grid.
 func respawn() -> void:
-	rope_anchor = Vector2.ZERO
+	if is_multiplayer_authority():
+		rope.release()
+		rope.aim = NinjaRope.AIM_START
+		rope.facing = 1.0
 	if not is_multiplayer_authority():
 		return
 	velocity = Vector2.ZERO

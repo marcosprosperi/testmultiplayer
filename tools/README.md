@@ -43,4 +43,9 @@ En `tests/` hay guiones que juegan solos, sin ventana. Sirven para ver que un ca
       godot --headless --path . -s tools/tests/two_players.gd -- host &
       godot --headless --path . -s tools/tests/two_players.gd -- client
 
+- **La soga:** cómo se comporta (`physics`) y una carrera entera de cada nivel de soga con teclas (14, 15 y 16).
+
+      godot --headless --path . -s tools/tests/rope_race.gd -- physics
+      godot --headless --path . -s tools/tests/rope_race.gd -- 14
+
 El juego acepta `-- --port=N` para usar otro puerto (así corren varias partidas a la vez en la misma PC).

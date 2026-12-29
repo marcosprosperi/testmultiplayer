@@ -2,14 +2,12 @@ extends Level
 
 @export var tower := false
 const FLOOR_HEIGHT := 192.0
-const TOWER_REACH := 380.0
-const REACH := 222.0
-const SWING_SPEED := 254.0
-const MIN_LENGTH := 42.0
-const LAUNCH_LENGTH := 104.0
-const REEL_SPEED := 108.0
-const TAKE_UP_SPEED := 190.0
-const DRIVE := 415.0
+## Bots don't look for a ceiling further than this (people can shoot further)
+const BOT_REACH := 222.0
+const BOT_TOWER_REACH := 380.0
+const BOT_LENGTH := 104.0
+const BOT_SHORTEST := 70.0
+const BOT_SPEED := 290.0
 
 func _ready() -> void:
 	# Crossing a flag in midair counts. Give this course its own shapes so
@@ -32,8 +30,8 @@ func _extend_gate(gate: Area2D) -> void:
 	sensor.position.y = -rect.size.y / 2
 
 func _draw_sign(canvas: Node2D) -> void:
-	var lines := ["%s   Enganchar / soltar" % Settings.key_name("jump"),
-		"%s %s   Impulso     %s %s   Largo" % [Settings.key_name("left"), Settings.key_name("right"),
+	var lines := ["%s   Disparar / soltar la soga" % Settings.key_name("jump"),
+		"%s %s   Balancearse     %s %s   Apuntar / acortar y alargar" % [Settings.key_name("left"), Settings.key_name("right"),
 		Settings.key_name("up"), Settings.key_name("down")]]
 	for i in lines.size():
 		var at := Vector2(22, 554 + 18 * i)
@@ -72,88 +70,37 @@ func bot_direction(player: Player) -> float:
 	var story := floori(($Spawn.position.y + 3.0 - player.global_position.y) / FLOOR_HEIGHT)
 	return 1.0 if story % 2 == 0 else -1.0
 
-func _shaft(hand: Vector2) -> Vector2:
-	var ray := PhysicsRayQueryParameters2D.create(hand, hand + Vector2.UP * TOWER_REACH, 512)
-	var hit := get_world_2d().direct_space_state.intersect_ray(ray)
-	if not hit.is_empty() and hand.y - hit.position.y > 178:
-		return hit.position
-	return Vector2.ZERO
+## What a bot does with its rope: {reel, fire, top_speed}. It aims by itself
+func bot_rope(player: Player, direction: float) -> Dictionary:
+	var rope := player.rope
+	var hand := rope.hand()
+	var plan := {"reel": 0.0, "fire": false, "top_speed": BOT_SPEED * player.brain.skill}
+	if rope.is_attached():
+		plan.reel = -1.0 if rope.length > BOT_LENGTH else (1.0 if rope.length < BOT_SHORTEST else 0.0)
+		# Past the bottom and still going forward: let go (sooner on a short rope)
+		var past := (hand.x - player.rope_anchor.x) * direction
+		plan.fire = past > minf(38, rope.length * 0.4) and player.velocity.x * direction > 20
+		if tower and hand.y - player.rope_anchor.y > 168:
+			plan.fire = false
+	elif player.rope_tip == Vector2.ZERO and (player.is_on_floor() or player.velocity.y > 60):
+		rope.facing = direction
+		var angle := _bot_aim(hand, direction)
+		if angle > 0.0:
+			rope.aim = angle
+			plan.fire = true
+	return plan
 
-# A steeper ray covers the blind spot where the ceiling steps down.
-# Never aim through terrain. The reticle uses exactly the shot result.
-func target(player: Player, direction: float, tilt: float) -> Vector2:
-	var hand := player.global_position + Player.ROPE_HAND
-	if tower:
-		var above := _shaft(hand)
-		if above != Vector2.ZERO:
-			return above
-	var facing := signf(direction) if direction else signf(player.animated_sprite_2d.scale.x)
-	var slope := 0.68 + tilt * 0.39
+# A steeper shot covers the blind spot where the ceiling steps down.
+# 0 = no ceiling within reach
+func _bot_aim(hand: Vector2, direction: float) -> float:
 	var space := get_world_2d().direct_space_state
-	for angle in [slope, slope * 0.62, slope * 0.26]:
-		var aim := Vector2(facing * angle, -1).normalized()
-		var ray := PhysicsRayQueryParameters2D.create(hand, hand + aim * REACH, player.collision_mask)
-		var hit := space.intersect_ray(ray)
+	if tower:
+		var up := space.intersect_ray(PhysicsRayQueryParameters2D.create(hand, hand + Vector2.UP * BOT_TOWER_REACH, NinjaRope.MASK))
+		if not up.is_empty() and hand.y - up.position.y > 178:
+			return PI / 2.0
+	for slope in [0.68, 0.42, 0.18]:
+		var way := Vector2(direction * slope, -1).normalized()
+		var hit := space.intersect_ray(PhysicsRayQueryParameters2D.create(hand, hand + way * BOT_REACH, NinjaRope.MASK))
 		if not hit.is_empty() and hit.normal.y > 0.5 and hand.distance_to(hit.position) > 18:
-			return hit.position
-	return Vector2.ZERO
-
-func swing(player: Player, direction: float, delta: float) -> bool:
-	var hand := player.global_position + Player.ROPE_HAND
-	var attached := player.rope_anchor != Vector2.ZERO
-	var tap := not Settings.menu_open and Input.is_action_just_pressed("jump")
-	var reel := 0.0 if Settings.menu_open else Input.get_axis("up", "down")
-	var pace := SWING_SPEED
-	if player.brain:
-		pace *= player.brain.skill
-		reel = 0
-		if attached:
-			tap = (hand.x - player.rope_anchor.x) * direction > 38
-			if tower and hand.y - player.rope_anchor.y > 168:
-				tap = false
-		else:
-			tap = player.is_on_floor() or player.velocity.y > 60
-	if not attached:
-		player.rope_target = target(player, direction, reel)
-		if not tap or player.rope_target == Vector2.ZERO:
-			return false
-		player.rope_anchor = player.rope_target
-		player.rope_length = maxf(78.0, hand.distance_to(player.rope_anchor))
-		# Take up long casts progressively. A short cast never pushes the player away.
-		player.rope_goal = minf(player.rope_length, LAUNCH_LENGTH)
-		if player.is_local():
-			Sfx.play("click", -6.0)
-			Fx.spawn(Fx.SPARKLE, player.rope_anchor, Color("59ffdf"))
-	elif tap:
-		player.rope_anchor = Vector2.ZERO
-		return false
-	elif reel:
-		# Manual input takes over immediately, including during take-up.
-		player.rope_goal = clampf(player.rope_length + reel * REEL_SPEED * delta, MIN_LENGTH, TOWER_REACH if tower else REACH)
-
-	player.rope_length = move_toward(player.rope_length, player.rope_goal, TAKE_UP_SPEED * delta)
-	_constrain(player, hand - player.rope_anchor, direction, pace, delta)
-	return true
-
-func _constrain(player: Player, offset: Vector2, direction: float, pace: float, delta: float) -> void:
-	var radius := offset.length()
-	if (offset + player.velocity * delta).length() < player.rope_length:
-		# Until the line takes the load, the player is in free flight.
-		return
-	var radial := offset.normalized()
-	var tangent := Vector2(radial.y, -radial.x)
-	var along := player.velocity.dot(tangent)
-	# Input pumps the swing near the bottom. Gravity slows the ascent.
-	var drive := direction * DRIVE * maxf(radial.y, 0)
-	if along * drive > 0:
-		drive *= clampf((pace - absf(along)) / 60.0, 0, 1)
-	along = clampf(along + drive * delta, -pace, pace)
-
-	# Integrate an arc instead of progressively losing speed to a straight
-	# tangent step. Bound correction after a collision blocks the reel.
-	var length := maxf(player.rope_length, radius - TAKE_UP_SPEED * delta)
-	var turn := -along * delta / maxf(1.0, (radius + length) * 0.5)
-	var next := radial.rotated(turn)
-	player.velocity = (next * length - offset) / delta
-	player.rope_exit_velocity = tangent.rotated(turn) * along + next * ((length - radius) / delta)
-	player.rope_taut = true
+			return atan2(1.0, slope)
+	return 0.0
