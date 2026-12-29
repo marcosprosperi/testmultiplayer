@@ -27,6 +27,7 @@ RaceManager="*res://autoload/RaceManager.gd"
 LanDiscovery="*res://autoload/LanDiscovery.gd"
 Sfx="*res://autoload/Sfx.gd"
 Settings="*res://autoload/Settings.gd"
+SteamNet="*res://autoload/SteamNet.gd"
 Music="*res://autoload/Music.gd"
 Transition="*res://autoload/Transition.gd"
 

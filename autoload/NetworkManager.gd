@@ -32,6 +32,8 @@ var menu_scene_path = "res://scenes/main_menu.tscn"
 
 var is_hosting := false
 var join_address := ""
+## This game goes through Steam (see SteamNet) instead of an IP and a port
+var via_steam := false
 # Shown by the main menu after going back to it (connection failed, host left...)
 var last_error := ""
 ## The port games use: PORT, unless the game was started with "-- --port=N"
@@ -49,20 +51,71 @@ func _ready() -> void:
 	multiplayer.connected_to_server.connect(connected_to_server)
 	multiplayer.connection_failed.connect(connection_failed)
 	multiplayer.server_disconnected.connect(server_disconnected)
+	SteamNet.invited.connect(_on_invited)
+
+# An invitation accepted in the middle of a game: leave it; the menu takes it
+# from there (when you're already in the menu, it hears about it by itself)
+func _on_invited() -> void:
+	if get_tree().current_scene is Main:
+		leave()
 
 ## Called from the menu: the connection starts once the game scene is loaded,
 ## so the spawners can replicate everything to the new peer
 func host_game() -> void:
 	is_hosting = true
+	via_steam = false
 	Transition.change_scene(game_scene_path)
 
 func join_game(address: String) -> void:
 	is_hosting = false
+	via_steam = false
 	join_address = address
 	Transition.change_scene(game_scene_path)
 
+## The same through Steam. The lobby comes first: returns what went wrong, or
+## "" when the game scene is on its way
+func host_steam() -> String:
+	SteamNet.create_lobby(MAX_PLAYERS)
+	return await _enter_steam(true)
+
+func join_steam(lobby: int) -> String:
+	SteamNet.join_lobby(lobby)
+	return await _enter_steam(false)
+
+func _enter_steam(hosting: bool) -> String:
+	var error: String = await SteamNet.lobby_answer
+	if error == "":
+		is_hosting = hosting
+		via_steam = true
+		join_address = ""
+		Transition.change_scene(game_scene_path)
+	return error
+
+func _start_steam() -> void:
+	var peer = SteamNet.make_peer(is_hosting)
+	if peer == null:
+		leave("Steam no pudo %s" % ("crear la partida" if is_hosting else "conectarse a la partida"))
+		return
+	multiplayer.multiplayer_peer = peer
+	if is_hosting:
+		_describe_lobby()
+		PlayersManager.players_changed.connect(_describe_lobby)
+		PlayersManager.settings_changed.connect(_describe_lobby)
+
+# Host: what friends see about this game in their list
+func _describe_lobby() -> void:
+	SteamNet.describe({
+		"version": version(),
+		"name": PlayersManager.game_display_name(),
+		"host": PlayersManager.name_of(1) if PlayersManager.has_player(1) else SteamNet.my_name(),
+		"started": PlayersManager.game_started,
+	})
+
 ## Called by Main when the game scene is ready
 func start() -> void:
+	if via_steam:
+		_start_steam()
+		return
 	var peer = ENetMultiplayerPeer.new()
 	if is_hosting:
 		var error = peer.create_server(port, MAX_PLAYERS - 1)
@@ -88,6 +141,10 @@ static func version() -> String:
 func leave(error_message := "") -> void:
 	last_error = error_message
 	_greeted.clear()
+	if PlayersManager.players_changed.is_connected(_describe_lobby):
+		PlayersManager.players_changed.disconnect(_describe_lobby)
+		PlayersManager.settings_changed.disconnect(_describe_lobby)
+	SteamNet.leave_lobby()
 	Settings.set_window_title()
 	LanDiscovery.stop_broadcasting()
 	close_to_internet()
@@ -109,7 +166,8 @@ func get_local_ips() -> Array:
 
 func connected_to_server():
 	print("Successfully connected to server!")
-	Settings.set_last_address(join_address)
+	if not via_steam:
+		Settings.set_last_address(join_address)
 	_hello.rpc_id(1, version())
 
 # Guest -> host, right after connecting: which build I am. Keep these two
@@ -143,7 +201,7 @@ func _drop_later(id: int, seconds: float, only_if_silent := false) -> void:
 
 func connection_failed():
 	print("Connection failed!")
-	leave("No se pudo conectar a %s (¿la partida existe o está llena?)" % join_address)
+	leave("No se pudo conectar a %s (¿la partida existe o está llena?)" % ("la partida de Steam" if via_steam else join_address))
 
 func server_disconnected():
 	leave("El host cerró la partida")

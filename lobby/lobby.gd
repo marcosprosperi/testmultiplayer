@@ -63,7 +63,14 @@ func _ready() -> void:
 	start_button.pressed.connect(func(): main.start_game())
 	copy_button.pressed.connect(_on_copy_pressed)
 	%InternetButton.visible = NetworkManager.is_hosting
-	%InternetButton.pressed.connect(NetworkManager.open_to_internet)
+	%InternetButton.pressed.connect(func():
+		if NetworkManager.via_steam:
+			_show_friends()
+		else:
+			NetworkManager.open_to_internet())
+	if NetworkManager.via_steam:
+		%InternetButton.text = "Invitar amigos"
+		%InternetButton.tooltip_text = "Elegí a quién invitar entre tus amigos conectados a Steam"
 	NetworkManager.internet_changed.connect(_refresh)
 	# Only the host can change the rules; everyone else sees them
 	coins_check.toggled.connect(func(on): PlayersManager.set_coins_enabled(on))
@@ -98,9 +105,9 @@ func _ready() -> void:
 	multiplayer.peer_disconnected.connect(func(_id): _refresh())
 
 	start_button.visible = NetworkManager.is_hosting
-	copy_button.visible = NetworkManager.is_hosting
+	copy_button.visible = NetworkManager.is_hosting and not NetworkManager.via_steam
 	# Same name and color as last time (if they're free)
-	name_edit.text = Settings.player_name
+	name_edit.text = Settings.player_name if Settings.player_name != "" else SteamNet.my_name().left(PlayersManager.MAX_NAME_LENGTH)
 	selected_color = Settings.player_color if Settings.player_color < PlayersManager.COLORS.size() else -1
 	_refresh()
 
@@ -119,28 +126,17 @@ func _refresh() -> void:
 		title.text = "Nombre de la partida:"
 		var my_name = name_edit.text.strip_edges()
 		game_name_edit.placeholder_text = "Partida de %s" % my_name if my_name != "" else "Ej: Carrera de los viernes"
-		var ips = NetworkManager.get_local_ips()
-		var ip_text = ", ".join(ips) if not ips.is_empty() else "127.0.0.1"
-		var local = "En tu red: %s  (puerto %d)" % [ip_text, NetworkManager.port]
-		match NetworkManager.internet:
-			NetworkManager.Internet.TRYING:
-				address_label.text = "Pidiéndole al router que abra el puerto..."
-			NetworkManager.Internet.OPEN:
-				var public = "Por internet: %s" % NetworkManager.public_ip if NetworkManager.public_ip != "" else "Puerto abierto"
-				address_label.text = "%s · %s" % [public, NetworkManager.internet_note if NetworkManager.internet_note != "" else local]
-			NetworkManager.Internet.FAILED:
-				address_label.text = "%s. %s" % [NetworkManager.internet_note, local]
-			_:
-				address_label.text = "Compartí tu IP: %s  (puerto %d)" % [ip_text, NetworkManager.port]
-		%InternetButton.disabled = NetworkManager.internet in [NetworkManager.Internet.TRYING, NetworkManager.Internet.OPEN]
-		%InternetButton.text = "Abierto a internet" if NetworkManager.internet == NetworkManager.Internet.OPEN else "Abrir a internet"
+		if NetworkManager.via_steam:
+			address_label.text = "Partida de Steam: invitá a tus amigos, o que la busquen en \"Unirse a una partida\""
+		else:
+			_refresh_address()
 	elif connected:
 		title.text = PlayersManager.game_display_name()
 		var state = "Carrera en curso" if PlayersManager.game_started else "Sala de espera"
-		address_label.text = "%s · conectado a %s" % [state, NetworkManager.join_address]
+		address_label.text = "%s · conectado %s" % [state, "por Steam" if NetworkManager.via_steam else "a " + NetworkManager.join_address]
 	else:
 		title.text = "Conectando..."
-		address_label.text = "Buscando la partida en " + NetworkManager.join_address
+		address_label.text = "Entrando por Steam" if NetworkManager.via_steam else "Buscando la partida en " + NetworkManager.join_address
 
 	# Colors already used by someone else can't be picked
 	for i in color_buttons.size():
@@ -183,6 +179,44 @@ func _refresh() -> void:
 	levels_button.text = "Niveles (%d)…" % names.size()
 	start_button.disabled = not PlayersManager.has_player(1)
 	start_button.tooltip_text = "" if PlayersManager.has_player(1) else "Primero elegí tu nombre y color"
+
+# Steam: the friends who are connected, to invite them with a click
+func _show_friends() -> void:
+	var friends = SteamNet.friends_online()
+	if friends.is_empty():
+		_set_status("No tenés amigos conectados a Steam ahora", Color("#ff7675"))
+		return
+	var menu = PopupMenu.new()
+	for friend in friends:
+		menu.add_item(friend.name)
+	menu.max_size = Vector2i(400, 180)
+	menu.index_pressed.connect(func(index):
+		if SteamNet.invite(friends[index].id):
+			_set_status("Invitación enviada a %s" % friends[index].name, Color("#55efc4"))
+		else:
+			_set_status("Steam no pudo mandar la invitación", Color("#ff7675")))
+	menu.popup_hide.connect(menu.queue_free)
+	add_child(menu)
+	var under = %InternetButton.get_global_rect()
+	menu.popup(Rect2i(Vector2i(under.position.x, under.end.y), Vector2i.ZERO))
+
+# Host over the network: the IPs people need
+func _refresh_address() -> void:
+	var ips = NetworkManager.get_local_ips()
+	var ip_text = ", ".join(ips) if not ips.is_empty() else "127.0.0.1"
+	var local = "En tu red: %s  (puerto %d)" % [ip_text, NetworkManager.port]
+	match NetworkManager.internet:
+		NetworkManager.Internet.TRYING:
+			address_label.text = "Pidiéndole al router que abra el puerto..."
+		NetworkManager.Internet.OPEN:
+			var public = "Por internet: %s" % NetworkManager.public_ip if NetworkManager.public_ip != "" else "Puerto abierto"
+			address_label.text = "%s · %s" % [public, NetworkManager.internet_note if NetworkManager.internet_note != "" else local]
+		NetworkManager.Internet.FAILED:
+			address_label.text = "%s. %s" % [NetworkManager.internet_note, local]
+		_:
+			address_label.text = "Compartí tu IP: %s  (puerto %d)" % [ip_text, NetworkManager.port]
+	%InternetButton.disabled = NetworkManager.internet in [NetworkManager.Internet.TRYING, NetworkManager.Internet.OPEN]
+	%InternetButton.text = "Abierto a internet" if NetworkManager.internet == NetworkManager.Internet.OPEN else "Abrir a internet"
 
 func _refresh_players(my_id: int) -> void:
 	for child in players_list.get_children():

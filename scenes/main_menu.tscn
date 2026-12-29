@@ -115,6 +115,17 @@ text = "Crear partida"
 script = ExtResource("6_cartoon")
 color = Color(1, 0.84, 0.15, 1)
 
+[node name="SteamButton" type="Button" parent="StartScreen"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Crea una partida para tus amigos de Steam: entran con una invitación, sin IP"
+theme_override_font_sizes/font_size = 12
+text = "Crear en Steam"
+script = ExtResource("6_cartoon")
+color = Color(0.45, 0.88, 0.5, 1)
+
 [node name="JoinButton" type="Button" parent="StartScreen"]
 unique_name_in_owner = true
 layout_mode = 2
