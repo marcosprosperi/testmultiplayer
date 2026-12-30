@@ -51,6 +51,9 @@ gana quien juntó más globos (si empatan, quien llegó primero a esa cantidad).
 
 - **Bloques:** caen piezas y se apilan. Esquivalas (el cuadro que titila avisa dónde caen), trepá la pila y salí por arriba.
   Si te aplastan volvés en la parte baja de la pila. Tampoco podés quedarte escondido debajo: a los 5 segundos perdés.
+- **Líneas:** otro pozo, pero las líneas completas se limpian y toda la pila baja (y vos con ella). Las piezas caen de a una
+  y arman una escalera hasta el borde: trepala. Acá, si te aplastan, quedás afuera: el primero en caer termina último, el
+  segundo anteúltimo, y así. Los que llegan quedan adelante, en el orden en que llegan.
 - **Témpano:** rompé el hielo saltando con la cabeza y subí por el agujero. La piedra no se rompe, y el hielo se vuelve a cerrar.
 - **Contramano:** cruzá los ríos saltando sobre los peces, que nadan para el otro lado. Los violetas se sumergen (avisan con
   burbujas) y los que tienen púas no se pisan.

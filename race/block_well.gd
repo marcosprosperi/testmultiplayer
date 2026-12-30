@@ -32,6 +32,7 @@ const SHAPES = [
 var pieces: Array = []
 # Landed blocks: cell -> true, and the free cells you can get out of
 var _landed := {}
+var _speed := SPEED
 var _open := {}
 var _landed_count := 0
 var _art: Node2D
@@ -129,7 +130,7 @@ func _turned(cells: Array, times: int) -> Array:
 	return out.map(func(c): return c - corner)
 
 func _place(piece: Dictionary, t: float) -> Vector2:
-	var y: float = piece.row * TILE - maxf(piece.lands - t, 0.0) * SPEED
+	var y: float = piece.row * TILE - maxf(piece.lands - t, 0.0) * _speed
 	return Vector2((LEFT + piece.col) * TILE, y)
 
 func _physics_process(_delta: float) -> void:
@@ -186,17 +187,17 @@ func after_move(player: Player, delta: float) -> void:
 			if over <= 0.0 or bottom < me.y - 16.0 or bottom > me.y - 1.0:
 				continue
 			if not player.is_on_floor():
-				player.velocity.y = maxf(player.velocity.y, SPEED + 30.0)
+				player.velocity.y = maxf(player.velocity.y, _speed + 30.0)
 			elif over <= 4.0:
 				player.global_position.x += signf(me.x - left - 8.0) * (over + 0.5)     # just grazed
 			else:
-				player.die(true)
+				_squash(player)
 				return
 	# Buried: no way out
 	var cell := Vector2i(floori(me.x / TILE) - LEFT, floori((me.y - 6.0) / TILE))
 	var inside := cell.x >= 0 and cell.x < COLS and cell.y >= rim_row and cell.y < floor_row
 	if inside and not _open.has(cell) and not _landed.has(cell):
-		player.die(true)
+		_squash(player)
 		return
 	# Nor can you hide under the pile for long: there may be no way up from there
 	var hidden: float = _hidden.get(player.name, 0.0) + delta if inside and _surface(cell.x) < cell.y else 0.0
@@ -204,6 +205,10 @@ func after_move(player: Player, delta: float) -> void:
 	if hidden > HIDE_TIME:
 		_hidden[player.name] = 0.0
 		player.die(true)
+
+# A piece on the head, or no way out
+func _squash(player: Player) -> void:
+	player.die(true)
 
 # About to be thrown out from under the pile
 func draw_on(player: Player) -> void:

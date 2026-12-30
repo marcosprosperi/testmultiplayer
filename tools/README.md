@@ -68,12 +68,16 @@ En `tests/` hay guiones que juegan solos, sin ventana. Sirven para ver que un ca
 
   Los mapas están dibujados con letras en `arenas.py`. `run_bots.sh` es para las carreras (todos menos los de puntaje: 18 a 20 y 25).
 
-- **Los niveles con reglas propias** (21 a 26, o sea índices 20 a 25): una carrera entera entre dos pantallas, y que las dos
-  coincidan. Las reglas están en `race/block_well.gd`, `ice_tower.gd`, `fish_river.gd`, `deep_fall.gd`, `headers.gd` y
+- **Los niveles con reglas propias** (21 a 27, o sea índices 20 a 26): una carrera entera entre dos pantallas, y que las dos
+  coincidan. Las reglas están en `race/block_well.gd`, `line_well.gd`, `ice_tower.gd`, `fish_river.gd`, `deep_fall.gd`, `headers.gd` y
   `pump_up.gd`; el terreno y los números, en `stages.py`.
 
       godot --headless --path . -s tools/tests/stages.gd -- host 20 &
       godot --headless --path . -s tools/tests/stages.gd -- client 20
+
+- **Líneas:** una partida entera con 7 bots: quién cae, quién llega y si los puestos salen bien.
+
+      godot --headless --path . -s tools/tests/line_well.gd
 
 - **Steam:** `steam_addon.gd` dice si el complemento instalado tiene todo lo que usa el juego; `steam.gd` prueba las salas
   con un Steam simulado (dos juegos con la misma carpeta, uno `host` y otro `client`).

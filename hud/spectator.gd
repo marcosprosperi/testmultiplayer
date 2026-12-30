@@ -36,6 +36,8 @@ func _process(_delta: float) -> void:
 	var id = watched.name.to_int()
 	var missing = "falta 1" if racing.size() == 1 else "faltan %d" % racing.size()
 	var arrows = "◀ %s   %s ▶  " % [Settings.key_name("left"), Settings.key_name("right")] if racing.size() > 1 else ""
+	if RaceManager.is_out(local.name.to_int()):
+		arrows = "¡Te aplastaron!   " + arrows
 	_set_text("%sViendo a %s (%s)" % [arrows, Hud.name_for(id), missing], Hud.color_for(id))
 
 func _watch(player: Player) -> void:

@@ -77,6 +77,8 @@ var _last_finish_order: Array = []
 var current_level: Node2D
 # Peer ids in the order they crossed the finish line (synced by the server)
 var finish_order: Array = []
+## Knocked out of this race for good, first one first (synced by the server)
+var out_order: Array = []
 # Who we already celebrated crossing the line this race (see player_finished)
 var _announced_finishes: Array = []
 # Race time at which the race ends for whoever is still running (-1: no limit
@@ -107,6 +109,7 @@ func register_level(level: Node2D) -> void:
 		_changing_level = false
 		_ready_players.clear()
 		_race_token += 1
+		_sync_out.rpc([])
 		_sync_finish_order.rpc(finish_order)
 		_sync_coins.rpc({}, {})
 		_sync_items.rpc({})
@@ -128,6 +131,7 @@ func _end_championship() -> void:
 func reset() -> void:
 	current_level = null
 	finish_order = []
+	out_order = []
 	_changing_level = false
 	_ready_players.clear()
 	_race_token += 1
@@ -147,6 +151,7 @@ func reset() -> void:
 	grid_changed.emit()
 
 func send_state_to(id: int) -> void:
+	_sync_out.rpc_id(id, out_order)
 	_sync_finish_order.rpc_id(id, finish_order)
 	_sync_state.rpc_id(id, state, countdown_value, race_time())
 	_sync_grid.rpc_id(id, grid_order)
@@ -357,8 +362,37 @@ func get_camera_zoom() -> float:
 func get_camera_offset() -> Vector2:
 	return current_level.camera_offset if is_instance_valid(current_level) and "camera_offset" in current_level else Vector2.ZERO
 
+## Done with this race: across the line, or knocked out of it
 func has_finished(id: int) -> bool:
-	return finish_order.has(id)
+	return finish_order.has(id) or out_order.has(id)
+
+func is_out(id: int) -> bool:
+	return out_order.has(id)
+
+## Out of this race for good (some levels have no second chance): they come
+## in behind everybody who doesn't, the last one to fall ahead of the first
+@rpc("any_peer", "call_local", "reliable")
+func report_out() -> void:
+	var id = multiplayer.get_remote_sender_id()
+	knock_out(id if id != 0 else multiplayer.get_unique_id())
+
+func knock_out(id: int) -> void:
+	if not multiplayer.is_server() or state != State.RACING or has_finished(id) or not PlayersManager.has_player(id):
+		return
+	_sync_out.rpc(out_order + [id])
+	_check_everyone_finished()
+
+@rpc("authority", "call_local", "reliable")
+func _sync_out(order: Array) -> void:
+	out_order = order
+	finish_order_changed.emit()
+
+# Everybody who was knocked out goes at the end of the order
+func _add_the_knocked_out() -> void:
+	var fallen = out_order.filter(func(id): return not finish_order.has(id))
+	fallen.reverse()
+	if not fallen.is_empty():
+		_sync_finish_order.rpc(finish_order + fallen)
 
 ## Server only: a bot crossed the finish line
 func report_bot_finish(id: int) -> void:
@@ -375,7 +409,7 @@ func report_finish() -> void:
 	_finish(id)
 
 func _finish(id: int) -> void:
-	if finish_order.has(id) or !PlayersManager.joined_players.has(id):
+	if has_finished(id) or !PlayersManager.joined_players.has(id):
 		return
 	if items.erase(id):
 		_sync_items.rpc(items)
@@ -395,12 +429,13 @@ func _check_everyone_finished() -> void:
 	var players = PlayersManager.joined_players.keys()
 	if players.is_empty():
 		return
-	if not players.all(func(id): return finish_order.has(id)):
+	if not players.all(has_finished):
 		# Only bots left on the course: give them a little time, then end
-		if players.all(func(id): return id < 0 or finish_order.has(id)):
+		if players.all(func(id): return id < 0 or has_finished(id)):
 			_set_deadline(BOT_GRACE_TIME)
 		return
 	_changing_level = true
+	_add_the_knocked_out()
 	var token = _race_token
 
 	# Hand out the points (players who left don't take a position)
@@ -412,7 +447,7 @@ func _check_everyone_finished() -> void:
 		var coins = arena().points_for(coins_of(id)) if arena() else (coins_of(id) if PlayersManager.coins_enabled() else 0)
 		PlayersManager.add_race_result(id, results.size() + 1, gained + coins)
 		results.append({"id": id, "position": results.size() + 1, "gained": gained, "coins": coins,
-			"note": arena().score_note(arena().score_of(id)) if arena() else ""})
+			"note": arena().score_note(arena().score_of(id)) if arena() else ("aplastado" if is_out(id) else "")})
 	for result in results:
 		result["name"] = PlayersManager.name_of(result.id)
 		result["color"] = PlayersManager.color_of(result.id)
@@ -501,7 +536,7 @@ func _set_deadline(seconds: float) -> void:
 	if token != _race_token or _changing_level or not is_equal_approx(finish_deadline, at):
 		return
 	# Whoever is still running finishes behind, in order of how far they got
-	var left = PlayersManager.joined_players.keys().filter(func(id): return not finish_order.has(id))
+	var left = PlayersManager.joined_players.keys().filter(func(id): return not has_finished(id))
 	var nodes = {}
 	for player in get_tree().get_nodes_in_group("player"):
 		nodes[player.name.to_int()] = player
@@ -554,6 +589,8 @@ func place_of(id: int) -> float:
 		return 0.5
 	var score = func(player: Node2D) -> float:
 		var pid = player.name.to_int()
+		if is_out(pid):
+			return out_order.find(pid) - 1000.0
 		return 1000.0 - finish_order.find(pid) if has_finished(pid) else get_progress(player)
 	players.sort_custom(func(a, b): return score.call(a) > score.call(b))
 	var index = players.find_custom(func(p): return p.name.to_int() == id)

@@ -151,6 +151,11 @@ func get_ranking() -> Array:
 	players.sort_custom(func(a, b):
 		var a_id = a.name.to_int()
 		var b_id = b.name.to_int()
+		# The knocked out go last, the last one to fall ahead
+		var a_out = RaceManager.is_out(a_id)
+		var b_out = RaceManager.is_out(b_id)
+		if a_out or b_out:
+			return RaceManager.out_order.find(a_id) > RaceManager.out_order.find(b_id) if a_out and b_out else b_out
 		var a_done = RaceManager.has_finished(a_id)
 		var b_done = RaceManager.has_finished(b_id)
 		if a_done and b_done:
@@ -165,7 +170,7 @@ func _track_entries() -> Array:
 	for player in get_tree().get_nodes_in_group("player"):
 		var id = player.name.to_int()
 		entries.append({
-			"progress": 1.0 if RaceManager.has_finished(id) else RaceManager.get_progress(player),
+			"progress": 1.0 if RaceManager.has_finished(id) and not RaceManager.is_out(id) else RaceManager.get_progress(player),
 			"color": color_for(id),
 			"is_local": player.is_local(),
 		})

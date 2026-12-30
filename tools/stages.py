@@ -81,6 +81,17 @@ def bloques():
     return s
 
 
+def lineas():
+    s = Stage(27, "line_well", "night", spawn=(160, 638), floor_row=40, rim_row=22, schedule_seed=27, finish_limit=25.0,
+              camera_offset="Vector2(0, -40)", music='"dark"')
+    s.block(-3, 32, 40, 48)
+    s.block(-3, 4, 22, 39)
+    s.block(25, 32, 22, 39)
+    s.node("FinishLine", FINISH, 40, 352, parent=".")
+    s.node("FinishRight", FINISH, 440, 352, parent=".")
+    return s
+
+
 # From the ground up: o = ice (breaks), X = stone (doesn't)
 TEMPANO = """
 oooooooooooooooooooooooooo
@@ -178,4 +189,4 @@ def a_inflar():
     return s
 
 
-STAGES = {21: bloques, 22: tempano, 23: contramano, 24: precipicio, 25: jueguitos, 26: a_inflar}
+STAGES = {21: bloques, 22: tempano, 23: contramano, 24: precipicio, 25: jueguitos, 26: a_inflar, 27: lineas}

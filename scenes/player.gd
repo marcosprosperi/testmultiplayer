@@ -82,6 +82,7 @@ var _was_on_floor := true
 # Where it was a physics step ago (see drawn_position)
 var _last_position := Vector2.ZERO
 var _dying := false
+var _out := false
 # Only on your own screen: darkens it for a moment when you lose
 var _fade: ColorRect
 # Can't be hurt for a moment after a shield saved you
@@ -598,6 +599,22 @@ func die(pit := false) -> void:
 	if _fade:
 		create_tween().tween_property(_fade, "color:a", 0.0, 0.25)
 
+## Lost for good: out of this race (see RaceManager.knock_out), until the next one
+func knocked_out() -> void:
+	if not is_multiplayer_authority() or _dying or RaceManager.has_finished(name.to_int()):
+		return
+	_dying = true
+	_out = true
+	velocity = Vector2.ZERO
+	if is_local():
+		Sfx.play("death")
+	_set_gone.rpc(true)
+	_show_fx.rpc(Fx.POOF, global_position + Vector2(0, -8))
+	if is_bot():
+		RaceManager.knock_out(name.to_int())
+	else:
+		RaceManager.report_out.rpc_id(1)
+
 @rpc("authority", "call_local", "reliable")
 func _set_gone(gone: bool) -> void:
 	animated_sprite_2d.visible = not gone
@@ -611,6 +628,10 @@ func respawn() -> void:
 		rope.facing = 1.0
 	if not is_multiplayer_authority():
 		return
+	if _out:
+		_out = false
+		_dying = false
+		_set_gone.rpc(false)
 	velocity = Vector2.ZERO
 	push = Vector2.ZERO
 	_stun_left = 0

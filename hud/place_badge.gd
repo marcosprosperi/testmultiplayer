@@ -40,7 +40,7 @@ func _draw() -> void:
 	var color = PODIUM[place - 1] if place <= 3 else Color.WHITE
 	ART.plate(self, Rect2(-4, 0, 82, 30), ART.BLUE)
 	if finished:
-		ART.text(self, TITLE_FONT, Vector2(0, -5), "¡META!", 8, Color("#b8f818"))
+		ART.text(self, TITLE_FONT, Vector2(0, -5), ("¡AFUERA!" if RaceManager.is_out(multiplayer.get_unique_id()) else "¡META!"), 8, Color("#b8f818"))
 	ART.text(self, TITLE_FONT, Vector2(3, 25), "%dº" % place, 20, color)
 	ART.text(self, TITLE_FONT, Vector2(51, 24), "/%d" % total, 8, Color.WHITE)
 	# Points and coins underneath
