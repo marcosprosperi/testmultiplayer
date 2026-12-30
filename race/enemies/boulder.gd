@@ -2,11 +2,9 @@
 class_name Boulder extends Enemy
 
 ## A rock coming down the falls, over and over, always down the same line.
-## A shot breaks it, for a while.
 
 func _init() -> void:
 	stompable = false
-	respawn_time = 2.0
 	body_height = 15.0
 
 func patrol_offset(t: float) -> Vector2:

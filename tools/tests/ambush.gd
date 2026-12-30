@@ -1,5 +1,5 @@
 extends SceneTree
-## Emboscada, played with the keys: does shooting do what it should?
+## Emboscada, played with the keys: soldiers, totems, bridges, river and falls
 ##
 ##   godot --headless --path . -s tools/tests/ambush.gd -- [--port=N]
 ##
@@ -42,48 +42,40 @@ func _initialize() -> void:
 		me.global_position = at
 		me.velocity = Vector2.ZERO
 		me._safe_left = 30.0
-	# A soldier standing on the ground, from the left
+	# A soldier: landing on it squashes it
 	var tin = hazards.get_node("Tin2")
-	put.call(tin.global_position + Vector2(-110, 0))
-	await hold(["right"], 0.05)
-	await hold(["use_item"], 0.6)
-	check(tin._dead, "a soldier falls to a shot")
-	# Upwards: a rock coming down
-	put.call(Vector2(4608 + 206, 640))
-	var rocks = hazards.get_children().filter(func(n): return n.name.begins_with("Boulder1"))
-	var broken := false
-	Input.action_press("up")
-	Input.action_press("use_item")
-	var until := Time.get_ticks_msec() + 9000
-	while not broken and Time.get_ticks_msec() < until:
-		await physics_frame
-		broken = rocks.any(func(r): return r._dead)
-	check(broken, "shooting up breaks a rock")
-	check(me.toy.normalized().is_equal_approx(Vector2.UP), "pointing up")
-	Input.action_release("up")
-	Input.action_release("use_item")
-	# The gate: shut, then broken
-	var gate = hazards.get_node("Gate")
-	put.call(gate.global_position + Vector2(-90, 0))
+	put.call(tin.global_position + Vector2(0, -60))
+	await create_timer(0.5).timeout
+	check(tin._dead and not me._dying, "landing on a soldier squashes it")
+	# A totem can be jumped, and touching it hurts
+	var totem = hazards.get_node("Totem0")
+	put.call(totem.global_position + Vector2(-60, 0))
+	await create_timer(0.1).timeout
+	Input.action_press("jump")
 	await hold(["right"], 0.6)
-	check(me.global_position.x < gate.global_position.x, "the big totem shuts the way")
-	put.call(gate.global_position + Vector2(-90, 0))
+	Input.action_release("jump")
+	check(me.global_position.x > totem.global_position.x + 10, "a totem can be jumped")
+	await create_timer(0.4).timeout
+	put.call(totem.global_position + Vector2(-2, 0))
+	me._safe_left = 0.0
+	await create_timer(0.3).timeout
+	check(me._dying, "and touching it hurts")
+	await create_timer(1.2).timeout
+	# The bridge goes a moment after you step on it
+	var plank = hazards.get_node("Plank1")
+	put.call(plank.global_position + Vector2(24, -4))
+	await create_timer(1.3).timeout
+	check(me.global_position.y > 670, "the bridge blows up under you")
+	# The way into the falls is open
+	put.call(Vector2(270 * 16, 640))
+	await hold(["right"], 1.4)
+	check(me.global_position.x > 4608 + 40, "the way into the falls is open")
+	# Up through a ledge
+	put.call(Vector2(4608 + 88, 640))
 	await create_timer(0.1).timeout
-	var start: float = race.race_time()
-	Input.action_press("use_item")
-	while not gate._dead and race.race_time() < start + 15.0:
-		await physics_frame
-	Input.action_release("use_item")
-	check(gate._dead, "alone it takes %.1f s" % (race.race_time() - start))
-	await hold(["right"], 0.7)
-	check(me.global_position.x > gate.global_position.x + 24, "and then you can go in")
-	# The crate
-	put.call(level.crates[0])
-	await create_timer(0.1).timeout
-	check(level.triple.has(1), "the crate gives three shots at a time")
-	level.shots.clear()
-	await hold(["use_item"], 0.05)
-	check(level.shots.size() == 3, "and it does (%d)" % level.shots.size())
+	await hold(["jump"], 0.8)
+	await create_timer(0.3).timeout
+	check(absf(me.global_position.y - 576.0) < 2.0, "up through a ledge")
 	# Wading is slower, and you can get out
 	put.call(Vector2(195 * 16, 688))
 	await create_timer(0.1).timeout
@@ -96,9 +88,5 @@ func _initialize() -> void:
 	await hold(["right"], 0.8)
 	Input.action_release("jump")
 	check(me.global_position.y < 641 and me.global_position.x > 217 * 16, "and out onto the bank")
-	me._safe_left = 0.0
-	me.die()
-	await create_timer(1.5).timeout
-	check(not level.triple.has(1), "losing takes the three shots away")
 	print("ALL AS EXPECTED" if fails == 0 else "SOME FAILED")
 	quit()

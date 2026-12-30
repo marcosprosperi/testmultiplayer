@@ -11,7 +11,7 @@ const FRAMES = {"runner": 21, "front": 7, "doll": 10, "ball": 2, "pieces": 7, "i
 	"crusher": 2, "plank": 2, "fan": 4, "button": 2, "torch": 2, "banner": 4, "lava": 2, "icons": 9, "bubble": 3,
 	"storm": 2, "wing": 2, "leaf": 2, "ember": 2, "flake": 2, "glint": 2,
 	"globe": 1, "float": 2, "flying_hen": 2, "fish": 1, "spark": 2, "thundercloud": 2,
-	"tin": 4, "totem": 2, "gate": 2, "pellet": 2, "boulder": 2, "crate": 1}
+	"tin": 4, "totem": 2, "pellet": 2, "boulder": 2}
 const PAINT = Color("#ff00ff")
 
 static var _sheets = {}

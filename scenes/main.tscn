@@ -214,7 +214,7 @@ scene = ExtResource("37_level27")
 script = ExtResource("10_level_info")
 title = "Emboscada"
 difficulty = 3
-goal = "Abrite paso a tiros por la selva y trepá la cascada"
+goal = "Cruzá la selva entre soldaditos de lata y trepá la cascada"
 scene = ExtResource("38_level28")
 
 [node name="Main" type="Node" unique_id=1346978070]

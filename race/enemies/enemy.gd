@@ -140,11 +140,6 @@ func _squash() -> void:
 	_reviving_left = 0.0
 	set_deferred("monitoring", false)
 
-## A shot from one of the racers got it (called on the shooter's screen)
-func shot() -> void:
-	_squash()
-	_request_stomp.rpc_id(1)
-
 ## How the subclasses know what to draw
 func draw_state() -> String:
 	if _dead:

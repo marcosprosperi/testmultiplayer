@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://race/hazards/falling_platform.tscn" id="falling_platform"]
 [ext_resource type="PackedScene" path="res://race/enemies/tin.tscn" id="tin"]
 [ext_resource type="PackedScene" path="res://race/enemies/totem.tscn" id="totem"]
+[ext_resource type="PackedScene" path="res://race/powerups/item_box.tscn" id="item_box"]
 [ext_resource type="PackedScene" path="res://race/enemies/boulder.tscn" id="boulder"]
 [ext_resource type="PackedScene" path="res://race/checkpoint.tscn" id="checkpoint"]
 [ext_resource type="PackedScene" path="res://collectables/coin.tscn" id="coin"]
@@ -18,7 +19,6 @@ camera_offset = Vector2(0, -40)
 rivers = PackedVector2Array(624, 976, 1808, 2256, 3056, 3472)
 ledges = PackedVector3Array(448, 576, 80, 1680, 576, 80, 1888, 640, 64, 1984, 576, 80, 2112, 624, 64, 2528, 560, 80, 3184, 560, 96, 3632, 576, 80, 4656, 576, 80, 4896, 576, 80, 4768, 512, 96, 4656, 448, 80, 4896, 448, 80, 4656, 320, 80, 4896, 320, 80, 4768, 256, 96, 4656, 192, 80, 4896, 192, 80, 4720, 64, 192, 4656, 0, 80, 4896, 0, 80, 4768, -64, 96, 4656, -128, 80, 4896, -128, 80, 4656, -256, 80, 4896, -256, 80, 4768, -320, 96, 4832, -384, 96, 4912, -448, 112, 4608, 448, 48, 4976, 192, 48, 4608, 0, 48, 4976, -128, 48, 4608, -256, 48)
 logs = PackedVector3Array(4656, 384, 80, 4656, 128, 80, 4656, -192, 80)
-crates = PackedVector2Array(2032, 576, 3232, 560, 4816, 64)
 
 [node name="Background" parent="." instance=ExtResource("background")]
 
@@ -211,7 +211,7 @@ phase = 0.13
 right = false
 
 [node name="Tin12" parent="Hazards" instance=ExtResource("tin")]
-position = Vector2(3752, 640)
+position = Vector2(3704, 640)
 travel = Vector2(0, 0)
 phase = 0.19
 right = false
@@ -266,48 +266,75 @@ phase = 0.9
 position = Vector2(1784, 640)
 phase = 0.51
 
-[node name="Totem3" parent="Hazards" instance=ExtResource("totem")]
+[node name="Totem2" parent="Hazards" instance=ExtResource("totem")]
 position = Vector2(3032, 608)
 phase = 0.69
 
-[node name="Totem4" parent="Hazards" instance=ExtResource("totem")]
-position = Vector2(3832, 640)
+[node name="Totem3" parent="Hazards" instance=ExtResource("totem")]
+position = Vector2(3784, 640)
 phase = 0.66
 
-[node name="Gate" parent="Hazards" instance=ExtResource("totem")]
-position = Vector2(4376, 640)
-big = true
-hits = 36
-respawn_time = inf
+[node name="ItemBox0" parent="Hazards" instance=ExtResource("item_box")]
+position = Vector2(1032, 628)
+
+[node name="ItemBox1" parent="Hazards" instance=ExtResource("item_box")]
+position = Vector2(1080, 628)
+
+[node name="ItemBox2" parent="Hazards" instance=ExtResource("item_box")]
+position = Vector2(1912, 548)
+
+[node name="ItemBox3" parent="Hazards" instance=ExtResource("item_box")]
+position = Vector2(2296, 628)
+
+[node name="ItemBox4" parent="Hazards" instance=ExtResource("item_box")]
+position = Vector2(2328, 628)
+
+[node name="ItemBox5" parent="Hazards" instance=ExtResource("item_box")]
+position = Vector2(3240, 548)
+
+[node name="ItemBox6" parent="Hazards" instance=ExtResource("item_box")]
+position = Vector2(4232, 628)
+
+[node name="ItemBox7" parent="Hazards" instance=ExtResource("item_box")]
+position = Vector2(4264, 628)
+
+[node name="ItemBox8" parent="Hazards" instance=ExtResource("item_box")]
+position = Vector2(4296, 628)
+
+[node name="ItemBox9" parent="Hazards" instance=ExtResource("item_box")]
+position = Vector2(4824, 52)
+
+[node name="ItemBox10" parent="Hazards" instance=ExtResource("item_box")]
+position = Vector2(4872, 52)
 
 [node name="Spitter0" parent="Hazards" instance=ExtResource("totem")]
 position = Vector2(4616, 448)
 right = true
-reach = 300
+reach = 190
 phase = 0.0
 
 [node name="Spitter1" parent="Hazards" instance=ExtResource("totem")]
 position = Vector2(5016, 192)
 right = false
-reach = 300
+reach = 190
 phase = 0.37
 
 [node name="Spitter2" parent="Hazards" instance=ExtResource("totem")]
 position = Vector2(4616, 0)
 right = true
-reach = 300
+reach = 190
 phase = 0.74
 
 [node name="Spitter3" parent="Hazards" instance=ExtResource("totem")]
 position = Vector2(5016, -128)
 right = false
-reach = 300
+reach = 190
 phase = 0.11
 
 [node name="Spitter4" parent="Hazards" instance=ExtResource("totem")]
 position = Vector2(4616, -256)
 right = true
-reach = 300
+reach = 190
 phase = 0.48
 
 [node name="Boulder0_0" parent="Hazards" instance=ExtResource("boulder")]

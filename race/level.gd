@@ -16,9 +16,6 @@ class_name Level extends Node2D
 ## Seconds everybody else has once the first person makes it (see RaceManager)
 @export var finish_limit := 120.0
 
-## The key of the power-ups does something else here: no slot for them
-var own_action := false
-
 # Runs on every peer when the level is spawned
 func _ready() -> void:
 	if cloud_shadows:

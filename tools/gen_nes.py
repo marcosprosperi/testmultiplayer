@@ -1238,19 +1238,8 @@ def totem_face(w, h, angry):
 
 
 strip("totem", [totem_face(18, 28, False), totem_face(18, 28, True)])
-strip("gate", [totem_face(48, 64, False), totem_face(48, 64, True)])
 strip("pellet", [ball(8, [GOLD, ORANGE, RED]), ball(8, [WHITE, GOLD, ORANGE])])
 strip("boulder", [ball(18, [GRAY, GRAY_DARK, (76, 76, 96, 255)]), ball(18, [GRAY, GRAY_DARK, (76, 76, 96, 255)]).rotate(180)])
-strip("crate", [art("""
-KKKKKKKKKKKKKK
-KooooooooooooK
-KoKKooKKooKKoK
-KoKlKKlKKlKKoK
-KoKlKKlKKlKKoK
-KoKKooKKooKKoK
-KooooooooooooK
-KbbbbbbbbbbbbK
-KKKKKKKKKKKKKK""".split())])
 
 # What they throw
 strip("coconut", [ball(11, [ORANGE, BROWN, (72, 20, 0, 255)])])

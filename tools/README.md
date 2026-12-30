@@ -79,7 +79,7 @@ En `tests/` hay guiones que juegan solos, sin ventana. Sirven para ver que un ca
 
       godot --headless --path . -s tools/tests/line_well.gd
 
-- **Emboscada:** las teclas de una persona: disparar, apuntar, romper cosas, tiro triple y caminar por el río.
+- **Emboscada:** las teclas de una persona: pisar soldaditos, saltar tótems, los puentes, el río y la cascada.
 
       godot --headless --path . -s tools/tests/ambush.gd
 

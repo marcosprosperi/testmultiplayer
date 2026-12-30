@@ -1,4 +1,4 @@
 class_name LevelsVersion
 
 ## Written by tools/gen_levels.py: changes whenever a level does
-const HASH = "e4f0454b"
+const HASH = "83b51249"

@@ -54,10 +54,8 @@ gana quien juntó más globos (si empatan, quien llegó primero a esa cantidad).
 - **Líneas:** otro pozo, pero las líneas completas se limpian y toda la pila baja (y vos con ella). Las piezas caen de a una
   y arman una escalera hasta el borde: trepala. Acá, si te aplastan, quedás afuera: el primero en caer termina último, el
   segundo anteúltimo, y así. Los que llegan quedan adelante, en el orden en que llegan.
-- **Emboscada:** corré y disparale a los soldaditos de lata y a los tótems con la tecla de los poderes (mantenela apretada)
-  y apuntá con arriba y abajo. Los puentes revientan detrás del primero que pasa; en el río se camina, pero lento. El tótem
-  grande tapa el paso hasta que se rompe (suman los tiros de todos) y después se trepa la cascada. La caja da tiro triple
-  hasta que perdés.
+- **Emboscada:** cruzá la selva pisando soldaditos de lata y saltando tótems que escupen semillas. Los puentes revientan
+  detrás del primero que pasa; en el río se camina, pero lento. Después se trepa la cascada, entre rocas que caen.
 - **Témpano:** rompé el hielo saltando con la cabeza y subí por el agujero. La piedra no se rompe, y el hielo se vuelve a cerrar.
 - **Contramano:** cruzá los ríos saltando sobre los peces, que nadan para el otro lado. Los violetas se sumergen (avisan con
   burbujas) y los que tienen púas no se pisan.

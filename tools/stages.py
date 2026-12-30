@@ -103,7 +103,7 @@ def emboscada():
     for c0, c1, row in ground + [(a, b, 43) for a, b in rivers]:
         s.ground(c0, c1, row, deep=50 - row)
     s.block(-16, -1, 20, 50)
-    # The cliff, with the way in behind the gate, and the shaft of the falls
+    # The cliff, with the way in, and the shaft of the falls
     top = 40 - 72
     s.block(272, 287, top - 20, 35)
     s.block(314, 350, top, 50)
@@ -123,14 +123,12 @@ def emboscada():
                right=str(right).lower(), **more)
     # (travel 0: stands there and shoots)
     for c, row, travel in [(20, 40, 9), (33, 40, 0), (66, 40, 8), (86, 37, 0), (93, 37, 0), (100, 40, 9), (145, 40, 10), (156, 40, 0),
-                           (170, 36, 0), (182, 38, 6), (222, 40, 10), (234, 40, 0), (246, 37, 6), (253, 37, 0), (30, 36, 0), (107, 36, 0),
+                           (170, 36, 0), (182, 38, 6), (222, 40, 10), (231, 40, 0), (246, 37, 6), (253, 37, 0), (30, 36, 0), (107, 36, 0),
                            (126, 36, 0), (160, 35, 0), (229, 36, 0)]:
         soldier(c, row, travel)
     totem = "race/enemies/totem.tscn"
-    for i, (c, row, right) in enumerate([(74, 40, 0), (111, 40, 0), (165, 32, 0), (189, 38, 0), (239, 40, 0)]):
-        if row != 32:
-            s.node(f"Totem{i}", totem, c * T + 8, row * T, phase=round(rnd.random(), 2))
-    s.node("Gate", totem, 273 * T + 8, 40 * T, big="true", hits=36, respawn_time="inf")
+    for i, (c, row, right) in enumerate([(74, 40, 0), (111, 40, 0), (189, 38, 0), (236, 40, 0)]):
+        s.node(f"Totem{i}", totem, c * T + 8, row * T, phase=round(rnd.random(), 2))
     # Up the falls: ledges every four rows, some of them drifting logs
     ledges = [(28, 36, 5), (105, 36, 5), (118, 40, 4), (124, 36, 5), (132, 39, 4), (158, 35, 5), (199, 35, 6), (227, 36, 5)]
     logs = []
@@ -150,9 +148,10 @@ def emboscada():
             ledges += [(288 + 3, row, 5), (288 + 18, row, 5)]
     vectors = lambda rows: "PackedVector3Array(" + ", ".join(f"{c * T}, {r * T}, {w * T}" for c, r, w in rows) + ")"
     s.props["ledges"], s.props["logs"] = vectors(ledges), vectors(logs)
-    s.props["crates"] = points([(127 * T, 36 * T), (202 * T, 35 * T), (301 * T, 4 * T)])
+    for i, (c, row) in enumerate([(64, 40), (67, 40), (119, 35), (143, 40), (145, 40), (202, 35), (264, 40), (266, 40), (268, 40), (301, 4), (304, 4)]):
+        s.node(f"ItemBox{i}", "race/powerups/item_box.tscn", c * T + 8, row * T - 12)
     for i, (k, right) in enumerate([(3, True), (7, False), (10, True), (12, False), (14, True)]):
-        s.node(f"Spitter{i}", totem, (288 if right else 313) * T + 8, (40 - 4 * k) * T, right=str(right).lower(), reach=300,
+        s.node(f"Spitter{i}", totem, (288 if right else 313) * T + 8, (40 - 4 * k) * T, right=str(right).lower(), reach=190,
                phase=round(i * 0.37 % 1, 2))
     for k, c in ((3, 288), (7, 311), (10, 288), (12, 311), (14, 288)):
         ledges.append((c, 40 - 4 * k, 3))
