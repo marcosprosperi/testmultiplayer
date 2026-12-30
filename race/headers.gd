@@ -12,7 +12,7 @@ class_name Headers extends Arena
 
 const LANE := 60.0
 const GROUND := 236.0
-const ROCKS := 72.0         # underside of the rocks overhead
+const ROCKS := 64.0         # underside of the rocks overhead (4 rows of tiles)
 const HEAD := 31.0          # top of the head over the feet
 const REACH := 15.0
 const GOOD := 7.0           # this close to the middle it's a clean header
@@ -141,7 +141,7 @@ func drive(player: Player, delta: float) -> bool:
 		game.ball.y = ROCKS + 5.0
 		game.speed = Vector2(game.speed.x + randf_range(-38, 38), 40.0)
 		_score(player, 1)
-		player._show_fx.rpc(Fx.DUST, game.ball)
+		player._show_fx.rpc(Fx.DUST, Vector2(game.ball.x, ROCKS + 2))
 	var head: float = player.global_position.y - HEAD
 	if game.speed.y > 0.0 and game.ball.y > head - 5.0 and game.ball.y < head + 12.0 and absf(game.ball.x - x) < REACH \
 			and player._stun_left <= 0.0:
