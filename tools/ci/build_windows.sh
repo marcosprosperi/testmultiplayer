@@ -26,8 +26,9 @@ if [ ! -f "$TEMPLATES/windows_release_x86_64.exe" ]; then
 fi
 
 "$WORK/godot" --headless --path . --import > "$WORK/import.log" 2>&1 || true
-rm -f build/CarrerasLocas.exe
+rm -f build/CarrerasLocas.exe build/*.dll
 "$WORK/godot" --headless --path . --export-release "Windows Desktop" build/CarrerasLocas.exe
 # Godot can fail to export and still exit with 0
 [ -s build/CarrerasLocas.exe ] || { echo "The export didn't produce build/CarrerasLocas.exe"; exit 1; }
-ls -la build/CarrerasLocas.exe
+# (with the Steam add-on, its .dll files come out next to the game: they go together)
+ls -la build/CarrerasLocas.exe $(ls build/*.dll 2>/dev/null)

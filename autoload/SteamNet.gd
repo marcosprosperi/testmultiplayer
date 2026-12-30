@@ -14,6 +14,15 @@ const APP_ID = 480
 ## 480 is shared with everybody's tests: this tells our lobbies apart
 const GAME_KEY = "carreras-locas"
 
+## What the game uses of the add-on, and how many arguments it gives. If a
+## version doesn't have it, Steam stays off instead of breaking the game
+const CALLS = {"steamInitEx": 2, "run_callbacks": 0, "getPersonaName": 0, "createLobby": 2, "joinLobby": 1,
+	"leaveLobby": 1, "setLobbyData": 3, "getLobbyData": 2, "getLobbyOwner": 1, "getNumLobbyMembers": 1,
+	"requestLobbyData": 1, "inviteUserToLobby": 2, "getFriendCount": 1, "getFriendByIndex": 2,
+	"getFriendGamePlayed": 1, "getFriendPersonaState": 1, "getFriendPersonaName": 1}
+const PEER_CALLS = {"create_host": 1, "create_client": 2}
+const SIGNALS = {"lobby_created": 2, "lobby_joined": 4, "join_requested": 2}
+
 const LOBBY_FRIENDS_ONLY = 1
 const FRIENDS_REGULAR = 4            # k_EFriendFlagImmediate
 const RESULT_OK = 1
@@ -55,6 +64,11 @@ func _ready() -> void:
 
 ## `steam` is GodotSteam's singleton (the tests give a make-believe one)
 func start(steam: Object) -> void:
+	var missing = what_is_missing(steam)
+	if not missing.is_empty():
+		problem = "this version of the add-on doesn't fit: " + ", ".join(missing)
+		push_warning("Steam: " + problem)
+		return
 	_steam = steam
 	var answer: Dictionary = _steam.steamInitEx(APP_ID, false)
 	if int(answer.get("status", -1)) != INIT_OK:
@@ -71,6 +85,28 @@ func start(steam: Object) -> void:
 	var at = arguments.find("+connect_lobby")
 	if at != -1 and at + 1 < arguments.size():
 		_invite(arguments[at + 1].to_int())
+
+## Which of CALLS, SIGNALS and PEER_CALLS the add-on doesn't have as expected
+static func what_is_missing(steam: Object) -> Array[String]:
+	var missing: Array[String] = []
+	_compare(CALLS, steam.get_method_list(), true, missing)
+	_compare(SIGNALS, steam.get_signal_list(), false, missing)
+	if not steam.has_method("make_believe_peer"):
+		_compare(PEER_CALLS, ClassDB.class_get_method_list("SteamMultiplayerPeer") \
+			if ClassDB.class_exists("SteamMultiplayerPeer") else [], true, missing)
+	return missing
+
+static func _compare(wanted: Dictionary, there: Array, optional: bool, missing: Array[String]) -> void:
+	for call_name in wanted:
+		var at = there.find_custom(func(m): return m.name == call_name)
+		if at == -1:
+			missing.append(call_name)
+			continue
+		# Optional arguments can be left out
+		var most: int = there[at].args.size()
+		var least: int = most - there[at].default_args.size() if optional else most
+		if wanted[call_name] < least or wanted[call_name] > most:
+			missing.append("%s (%d to %d arguments, not %d)" % [call_name, least, most, wanted[call_name]])
 
 func _process(_delta: float) -> void:
 	_steam.run_callbacks()

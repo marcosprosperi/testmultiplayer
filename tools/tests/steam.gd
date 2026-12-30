@@ -32,6 +32,8 @@ func _initialize() -> void:
 	change_scene_to_file("res://scenes/main_menu.tscn")
 	await create_timer(0.6).timeout
 	check("and the menu doesn't offer it", not current_scene.steam_button.visible)
+	steam_net.start(RefCounted.new())
+	check("an add-on that doesn't fit is left alone", not steam_net.available, steam_net.problem.left(60))
 	steam_net.start(steam)
 	change_scene_to_file("res://scenes/main_menu.tscn")
 	await create_timer(0.6).timeout

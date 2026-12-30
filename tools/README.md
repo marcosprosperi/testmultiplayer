@@ -68,6 +68,9 @@ En `tests/` hay guiones que juegan solos, sin ventana. Sirven para ver que un ca
 
   Los mapas están dibujados con letras en `arenas.py`. `run_bots.sh` es para las carreras (niveles 1 a 17).
 
+- **Steam:** `steam_addon.gd` dice si el complemento instalado tiene todo lo que usa el juego; `steam.gd` prueba las salas
+  con un Steam simulado (dos juegos con la misma carpeta, uno `host` y otro `client`).
+
 El juego acepta `-- --port=N` para usar otro puerto (así corren varias partidas a la vez en la misma PC).
 
 ## Cómo se diseña un nivel

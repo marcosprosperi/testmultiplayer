@@ -49,6 +49,16 @@ gana quien juntó más globos (si empatan, quien llegó primero a esa cantidad).
 
 ## Jugar con otros
 
+### Por Steam
+
+Hace falta el complemento **GodotSteam GDExtension 4.4+** (en Godot: AssetLib, buscar "GodotSteam", instalar, y reiniciar
+el editor) y Steam abierto. Con eso aparece **Crear en Steam** en el menú: desde la sala invitás a tus amigos conectados, o
+ellos encuentran la partida en "Unirse a una partida". Sin el complemento o con Steam cerrado, el juego funciona como siempre.
+
+Usa el número de prueba de Valve (480, "Spacewar"); el propio va en `APP_ID`, en `autoload/SteamNet.gd`. El `.exe` exportado
+va acompañado de archivos `.dll`: hay que mandarlos juntos.
+
+
 Quien arma la partida toca **Crear partida** y elige las reglas y los niveles en la sala.
 
 - **En la misma red (misma casa):** los demás tocan **Unirse a una partida** y la partida aparece sola en la lista.
