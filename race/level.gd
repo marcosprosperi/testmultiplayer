@@ -13,6 +13,9 @@ class_name Level extends Node2D
 ## The shadows of the clouds go over the ground (levels with a sunny sky)
 @export var cloud_shadows := false
 
+## Seconds everybody else has once the first person makes it (see RaceManager)
+@export var finish_limit := 120.0
+
 # Runs on every peer when the level is spawned
 func _ready() -> void:
 	if cloud_shadows:
@@ -30,6 +33,66 @@ func _ready() -> void:
 		if player.is_multiplayer_authority():
 			player.respawn()
 	RaceManager.notify_local_ready()
+
+# --- What a level with rules of its own can change ----------------------------
+
+## Moves the racer for this physics step in its own way. False: as in a race
+func drive(_player: Player, _delta: float) -> bool:
+	return false
+
+## What a bot does here ({dir, jump}); empty: it follows the course (BotBrain)
+func bot_input(_player: Player, _delta: float) -> Dictionary:
+	return {}
+
+## Right after a racer moved as in a race (on the screen of whoever moves it)
+func after_move(_player: Player, _delta: float) -> void:
+	pass
+
+## Something else to draw on a racer, on every screen
+func draw_on(_player: Player) -> void:
+	pass
+
+## A racer made it (for levels without a finish line to cross). Call it on the
+## screen of whoever moves them
+func reach_the_end(player: Player) -> void:
+	var id := player.name.to_int()
+	if player.is_bot():
+		RaceManager.report_bot_finish(id)
+	else:
+		Sfx.play("finish")
+		RaceManager.report_finish.rpc_id(1)
+	Fx.spawn(Fx.CONFETTI, player.global_position + Vector2(0, -30))
+
+## The pose of a racer (see SprintRunner.POSES), "" for the usual ones
+func pose_of(_player: Player) -> String:
+	return ""
+
+## False: the level draws the racers by itself
+func shows_runner() -> bool:
+	return true
+
+## How far a racer got (0 to 1 in a race). Negative: measured along the course
+func measure(_player: Node2D) -> float:
+	return -1.0
+
+## Where a racer comes back after losing. INF: the last flag, or the start
+func respawn_spot(_player: Player) -> Vector2:
+	return Vector2.INF
+
+func death_time() -> float:
+	return Player.DEATH_TIME
+
+## A racer comes back, or the level starts
+func on_respawn(_player: Player) -> void:
+	pass
+
+## Pixels from the feet to the name tag
+func name_height() -> float:
+	return 36.0
+
+## What to do, for the card before the start ("" if it's just a race)
+func help_text() -> String:
+	return ""
 
 ## How far the camera can go: anywhere, in a race
 func limit_camera(camera: Camera2D) -> void:

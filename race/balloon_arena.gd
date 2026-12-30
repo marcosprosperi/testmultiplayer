@@ -1,4 +1,4 @@
-class_name BalloonArena extends Level
+class_name BalloonArena extends Arena
 
 ## A balloon level, after Balloon Fight: one screen, no finish line. Racers fly
 ## by flapping, and whoever has the most balloons when the time is up wins.
@@ -9,7 +9,6 @@ class_name BalloonArena extends Level
 ## screen and moves with the race clock, so only what's already been taken
 ## travels over the network. See BalloonFlight for how racers move.
 
-const WIDTH := 480.0
 ## You leave the screen completely before coming back on the other side
 const MARGIN := 8.0
 const WATER_Y := 250.0
@@ -30,9 +29,7 @@ const FISH_WARNING := 1.1
 const FISH_AIR := 1.1
 const FISH_JUMP := 66.0
 
-@export var duration := 75.0
 @export var schedule_seed := 1
-@export var starts := PackedVector2Array()
 @export var clouds := PackedVector2Array()
 ## Seconds between hens, sparks and fish (0: none)
 @export var hen_every := 0.0
@@ -65,18 +62,31 @@ func _ready() -> void:
 	if not multiplayer.is_server():
 		_request_taken.rpc_id(1)
 
-func limit_camera(camera: Camera2D) -> void:
-	camera.limit_left = 0
-	camera.limit_top = 0
-	camera.limit_right = int(WIDTH)
-	camera.limit_bottom = 270
-
 func _process(_delta: float) -> void:
 	_front.queue_redraw()
 	_sky.queue_redraw()
 
-func start_spot(index: int) -> Vector2:
-	return starts[posmod(index, starts.size())] + Vector2(0, -1)
+func drive(player: Player, delta: float) -> bool:
+	player.flight.update(delta)
+	return true
+
+func draw_on(player: Player) -> void:
+	player.flight.draw()
+
+func pose_of(player: Player) -> String:
+	return player.flight.pose()
+
+func on_respawn(player: Player) -> void:
+	player.flight.reset()
+
+func name_height() -> float:
+	return 52.0
+
+func score_note(score: int) -> String:
+	return "+%d globos" % score
+
+func help_text() -> String:
+	return "%s: aletear  ·  Juntá globos y pinchá los ajenos cayéndoles encima" % Settings.key_name("jump")
 
 func solid_at(at: Vector2) -> bool:
 	return _solid.has(Vector2i((at / TILE).floor()))

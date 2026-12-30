@@ -1,6 +1,6 @@
 class_name ArenaBoard extends Control
 
-## Along the top in the balloon levels: how many each racer has (whoever is
+## Along the top in the levels with a score: how many each racer has (whoever is
 ## winning in gold, you with an arrow) and the time left in the middle
 
 const ART := preload("res://ui/race_art.gd")
@@ -26,13 +26,13 @@ func _draw() -> void:
 	ids.sort_custom(func(a, b): return PlayersManager.joined_players[a].color < PlayersManager.joined_players[b].color)
 	var most := 0
 	for id in ids:
-		most = maxi(most, RaceManager.coins_of(id))
+		most = maxi(most, arena.score_of(id))
 	for i in ids.size():
 		var id: int = ids[i]
-		var count := RaceManager.coins_of(id)
+		var count := arena.score_of(id)
 		var at := Vector2(8 + i * CELL + (CLOCK if i >= 4 else 0.0), 0)
-		Nes.stamp(self, "globe", 0, at + Vector2(13, 21), false, Vector2.ONE, null, PlayersManager.color_of(id))
+		arena.draw_icon(self, at + Vector2(13, 21), PlayersManager.color_of(id))
 		if id == multiplayer.get_unique_id():
 			draw_colored_polygon(PackedVector2Array([at + Vector2(-1, 5), at + Vector2(4, 9), at + Vector2(-1, 13)]), ART.GOLD)
-		ART.text(self, TITLE_FONT, at + Vector2(23, 13), str(count), 8, ART.GOLD if count == most and most > 0 else Color.WHITE)
+		ART.text(self, TITLE_FONT, at + Vector2(23, 13), arena.score_text(count), 8, ART.GOLD if count == most and most > 0 else Color.WHITE)
 	draw_rect(Rect2(0, 18, size.x, 1), Color.WHITE)

@@ -87,8 +87,20 @@ func _initialize() -> void:
 	await create_timer(4.0).timeout
 	say("finish order %s (expect both)" % [race.finish_order])
 
-	# The next race starts by itself; then the host takes everyone to the lobby
-	await create_timer(9.0).timeout
+	# The next race waits until both of them accept: first only the guest does
+	await create_timer(2.0).timeout
+	say("before accepting: race %d (expect 1), waiting for %d (expect 2)" % [race.round_index + 1, race.waiting_for().size()])
+	if role == "client":
+		await create_timer(0.5).timeout
+		race.accept_next()
+		await create_timer(1.5).timeout
+	else:
+		await create_timer(2.0).timeout
+	say("only the guest accepted: race %d (expect 1), waiting for %s (expect [1])" % [race.round_index + 1, race.waiting_for()])
+	await create_timer(0.5).timeout
+	if role == "host":
+		race.accept_next()
+	await create_timer(6.0).timeout
 	say("race %d: %s, moving: %s" % [race.round_index + 1, race.level_title, race.can_move()])
 	if role == "host":
 		await create_timer(1.0).timeout

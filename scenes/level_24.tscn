@@ -1,0 +1,27 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://race/deep_fall.gd" id="stage"]
+[ext_resource type="TileSet" path="res://resources/level_tileset.tres" id="level_tileset"]
+[ext_resource type="PackedScene" path="res://race/backgrounds/cave.tscn" id="background"]
+
+
+[node name="Level_24" type="Node2D"]
+script = ExtResource("stage")
+start_y = 640.0
+depth = 7600.0
+schedule_seed = 24
+finish_limit = 30.0
+camera_offset = Vector2(0, 74)
+music = "dark"
+
+[node name="Background" parent="." instance=ExtResource("background")]
+
+[node name="Spawn" type="Marker2D" parent="." groups=["spawn"]]
+position = Vector2(120, 640)
+
+[node name="Hazards" type="Node2D" parent="."]
+
+
+[node name="TileMapLayer" type="TileMapLayer" parent="."]
+tile_map_data = PackedByteArray("AAA=")
+tile_set = ExtResource("level_tileset")

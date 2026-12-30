@@ -69,6 +69,7 @@ phase = {round(i * 0.37 % 1, 2)}
 [node name="Level_{self.number}" type="Node2D"]
 script = ExtResource("arena")
 starts = {vectors(starts)}
+duration = 75.0
 clouds = {vectors(clouds)}
 {extra}
 [node name="Background" parent="." instance=ExtResource("background")]

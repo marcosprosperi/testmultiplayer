@@ -5,7 +5,7 @@ class_name Nes extends RefCounted
 ## pixel art (resources/nes, made by tools/gen_nes.py)
 
 ## How many frames each sheet has (1 if it isn't here)
-const FRAMES = {"runner": 5, "hen": 3, "ram": 5, "mole": 5, "spider": 3, "snail": 3, "monkey": 4, "snowman": 4,
+const FRAMES = {"runner": 21, "front": 7, "doll": 10, "ball": 2, "pieces": 7, "iceblock": 2, "swimmer": 2, "whale": 2, "puffer": 2, "hen": 3, "ram": 5, "mole": 5, "spider": 3, "snail": 3, "monkey": 4, "snowman": 4,
 	"skeleton": 4, "imp": 4, "bone": 2, "flare": 2, "golem": 3, "wave": 2, "croc": 3, "water": 2, "spiky": 2, "bat": 3, "bee": 3, "frog": 3, "ghost": 2, "fireball": 2,
 	"penguin": 3, "hawk": 3, "coin": 3, "box": 4, "flag": 4, "finish": 4, "saw": 3,
 	"crusher": 2, "plank": 2, "fan": 4, "button": 2, "torch": 2, "banner": 4, "lava": 2, "icons": 9, "bubble": 3,
@@ -35,17 +35,18 @@ static func stamp(canvas: CanvasItem, sheet: String, index: int, foot := Vector2
 		Rect2(size.x * index, 0, size.x, size.y), tint)
 	canvas.draw_set_transform(Vector2.ZERO)
 
-## The racer's sheet in a player's color
-static func runner(color: Color) -> Texture2D:
-	if not _runners.has(color):
-		var image: Image = sheet_of("runner").get_image()
+## The racer's sheet (or another one with the same magenta) in a player's color
+static func runner(color: Color, sheet := "runner") -> Texture2D:
+	var key = [sheet, color]
+	if not _runners.has(key):
+		var image: Image = sheet_of(sheet).get_image()
 		image.convert(Image.FORMAT_RGBA8)
 		for y in image.get_height():
 			for x in image.get_width():
 				if image.get_pixel(x, y).is_equal_approx(PAINT):
 					image.set_pixel(x, y, color)
-		_runners[color] = ImageTexture.create_from_image(image)
-	return _runners[color]
+		_runners[key] = ImageTexture.create_from_image(image)
+	return _runners[key]
 
 ## A flat round light, stepped like pixels
 static func glow(canvas: CanvasItem, at: Vector2, radius: int, color: Color) -> void:

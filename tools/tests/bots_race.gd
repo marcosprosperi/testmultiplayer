@@ -60,6 +60,9 @@ func _initialize() -> void:
 						near.append(node.name)
 				say("%s died at %s near %s" % [player.name, before.round(), ", ".join(near.slice(0, 4))])
 			last_position[player.name] = player.global_position
+	for player in get_nodes_in_group("player"):
+		if player.is_bot() and not times.has(player.name.to_int()):
+			say("still going: %s at %s" % [player.name, player.global_position.round()])
 	var bot_times = times.values()
 	print("RESULT level %d (%s): %d/7 bots finished, %d deaths, best %.1fs, worst %.1fs" % [index + 1, title,
 		bot_times.size(), deaths, bot_times.min() if not bot_times.is_empty() else -1.0,

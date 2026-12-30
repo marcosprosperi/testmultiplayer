@@ -29,6 +29,12 @@
 [ext_resource type="PackedScene" path="res://scenes/level_18.tscn" id="28_level18"]
 [ext_resource type="PackedScene" path="res://scenes/level_19.tscn" id="29_level19"]
 [ext_resource type="PackedScene" path="res://scenes/level_20.tscn" id="30_level20"]
+[ext_resource type="PackedScene" path="res://scenes/level_21.tscn" id="31_level21"]
+[ext_resource type="PackedScene" path="res://scenes/level_22.tscn" id="32_level22"]
+[ext_resource type="PackedScene" path="res://scenes/level_23.tscn" id="33_level23"]
+[ext_resource type="PackedScene" path="res://scenes/level_24.tscn" id="34_level24"]
+[ext_resource type="PackedScene" path="res://scenes/level_25.tscn" id="35_level25"]
+[ext_resource type="PackedScene" path="res://scenes/level_26.tscn" id="36_level26"]
 
 [sub_resource type="Resource" id="LevelInfo_1"]
 script = ExtResource("10_level_info")
@@ -153,9 +159,51 @@ difficulty = 3
 balloons = true
 scene = ExtResource("30_level20")
 
+[sub_resource type="Resource" id="LevelInfo_21"]
+script = ExtResource("10_level_info")
+title = "Bloques"
+difficulty = 2
+goal = "Trepá la pila de piezas y salí por arriba"
+scene = ExtResource("31_level21")
+
+[sub_resource type="Resource" id="LevelInfo_22"]
+script = ExtResource("10_level_info")
+title = "Témpano"
+difficulty = 2
+goal = "Rompé el hielo con la cabeza y subí"
+scene = ExtResource("32_level22")
+
+[sub_resource type="Resource" id="LevelInfo_23"]
+script = ExtResource("10_level_info")
+title = "Contramano"
+difficulty = 3
+goal = "Cruzá los ríos saltando sobre los peces"
+scene = ExtResource("33_level23")
+
+[sub_resource type="Resource" id="LevelInfo_24"]
+script = ExtResource("10_level_info")
+title = "Precipicio"
+difficulty = 2
+goal = "Caé esquivando trampas"
+scene = ExtResource("34_level24")
+
+[sub_resource type="Resource" id="LevelInfo_25"]
+script = ExtResource("10_level_info")
+title = "Jueguitos"
+difficulty = 1
+goal = "Puntaje: que no se caiga la pelota"
+scene = ExtResource("35_level25")
+
+[sub_resource type="Resource" id="LevelInfo_26"]
+script = ExtResource("10_level_info")
+title = "A inflar"
+difficulty = 1
+goal = "El primero que infla su globo gana"
+scene = ExtResource("36_level26")
+
 [node name="Main" type="Node" unique_id=1346978070]
 script = ExtResource("1_o5qli")
-levels = Array[Resource]([SubResource("LevelInfo_1"), SubResource("LevelInfo_2"), SubResource("LevelInfo_3"), SubResource("LevelInfo_4"), SubResource("LevelInfo_5"), SubResource("LevelInfo_6"), SubResource("LevelInfo_7"), SubResource("LevelInfo_8"), SubResource("LevelInfo_9"), SubResource("LevelInfo_10"), SubResource("LevelInfo_11"), SubResource("LevelInfo_12"), SubResource("LevelInfo_13"), SubResource("LevelInfo_14"), SubResource("LevelInfo_15"), SubResource("LevelInfo_16"), SubResource("LevelInfo_17"), SubResource("LevelInfo_18"), SubResource("LevelInfo_19"), SubResource("LevelInfo_20")])
+levels = Array[Resource]([SubResource("LevelInfo_1"), SubResource("LevelInfo_2"), SubResource("LevelInfo_3"), SubResource("LevelInfo_4"), SubResource("LevelInfo_5"), SubResource("LevelInfo_6"), SubResource("LevelInfo_7"), SubResource("LevelInfo_8"), SubResource("LevelInfo_9"), SubResource("LevelInfo_10"), SubResource("LevelInfo_11"), SubResource("LevelInfo_12"), SubResource("LevelInfo_13"), SubResource("LevelInfo_14"), SubResource("LevelInfo_15"), SubResource("LevelInfo_16"), SubResource("LevelInfo_17"), SubResource("LevelInfo_18"), SubResource("LevelInfo_19"), SubResource("LevelInfo_20"), SubResource("LevelInfo_21"), SubResource("LevelInfo_22"), SubResource("LevelInfo_23"), SubResource("LevelInfo_24"), SubResource("LevelInfo_25"), SubResource("LevelInfo_26")])
 
 [node name="PlayersSpawner" type="MultiplayerSpawner" parent="." unique_id=1942581705]
 _spawnable_scenes = PackedStringArray("uid://g03n8e1oanp3")

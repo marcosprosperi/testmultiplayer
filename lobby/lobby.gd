@@ -280,19 +280,19 @@ func _refresh_level_rows() -> void:
 func _make_level_card(index: int) -> Button:
 	var info = main.levels[index]
 	var card = Button.new()
-	card.custom_minimum_size = Vector2(59, 51)
+	card.custom_minimum_size = Vector2(59, 41)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.clip_contents = true
 	card.focus_mode = Control.FOCUS_ALL
 	card.tooltip_text = "%s · %s" % [info.title, DIFFICULTY_TEXT[info.difficulty]]
 	card.pressed.connect(_on_level_card_pressed.bind(index))
 	var box = VBoxContainer.new()
-	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 4)
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 3)
 	box.add_theme_constant_override("separation", 1)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(box)
 	var preview = LevelPreview.new()
-	preview.custom_minimum_size = Vector2(0, 24)
+	preview.custom_minimum_size = Vector2(0, 16)
 	preview.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	preview.show_level(info.scene)
@@ -317,12 +317,14 @@ func _make_level_card(index: int) -> Button:
 	tag.content_margin_right = 3
 	difficulty.add_theme_stylebox_override("normal", tag)
 	preview.add_child(difficulty)
+	if info.goal != "":
+		card.tooltip_text += " · " + info.goal
 	if info.balloons:
 		card.tooltip_text += " · Globos: gana quien junta más"
 		var globe = TextureRect.new()
 		globe.texture = Nes.sheet_of("globe")
 		globe.modulate = Color("#f83800")
-		globe.position = Vector2(34, 0)
+		globe.position = Vector2(20, -2)
 		globe.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		preview.add_child(globe)
 	difficulty.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE)

@@ -21,7 +21,6 @@ const WALK_ACCEL := 700.0
 const WALL_BOUNCE := 0.75
 const STOMP := -125.0
 const SAFE_TIME := 1.6
-const DEATH_TIME := 1.6
 const PUMP_TIME := 1.4
 
 var player: Player
@@ -49,7 +48,7 @@ func reset() -> void:
 	_asked.clear()
 
 func update(delta: float) -> void:
-	var arena := RaceManager.arena()
+	var arena := RaceManager.arena() as BalloonArena
 	var id := player.name.to_int()
 	player._safe_left = maxf(player._safe_left - delta, 0.0)
 	_bump_left = maxf(_bump_left - delta, 0.0)
@@ -86,7 +85,7 @@ func update(delta: float) -> void:
 		# With a single balloon each flap does less
 		velocity.y = maxf(minf(velocity.y, 40.0) - FLAP * (1.0 if player.balloons >= FULL else 0.8), -MAX_RISE)
 		velocity.x = clampf(velocity.x + way * FLAP_PUSH, -MAX_SPEED, MAX_SPEED)
-		_flap_shown = 0.12
+		_flap_shown = 0.14
 		if player.is_local():
 			Sfx.play("flap", -10.0)
 	if way != 0.0:
@@ -194,6 +193,14 @@ func lose_balloon(arena: BalloonArena, by: int) -> void:
 	arena.report_pop(player.name.to_int(), by)
 	if player.balloons <= 0:
 		player.die(true)
+
+## Arms up to fall slowly, down with each flap, legs along with the way you go
+func pose() -> String:
+	if player.is_on_floor():
+		return "pump_up" if _still > 0.0 and int(_still * 8.0) % 2 == 0 else ("pump_down" if _still > 0.0 else "")
+	if _flap_shown > 0.0:
+		return "flap_down"
+	return "fall" if player.velocity.y > 95.0 else "flap_up"
 
 func draw() -> void:
 	if not player.animated_sprite_2d.visible:

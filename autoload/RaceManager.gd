@@ -6,8 +6,10 @@ const POINTS = [25, 18, 15, 12, 10, 8, 6, 4]
 ## Each coin is +1 point but makes you this much slower, up to MAX_SLOWDOWN
 const COIN_SLOWDOWN = 0.04
 const MAX_SLOWDOWN = 0.3
-## Seconds the results table stays up before the next race
-const RESULTS_TIME = 6.0
+## Nobody accepts the next race by accident: keys don't count this soon
+const ACCEPT_DELAY = 1.0
+## The host can start without the ones who are away after this long
+const AWAY_TIME = 15.0
 ## Seconds the champion is shown before a new championship starts
 const FINAL_RESULTS_TIME = 10.0
 ## Once every person crossed the line, bots get this long to finish too
@@ -25,6 +27,8 @@ const GRID_GAP = 22.0
 enum State { WAITING, COUNTDOWN, RACING }
 
 signal finish_order_changed
+# Someone is ready for the next race (between races)
+signal accepted_changed
 signal state_changed
 signal grid_changed
 signal round_changed
@@ -79,6 +83,10 @@ var _announced_finishes: Array = []
 # yet). Synced by the server
 var finish_deadline := -1.0
 var _changing_level := false
+# Between races: who accepted the next one, out of whom (synced by the server)
+var _accepted: Array = []
+var _people: Array = []
+var _go_ahead := false
 # See get_progress
 var _progress_cache := {}
 var _progress_frame := -1
@@ -133,6 +141,8 @@ func reset() -> void:
 	effects = {}
 	finish_deadline = -1.0
 	finish_order_changed.emit()
+	_accepted = []
+	_people = []
 	state_changed.emit()
 	grid_changed.emit()
 
@@ -272,10 +282,10 @@ func _sync_state(new_state: State, value: int, elapsed := 0.0) -> void:
 	countdown_value = value
 	state_changed.emit()
 
-## The level being played if it's a balloon level (no finish line: whoever has
-## the most balloons when the time is up wins), or null
-func arena() -> BalloonArena:
-	return current_level as BalloonArena if is_instance_valid(current_level) else null
+## The level being played if it's one with a score (no finish line: whoever has
+## the most when the time is up wins), or null
+func arena() -> Arena:
+	return current_level as Arena if is_instance_valid(current_level) else null
 
 func get_spawn_position() -> Vector2:
 	var spawn = _find_in_level("spawn")
@@ -316,9 +326,10 @@ func get_progress(player: Node2D) -> float:
 	return _progress_cache[key]
 
 func _measure_progress(player: Node2D) -> float:
-	if arena():
-		var id = player.name.to_int()
-		return coins_of(id) + 0.5 - _coins_at.get(id, 0.0) / 1000.0
+	if is_instance_valid(current_level) and current_level is Level:
+		var own = current_level.measure(player)
+		if own >= 0.0:
+			return own
 	var path = current_level.get_node_or_null("Course") as Path2D if is_instance_valid(current_level) else null
 	if path and path.curve and path.curve.point_count >= 2:
 		var curve = path.curve
@@ -375,7 +386,7 @@ func _finish(id: int) -> void:
 	_check_everyone_finished()
 	# A person made it: the clock starts for the rest
 	if id > 0 and not _changing_level:
-		_set_deadline(FINISH_TIME_LIMIT)
+		_set_deadline(current_level.finish_limit if current_level is Level else FINISH_TIME_LIMIT)
 
 # Also runs when someone leaves, so the race doesn't wait for them
 func _check_everyone_finished() -> void:
@@ -398,9 +409,10 @@ func _check_everyone_finished() -> void:
 		if not PlayersManager.has_player(id):
 			continue
 		var gained = POINTS[results.size()] if results.size() < POINTS.size() else 0
-		var coins = coins_of(id) if PlayersManager.coins_enabled() or arena() else 0
+		var coins = arena().points_for(coins_of(id)) if arena() else (coins_of(id) if PlayersManager.coins_enabled() else 0)
 		PlayersManager.add_race_result(id, results.size() + 1, gained + coins)
-		results.append({"id": id, "position": results.size() + 1, "gained": gained, "coins": coins, "balloons": arena() != null})
+		results.append({"id": id, "position": results.size() + 1, "gained": gained, "coins": coins,
+			"note": arena().score_note(arena().score_of(id)) if arena() else ""})
 	for result in results:
 		result["name"] = PlayersManager.name_of(result.id)
 		result["color"] = PlayersManager.color_of(result.id)
@@ -409,7 +421,10 @@ func _check_everyone_finished() -> void:
 	var final = is_last_round()
 	_show_results.rpc(results, final)
 
-	await get_tree().create_timer(FINAL_RESULTS_TIME if final else RESULTS_TIME).timeout
+	if final:
+		await get_tree().create_timer(FINAL_RESULTS_TIME).timeout
+	else:
+		await _everyone_accepts(results.map(func(r): return r.id).filter(func(id): return id > 0), token)
 	# The host went back to the lobby (or left) meanwhile
 	if token != _race_token:
 		return
@@ -417,6 +432,58 @@ func _check_everyone_finished() -> void:
 		PlayersManager.championship_over.emit()
 	else:
 		PlayersManager.finish_level.emit()
+
+# Server: the next race waits until every person is ready for it (bots always
+# are: playing alone against them, it's up to the host). The host can go ahead
+# without the ones who are away
+func _everyone_accepts(people: Array, token: int) -> void:
+	_accepted = []
+	_go_ahead = false
+	_sync_accepted.rpc(_accepted, people)
+	while token == _race_token and not _go_ahead:
+		await get_tree().process_frame
+		if waiting_for().is_empty():
+			break
+	# A moment to see that everybody is
+	if token == _race_token:
+		await get_tree().create_timer(0.4).timeout
+
+## Who the next race is still waiting for
+func waiting_for() -> Array:
+	return _people.filter(func(id): return PlayersManager.has_player(id) and not _accepted.has(id))
+
+func has_accepted(id: int) -> bool:
+	return _accepted.has(id)
+
+## The next race waits for them (bots and whoever joined meanwhile don't count)
+func must_accept(id: int) -> bool:
+	return _people.has(id)
+
+## "I'm ready for the next race"
+func accept_next() -> void:
+	_request_accept.rpc_id(1)
+
+## Host only: start it without whoever hasn't accepted
+func start_without_the_rest() -> void:
+	if multiplayer.is_server():
+		_go_ahead = true
+
+@rpc("any_peer", "call_local", "reliable")
+func _request_accept() -> void:
+	if not multiplayer.is_server() or not _changing_level:
+		return
+	var id = multiplayer.get_remote_sender_id()
+	if id == 0:
+		id = multiplayer.get_unique_id()
+	if _people.has(id) and not _accepted.has(id):
+		_accepted.append(id)
+		_sync_accepted.rpc(_accepted, _people)
+
+@rpc("authority", "call_local", "reliable")
+func _sync_accepted(accepted: Array, people: Array) -> void:
+	_accepted = accepted
+	_people = people
+	accepted_changed.emit()
 
 ## Seconds until the race ends for whoever is still running (INF: no limit yet)
 func time_left() -> float:

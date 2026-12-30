@@ -35,6 +35,7 @@ var length := 0.0
 
 var _player: Player
 var _shot := 0.0
+var _reeling := false
 var _shot_way := Vector2.ZERO
 # Which way each bend was wrapped (1 or -1), to know when it comes undone
 var _senses: Array[float] = []
@@ -51,6 +52,15 @@ func is_attached() -> bool:
 func aim_way() -> Vector2:
 	return Vector2(cos(aim) * facing, -sin(aim))
 
+## Climbing while it's reeled in, or legs swung forward and back with the ride
+func pose() -> String:
+	if _reeling and _player.velocity.length() < 260.0:
+		return "climb" if int(Time.get_ticks_msec() / 110.0) % 2 == 0 else "hang"
+	var ahead := _player.velocity.x * facing
+	if absf(ahead) < 55.0:
+		return "hang"
+	return "swing_front" if ahead > 0.0 else "swing_back"
+
 func release() -> void:
 	_shot = 0.0
 	_senses.clear()
@@ -65,6 +75,7 @@ func release() -> void:
 func update(direction: float, reel: float, fire: bool, delta: float, top_speed := MAX_SPEED) -> bool:
 	if direction:
 		facing = signf(direction)
+	_reeling = reel < 0.0
 	if is_attached():
 		if fire:
 			release()

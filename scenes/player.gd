@@ -51,6 +51,14 @@ var balloons := BalloonFlight.FULL
 var flight := BalloonFlight.new(self)
 # Synced so everyone sees the speed lines
 var slipstream := false
+# Synced: the pose of the moment (see SprintRunner.POSES; "": the animation's)
+var pose := ""
+# Synced: what this one is playing with in some levels (where the ball is, how
+# far down the pump...). What it means is up to the level
+var toy := Vector2.ZERO
+var _land_shown := 0.0
+var _turn_shown := 0.0
+var _last_way := 0.0
 var _draft_left := 0.0
 var _draft_side := 0.0
 var _launch_window := 0.0
@@ -144,6 +152,11 @@ func _ready() -> void:
 		camera_2d.enabled = false
 
 func _physics_process(delta: float) -> void:
+	_move(delta)
+	if is_multiplayer_authority():
+		pose = _pose_now(delta)
+
+func _move(delta: float) -> void:
 	_last_position = global_position
 	# Only the player with authority processes input
 	if not is_multiplayer_authority():
@@ -153,12 +166,11 @@ func _physics_process(delta: float) -> void:
 		net_position = position
 		return
 
-	if RaceManager.arena():
-		flight.update(delta)
+	var course = RaceManager.current_level
+	if is_instance_valid(course) and course is Level and course.drive(self, delta):
 		net_position = position
 		return
 
-	var course = RaceManager.current_level
 	var rope_level := is_instance_valid(course) and course.has_method("bot_rope")
 	var hanging := rope_level and rope.is_attached()
 	if is_on_floor() && int(velocity.x) == 0:
@@ -174,7 +186,11 @@ func _physics_process(delta: float) -> void:
 	_safe_left = maxf(_safe_left - delta, 0.0)
 	_stun_left = maxf(_stun_left - delta, 0.0)
 
-	var bot_input = brain.update(delta) if brain and not rope_level else {}
+	var bot_input = {}
+	if brain and not rope_level:
+		bot_input = course.bot_input(self, delta) if is_instance_valid(course) and course is Level else {}
+		if bot_input.is_empty():
+			bot_input = brain.update(delta)
 	# Your keys don't move you while a menu is open over the race
 	var keys = brain == null and not Settings.menu_open
 	if keys and not frozen and Input.is_action_just_pressed("use_item") and RaceManager.item_of(name.to_int()) != "" \
@@ -299,9 +315,43 @@ func _physics_process(delta: float) -> void:
 		_show_fx.rpc(Fx.DUST, global_position)
 	elif not _was_on_floor and is_on_floor():
 		_show_fx.rpc(Fx.DUST, global_position)
+	if is_on_floor() and not _was_on_floor:
+		_land_shown = 0.1
 	_was_on_floor = is_on_floor()
 	_unsnag()
+	if is_instance_valid(course) and course is Level:
+		course.after_move(self, delta)
 	net_position = position
+
+# What the drawing shows besides running, jumping and standing still
+func _pose_now(delta: float) -> String:
+	_land_shown = maxf(_land_shown - delta, 0.0)
+	_turn_shown = maxf(_turn_shown - delta, 0.0)
+	var level = RaceManager.current_level
+	if _stun_left > 0.0:
+		return "dizzy"
+	if RaceManager.has_finished(name.to_int()):
+		return "cheer" if int(Time.get_ticks_msec() / 220.0) % 2 == 0 else ""
+	if rope.is_attached():
+		return rope.pose()
+	if rope_tip != Vector2.ZERO:
+		return "climb"
+	if is_instance_valid(level) and level is Level:
+		var own = level.pose_of(self)
+		if own != "":
+			return own
+	if not is_on_floor():
+		return "fall" if velocity.y > 130.0 else ""
+	var way = signf(velocity.x)
+	if way != 0.0 and way != _last_way:
+		if _last_way != 0.0:
+			_turn_shown = 0.12
+		_last_way = way
+	elif way == 0.0:
+		_last_way = 0.0
+	if _turn_shown > 0.0:
+		return "skid"
+	return "land" if _land_shown > 0.0 and absf(velocity.x) < 10.0 else ""
 
 # Someone else's player: glide to where their screen says they are
 func _follow_net(delta: float) -> void:
@@ -354,8 +404,8 @@ func _is_in_slipstream(direction: float) -> bool:
 
 # Speed lines behind the player while in the slipstream
 func _draw() -> void:
-	if RaceManager.arena():
-		flight.draw()
+	if is_instance_valid(RaceManager.current_level) and RaceManager.current_level is Level:
+		RaceManager.current_level.draw_on(self)
 	_draw_rope()
 	_draw_effects()
 	if not slipstream and _launch_left <= 0:
@@ -423,15 +473,19 @@ func _update_name_label() -> void:
 	name_label.position = Vector2(-name_label.size.x / 2.0, -36)
 	PlayerLook.paint(animated_sprite_2d, PlayersManager.color_of(id))
 
+func _name_height() -> float:
+	var level = RaceManager.current_level
+	return level.name_height() if is_instance_valid(level) and level is Level else 36.0
+
 # When players bunch up, only one name per bunch shows (yours always does)
 func _update_name_visibility() -> void:
 	if _dying or not animated_sprite_2d.visible:
 		return
 	if is_local():
 		name_label.visible = true
-		name_label.position.y = (-54 if RaceManager.arena() else -38) + sin(Time.get_ticks_msec() / 200.0) * 1.5
+		name_label.position.y = -_name_height() - 2 + sin(Time.get_ticks_msec() / 200.0) * 1.5
 		return
-	name_label.position.y = -52 if RaceManager.arena() else -36
+	name_label.position.y = -_name_height()
 	var id = name.to_int()
 	var crowded = false
 	for other in get_tree().get_nodes_in_group("player"):
@@ -530,8 +584,9 @@ func die(pit := false) -> void:
 	_show_fx.rpc(Fx.POOF, global_position + Vector2(0, -8))
 	if _fade:
 		create_tween().tween_property(_fade, "color:a", 0.55, DEATH_TIME)
-	# (in the balloon levels it costs you a bit more time)
-	await get_tree().create_timer(BalloonFlight.DEATH_TIME if RaceManager.arena() else DEATH_TIME).timeout
+	var level = RaceManager.current_level
+	# (some levels make it cost a bit more time)
+	await get_tree().create_timer(level.death_time() if is_instance_valid(level) and level is Level else DEATH_TIME).timeout
 	if not is_inside_tree():
 		return
 	respawn()
@@ -566,14 +621,18 @@ func respawn() -> void:
 	_launch_left = 0
 	_draft_left = 0
 	slipstream = false
-	flight.reset()
+	toy = Vector2.ZERO
+	var level = RaceManager.current_level
+	if is_instance_valid(level) and level is Level:
+		level.on_respawn(self)
 	if not RaceManager.has_spawn():
 		return
-	if RaceManager.arena():
-		global_position = RaceManager.get_start_position(name.to_int())
-		snap_camera()
-		return
 	if RaceManager.can_move():
+		var own_spot = level.respawn_spot(self) if level is Level else Vector2.INF
+		if own_spot != Vector2.INF:
+			global_position = own_spot
+			snap_camera()
+			return
 		if checkpoint != null and PlayersManager.checkpoints_enabled():
 			global_position = checkpoint
 		else:

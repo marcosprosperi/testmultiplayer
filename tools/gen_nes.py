@@ -117,7 +117,392 @@ def outlined(img):
 runner = ([art(HEAD + BODY + LEGS["idle"].split())]
       + [art(HEAD + RUN_ARMS + LEGS[k].split()) for k in ("run1", "run2", "run3")]
       + [art(HEAD + JUMP_ARMS + LEGS["jump"].split())])
+# More poses: the arms (6 rows) and the legs (4) of each one. The order is the
+# one of POSES in ui/sprint_runner.gd
+UP_ARMS = """
+.PP.KKKKKKKKKK..
+PPPPKWPPPPPPWK..
+..PPKWPPPPPPWK..
+....KKPPPPPPK...
+.....KPPPPPPK...
+.....KKGGGGK....""".split()
+CLIMB_ARMS = """
+.PP.KKKKKKKKKK..
+PPPPKWPPPPPPKWK.
+..PPKWPPPPPPKWK.
+....KKPPPPPPKK..
+.....KPPPPPPK...
+.....KKGGGGK....""".split()
+WIDE_ARMS = """
+.PP..KKKKKKK....
+PPKKKPPPPPPKKK..
+.KWWPPPPPPPPWWK.
+..KKKPPPPPPKKK..
+....KPPPPPPK....
+....KKGGGGKK....""".split()
+DOWN_ARMS = """
+.PP..KKKKKKK....
+PPPPKPPPPPPK....
+..PKPPPPPPPPK...
+.KWPKPPPPPKPWK..
+.KWWKPPPPPKWWK..
+..KKKGGGGGKKK...""".split()
+FALL_ARMS = """
+PKKK.KKKKKKKKKK.
+KWWPKPPPPPPPWWK.
+.KKPPPPPPPPPKK..
+..PPKPPPPPPK....
+.PP.KPPPPPPK....
+.P..KKGGGGKK....""".split()
+CHEER_ARMS = """
+.PP..KKKKKKKKWK.
+PPPPKPPPPPPPPWK.
+..PPKPPPPPPPKK..
+...KWKPPPPPK....
+...KWKPPPPPK....
+....KKGGGGKK....""".split()
+PUSH_ARMS = """
+.PP..KKKKKKK....
+PPPPKPPPPPPKKKK.
+..PPKPPPPPPPPWWK
+....KPPPPPPKKWWK
+....KPPPPPPK.KK.
+....KKGGGGKK....""".split()
+POSE_LEGS = {
+    "hang": """
+.....KPPKPPK....
+.....KPPKPPK....
+.....KKKKKKK....
+.....KKK.KKK....""",
+    "front": """
+.....KPPPPPPKKK.
+.....KKPPPPPPKKK
+.......KKKKKKKKK
+................""",
+    "back": """
+..KKKPPPPPPK....
+.KKKPPPPPPKK....
+.KKKKKKKKK......
+..KK............""",
+    "tuck": """
+.....KPPPPPPKK..
+.....KPPKKPPPKK.
+....KKKK..KKKKK.
+....KKK.........""",
+    "open": """
+...KPPPPPPPPK...
+..KPPKK..KPPKK..
+.KKKK.....KKKK..
+.KKK.......KKK..""",
+    "squat": """
+...KPPPPPPPPK...
+..KPPPKKKKPPPK..
+..KKKKK..KKKKKK.
+................""",
+    "brake": """
+....KPPPPPPKKKK.
+...KPPKKKPPPPKKK
+..KKKK..KKKKKKK.
+..KKKK..........""",
+    "sit": """
+....KPPPPPPPKKK.
+....KPPPPPPPPKKK
+....KKKKKKKKKKKK
+................"""}
+BLINK = [r.replace("KKWKKWKK", "KKKKKKKK") for r in HEAD]
+DIZZY = HEAD[:6] + ["...KWsKWKWWKWK..", "...KWsKKWKKWKK..", "...KssKWKWWKWK.."] + HEAD[9:]
+def pose(head, arms, legs):
+    return art(head + arms + (POSE_LEGS.get(legs) or LEGS[legs]).split())
+runner += [pose(HEAD, UP_ARMS, "hang"), pose(HEAD, UP_ARMS, "front"), pose(HEAD, UP_ARMS, "back"), pose(HEAD, CLIMB_ARMS, "tuck"),
+           pose(HEAD, FALL_ARMS, "hang"), pose(HEAD, DOWN_ARMS, "tuck"), pose(HEAD, FALL_ARMS, "open"), pose(HEAD, DOWN_ARMS, "squat"),
+           pose(HEAD, WIDE_ARMS, "brake"), pose(DIZZY, WIDE_ARMS, "idle"), pose(HEAD, CHEER_ARMS, "idle"), pose(BLINK, BODY, "idle"),
+           pose(HEAD, PUSH_ARMS, "idle"), pose(HEAD, PUSH_ARMS, "squat"), pose(HEAD, WIDE_ARMS, "back"), pose(HEAD, WIDE_ARMS, "front")]
 strip("runner", [outlined(f) for f in runner])
+
+# Facing the camera, closer: [standing, step left, step right, header, knees
+# bent, sad, cheering]
+FRONT_HEAD = """
+..........PPPP..........
+........PPPPPPPP........
+.......PPPPPPPPPP.......
+.......KKKPPPPKKK.......
+.....KKWWWKPPKWWWKK.....
+....KWWWWWWPPWWWWWWK....
+...KWWWWWWWPPWWWWWWWK...
+...KWWWWWWWWWWWWWWWWK...
+...KWsKKKKKKKKKKKKsWK...
+...KWKKKKKKKKKKKKKKWK...
+...KWKKKWWKKKKWWKKKWK...
+...KWKKKWWKKKKWWKKKWK...
+...KsKKKWWKKKKWWKKKsK...
+...KssKKKKKKKKKKKKssK...
+....KsssssssssssssssK...
+.....KKKKKKKKKKKKKKK....""".split()
+FRONT_BODY = """
+....KKKPPPPPPPPPPKKK....
+...KPPPKPPPPPPPPKPPPK...
+...KPPPKPPPPPPPPKPPPK...
+...KWWWKPPPPPPPPKWWWK...
+...KWWWKGGGGGGGGKWWWK...
+....KKKKPPPPPPPPKKKK....""".split()
+FRONT_WIDE = """
+.KKKKKKPPPPPPPPPPKKKKKK.
+KWWWPPPPPPPPPPPPPPPPWWWK
+KWWWPPPPPPPPPPPPPPPPWWWK
+.KKKKKKPPPPPPPPPPKKKKKK.
+......KKGGGGGGGGKK......
+......KKPPPPPPPPKK......""".split()
+FRONT_CHEER = """
+KWWKKKKPPPPPPPPPPKKKKWWK
+KWWPPPPPPPPPPPPPPPPPPWWK
+.KKPPPPPPPPPPPPPPPPPPKK.
+...KKKKPPPPPPPPPPKKKK...
+......KKGGGGGGGGKK......
+......KKPPPPPPPPKK......""".split()
+FRONT_LEGS = """
+.......KPPPKKPPPK.......
+.......KPPPKKPPPK.......
+......KKKKKKKKKKKK......
+.....KKKKKK..KKKKKK.....""".split()
+FRONT_LEFT = """
+......KPPPKKPPPK........
+.....KPPPK.KKPPPK.......
+....KKKKK...KKKKKK......
+....KKKKK...............""".split()
+FRONT_BENT = """
+.....KPPPPPKKPPPPPK.....
+.....KPPPKK..KKPPPK.....
+....KKKKKK....KKKKKK....""".split()
+FRONT_SAD = [r.replace("KKKWWKKKKWWKKK", "KKKKKKKKKKKKKK") for r in FRONT_HEAD[:12]] + ["...KsKKKWWKKKKWWKKKsK..."] + FRONT_HEAD[13:]
+# Looking up, to the ball: the eyes and the visor a bit higher
+FRONT_UP = FRONT_HEAD[:7] + FRONT_HEAD[8:13] + ["...KsKKKKKKKKKKKKKKsK...", "...KssssssssssssssssK..."] + FRONT_HEAD[14:]
+mirrored = lambda rows: [r[::-1] for r in rows]
+front = [art(h + b + l) for h, b, l in ((FRONT_UP, FRONT_BODY, FRONT_LEGS), (FRONT_UP, FRONT_WIDE, FRONT_LEFT),
+         (FRONT_UP, FRONT_WIDE, mirrored(FRONT_LEFT)), (FRONT_UP, FRONT_WIDE, FRONT_LEGS), (FRONT_UP, FRONT_BODY, FRONT_BENT),
+         (FRONT_SAD, FRONT_BODY, FRONT_LEGS), (FRONT_HEAD, FRONT_CHEER, FRONT_LEGS))]
+strip("front", [outlined(f) for f in front])
+
+# The balloon with the shape of the racer: the front drawing, swollen more and
+# more (magenta where the color goes, like in the racers)
+def swollen(size):
+    source = front[6]
+    fat = 0.35 + 0.65 * size
+    w, h = 78, 84
+    out = Image.new("RGBA", (w, h))
+    rx, ry = 12 + 24 * size, 13 + 26 * size
+    cx, cy = w / 2, h - 3 - ry
+    get = lambda u, v: source.getpixel((min(max(int(u), 0), 23), min(max(int(v), 0), source.height - 1)))
+    inside = {}
+    for y in range(h):
+        for x in range(w):
+            u, v = (x + .5 - cx) / rx, (y + .5 - cy) / ry
+            r = math.hypot(u, v)
+            if r >= 1.25:
+                continue
+            # The middle bulges, the ends get squeezed
+            k = 1 - .3 * fat * (1 - min(r, 1.0) ** 2)
+            c = get(12 + u * k * 12, source.height / 2 + v * k * source.height / 2) if abs(u) < 1 and abs(v) < 1 else (0, 0, 0, 0)
+            if c[3]:
+                inside[x, y] = c
+    for (x, y), c in inside.items():
+        edge = any((x + a, y + b) not in inside for a in (-1, 0, 1) for b in (-1, 0, 1))
+        out.putpixel((x, y), K if edge else c)
+    # Shine
+    s = max(2, round(rx * .22))
+    for i in range(s):
+        for j in range(2 + round(size * 2)):
+            p = (round(cx - rx * .55) + j + i // 2, round(cy - ry * .42) + s - i)
+            if p in inside and out.getpixel(p) == PAINT:
+                out.putpixel(p, WHITE)
+    # The knot, where the hose goes
+    for x, y in ((0, 0), (-1, 1), (0, 1), (1, 1), (-2, 2), (-1, 2), (0, 2), (1, 2), (2, 2)):
+        out.putpixel((w // 2 + x, h - 3 + y), PAINT if y == 1 and x == 0 else K)
+    return out
+strip("doll", [swollen(i / 9) for i in range(10)])
+
+# The pump: its body, and the handle that goes up and down
+strip("pump", [art(r.split()) for r in ("""
+.....KKKK.....
+....KsWWsK....
+...KKKKKKKK...
+...KrrrrrrK...
+...KrWrrrrK...
+...KrWrrrrK...
+...KrWrrrrK...
+...KrWrrrrK...
+...KrrrrrrK...
+...KrrrrrrK...
+...KKKKKKKK...
+.KKsssssssxKK.
+KWsssssssssxxK
+KKKKKKKKKKKKKK""",)])
+strip("handle", [art("""
+KKKKKKKKKKKKKK
+KttttooooottbK
+KKKKKKKKKKKKKK
+.....KWsK.....
+.....KWsK.....
+.....KWsK.....
+.....KWsK.....
+.....KWsK.....
+.....KWsK.....
+.....KWsK.....
+.....KWsK.....
+.....KWsK.....
+.....KWsK.....""".split())])
+# The ball: two turns
+strip("ball", [art(r.split()) for r in ("""
+...KKKKK...
+..KWWKWWK..
+.KWWKKKWWK.
+KWWWKKKWWWK
+KWKWWKWWKWK
+KKKWWWWWKKK
+KKWWKKKWWKK
+KWWKKKKKWWK
+.KWWKKKWWK.
+..KsWWWsK..
+...KKKKK...""", """
+...KKKKK...
+..KKWWWKK..
+.KKWWWWWKK.
+KWWWKKKWWWK
+KWWKKKKKWWK
+KWWKKKKKWWK
+KKWWKKKWWKK
+KKKWWWWWKKK
+.KWWKKKWWK.
+..KsKKKsK..
+...KKKKK...""")])
+
+# --- Falling pieces, blocks of ice and what swims in the river ----------------
+
+def piece_block(light, mid, dark):
+    out = Image.new("RGBA", (16, 16), mid)
+    for i in range(16):
+        for x, y in ((i, 0), (0, i), (i, 15), (15, i)):
+            out.putpixel((x, y), K)
+    for i in range(1, 15):
+        for x, y in ((i, 1), (1, i)):
+            out.putpixel((x, y), light)
+        for x, y in ((i, 14), (14, i)):
+            out.putpixel((x, y), dark)
+    for x, y in ((3, 3), (4, 3), (5, 3), (3, 4), (3, 5)):
+        out.putpixel((x, y), WHITE)
+    return out
+strip("pieces", [piece_block(*(t + (255,) for t in c)) for c in (
+    ((164, 228, 252), (60, 188, 252), (0, 88, 200)), ((252, 224, 120), (248, 184, 0), (172, 124, 0)),
+    ((216, 184, 248), (152, 120, 248), (104, 68, 252)), ((184, 248, 184), (0, 184, 0), (0, 104, 0)),
+    ((248, 164, 192), (248, 56, 0), (168, 16, 0)), ((104, 136, 252), (0, 88, 248), (0, 0, 188)),
+    ((252, 216, 168), (252, 120, 32), (172, 72, 0)))])
+strip("iceblock", [art(r.split()) for r in ("""
+KKKKKKKKKKKKKKKK
+KWWWWWWWWWWWWWWK
+KWaaaaaaaaaaaaAK
+KWaaWWaaaaaaaaAK
+KWaWWaaaaaaaaaAK
+KWaWaaaaaaaaaaAK
+KWaaaaaaaaaWaaAK
+KWaaaaaaaaWWaaAK
+KWaaaaaaaWWaaaAK
+KWaaaaaaaWaaaaAK
+KWaaaaaaaaaaaaAK
+KWaWaaaaaaaaaaAK
+KWaaaaaaaaaaaaAK
+KWaaaaaaaaaaaaAK
+KAAAAAAAAAAAAAAK
+KKKKKKKKKKKKKKKK""", """
+KKKKKKKKKKKKKKKK
+KsssssssssssssxK
+KsxxxxxxxxxxxxxK
+KsxsxxxxKxxxxxxK
+KsxxxxxxKxxxsxxK
+KsxxxxxxKxxxxxxK
+KsxxxxxxKxxxxxxK
+KKKKKKKKKKKKKKKK
+KssssKsssssssssK
+KsxxxKxxxxxxxxxK
+KsxxxKxxxxsxxxxK
+KsxsxKxxxxxxxxxK
+KsxxxKxxxxxxxxxK
+KsxxxKxxxxxxsxxK
+KxxxxKxxxxxxxxxK
+KKKKKKKKKKKKKKKK""")])
+strip("swimmer", [art(r.split()) for r in ("""
+..........KKKKK...........
+.......KKKooooKK......KK..
+.....KKooooooooooKK..KoK..
+...KKttooooKoooKoooKKooK..
+..KtWWKtoooKoooKoooooooK..
+.KttWKKttooKoooKooooooK...
+.KtttKKtttoKoooKoooKKooK..
+..KttttttttttttttKK..KoK..
+...KKttttttttKKKK.....KK..
+.....KKKKKKKK.............""", """
+..........KKKKK...........
+.......KKKooooKK.....KK...
+.....KKooooooooooKK.KoK...
+...KKttooooKoooKoooKooK...
+..KtWWKtoooKoooKooooooK...
+.KttWKKttooKoooKoooooK....
+.KtttKKtttoKoooKoooKooK...
+..KttttttttttttttKK.KoK...
+...KKttttttttKKKK....KK...
+.....KKKKKKKK.............""")])
+strip("whale", [art(r.split()) for r in ("""
+............KKKKKKKKKKKKKKKKKKK.................
+.........KKKaaaaaaaaaaaaaaaaaaaKKKK.........KKK.
+.......KKaaaAAAAAAAAAAAAAAAAAAAAaaaKKK....KKaaK.
+.....KKaAAAAAAAAAAAAAAAAAAAAAAAAAAAAaaKKKKaAAK..
+....KaAAAAWWAAAAAAAAAAAAAAAAAAAAAAAAAAaaaAAAK...
+...KaAAAAAWKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAK....
+..KaAAAAAAKKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAK...
+..KAAAAAAAAAAAAAAAKKAAAAAAAAAAAAAAAAAAAKKAAAAK..
+..KWWWWWWWWWWWWWAAAAKKAAAAAAAAAAAAAAKKK..KKAAAK.
+...KWsWsWsWsWsWWWWAAAAAAAAAAAAAAKKKK......KKKKK.
+....KKWsWsWsWsWWWWWWWWWWWWWKKKKK................
+......KKKKKKKKKKKKKKKKKKKKK.....................""", """
+............KKKKKKKKKKKKKKKKKKK..........KKK....
+.........KKKaaaaaaaaaaaaaaaaaaaKKKK.....KaaK....
+.......KKaaaAAAAAAAAAAAAAAAAAAAAaaaKKK.KaAAK....
+.....KKaAAAAAAAAAAAAAAAAAAAAAAAAAAAAaaKKaAK.....
+....KaAAAAWWAAAAAAAAAAAAAAAAAAAAAAAAAAaaAAK.....
+...KaAAAAAWKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAK......
+..KaAAAAAAKKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAK.....
+..KAAAAAAAAAAAAAAAKKAAAAAAAAAAAAAAAAAAKKAAAK....
+..KWWWWWWWWWWWWWAAAAKKAAAAAAAAAAAAAAKKK.KAAAK...
+...KWsWsWsWsWsWWWWAAAAAAAAAAAAAAKKKK.....KKKK...
+....KKWsWsWsWsWWWWWWWWWWWWWKKKKK................
+......KKKKKKKKKKKKKKKKKKKKK.....................""")])
+strip("puffer", [art(r.split()) for r in ("""
+...K....K....K....
+..KWK..KWK..KWK...
+...KKKKKWKKKKK....
+..KKyyyyyyyyyKK...
+KKKyyyyyyyyyyyKK..
+WKyWWKyyyyyyyyyKK.
+KKyWKKyyKyyKyyyyKK
+.KyyyyyyyyyyyyKyyK
+KKrrryyyyyyyyyyKyK
+WKKyyttttttttyKKKK
+KKKKtttttttttKK...
+..KWKKKKKKKKKWK...
+...K...KWK...K....
+........K.........""", """
+..................
+...K....K....K....
+...WKKKKWKKKKW....
+..KKyyyyyyyyyKK...
+.KKyyyyyyyyyyyKK..
+WKyWWKyyyyyyyyyK..
+.KyWKKyyKyyKyyyKKK
+.KyyyyyyyyyyyyKyyK
+.KrrryyyyyyyyyKyyK
+WKKyyttttttttyKKK.
+..KKtttttttttKK...
+...WKKKKKKKKKW....
+...K....W....K....
+..................""")])
 
 strip("spiky", [art(r.split()) for r in ("""
 .....K...K......
@@ -1944,7 +2329,7 @@ def hills(theme, far, mid, near, bush, front):
 SCENES = {}
 Image.new("RGBA", (W, 270), SKY).save(f"{OUT}/day_sky.png")
 clouds("clouds_far", [(70, 26, .6), (190, 50, .5), (300, 18, .7), (420, 44, .55)], 70, rgb(188, 228, 252), rgb(164, 212, 252), None)
-clouds("clouds_near", [(110, 30, 1.0), (275, 62, .8), (400, 24, 1.15)], 90, WHITE, SKY_LIGHT, K)
+clouds("clouds_near", [(110, 30, 1.0), (275, 62, .8), (400, 24, 1.15)], 90, WHITE, SKY_LIGHT, None)
 hills("day", (120, 188, 252), (104, 204, 220), (88, 208, 156), (36, 160, 120), (0, 64, 40))
 def rolling(theme, sky_far="clouds_far", sky_near="clouds_near"):
     return [(f"{theme}_sky", 0, 0, 0, 0), (sky_far, .03, 0, 10, -3), (f"{theme}_far", .08, .02, 47, 0), (sky_near, .12, .03, 2, -9),
@@ -2010,6 +2395,25 @@ hills("castle", None, None, None, None, (12, 0, 24))
 SCENES["castle"] = ([("castle_sky", 0, 0, 0, 0), ("stars", .02, 0, 0, 0), ("moon", .03, .01, 20, 0), ("night_clouds", .08, .01, 34, -6),
                      ("castle_far", .16, .03, 58, 0), ("castle_near", .34, .05, 100, 0)], "firefly")
 
+# What's behind steps back: every layer fades into the air of its place
+# (light by day, dark by night), so whatever you play with stands out
+AIR = {"day": ((206, 234, 252), .5), "sunset": ((92, 36, 100), .5), "sky": ((206, 234, 252), .5), "night": ((8, 8, 48), .5),
+       "forest": ((198, 238, 226), .5), "snow": ((214, 232, 252), .5), "volcano": ((36, 4, 16), .5), "cave": ((16, 14, 30), .5),
+       "castle": ((26, 10, 52), .5)}
+faded = set()
+for theme, (layers, _) in SCENES.items():
+    air, much = AIR[theme]
+    for name, *_ in layers:
+        if not name or name in faded or name == "sky_front":
+            continue
+        faded.add(name)
+        # (the sky itself, less: it's the light of the level)
+        part = much * (.35 if name.endswith("_sky") or name in ("sun", "moon", "stars", "stars_far") else 1.0)
+        image = Image.open(f"{OUT}/{name}.png").convert("RGBA")
+        tones = {c: mix(c, air, part)[:3] + (c[3],) for _, c in image.getcolors(1 << 20)}
+        image.putdata([tones[c] for c in image.getdata()])
+        image.save(f"{OUT}/{name}.png")
+
 FRONTS = {"sky": None}
 for theme, (layers, drift) in SCENES.items():
     layers = [l for l in layers if l[0]]
@@ -2050,7 +2454,7 @@ icon.alpha_composite(Image.open(f"{OUT}/clouds_near.png").crop((82, 6, 114, 26))
 icon.alpha_composite(Image.open(f"{OUT}/tiles_day.png").crop((16, 0, 32, 16)), (0, 24))
 icon.alpha_composite(Image.open(f"{OUT}/tiles_day.png").crop((16, 0, 32, 16)), (16, 24))
 racers = Image.open(f"{OUT}/runner.png").convert("RGBA")
-w = racers.width // 5
+w = racers.width // len(runner)
 racer = swap(racers.crop((w, 0, w * 2, racers.height)), {PAINT: RED})
 icon.alpha_composite(racer, ((32 - w) // 2, 24 - racers.height))
 for i in range(32):

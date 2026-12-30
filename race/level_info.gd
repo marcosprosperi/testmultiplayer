@@ -7,4 +7,6 @@ class_name LevelInfo extends Resource
 @export_range(1, 4) var difficulty := 1
 ## A balloon level (see BalloonArena) instead of a race
 @export var balloons := false
+## Not just a race: what it's about, for the card in the level picker
+@export var goal := ""
 @export var scene: PackedScene

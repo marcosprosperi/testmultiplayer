@@ -31,6 +31,12 @@ properties/7/replication_mode = 2
 properties/8/path = NodePath(".:balloons")
 properties/8/spawn = true
 properties/8/replication_mode = 2
+properties/9/path = NodePath(".:pose")
+properties/9/spawn = true
+properties/9/replication_mode = 2
+properties/10/path = NodePath(".:toy")
+properties/10/spawn = true
+properties/10/replication_mode = 2
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_hj8sk"]
 atlas = ExtResource("1_dtg3u")

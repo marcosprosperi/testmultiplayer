@@ -47,6 +47,24 @@ gana quien juntó más globos (si empatan, quien llegó primero a esa cantidad).
 - **Tenés dos globos.** Si te pinchan los dos, quedás afuera un momento. Quieto en el piso te inflás uno nuevo.
 - **Cuidado con** el agua o la lava, los peces (avisan con burbujas), las chispas (la nube titila antes) y las bolas de fuego.
 
+### Los niveles con reglas propias
+
+- **Bloques:** caen piezas y se apilan. Esquivalas (el cuadro que titila avisa dónde caen), trepá la pila y salí por arriba.
+  Si te aplastan volvés en la parte baja de la pila. Tampoco podés quedarte escondido debajo: a los 5 segundos perdés.
+- **Témpano:** rompé el hielo saltando con la cabeza y subí por el agujero. La piedra no se rompe, y el hielo se vuelve a cerrar.
+- **Contramano:** cruzá los ríos saltando sobre los peces, que nadan para el otro lado. Los violetas se sumergen (avisan con
+  burbujas) y los que tienen púas no se pisan.
+- **Precipicio:** caen todos juntos. Cada trampa que tocás te manda para arriba: el que menos choca llega primero.
+  Abajo caés más rápido, arriba frenás.
+- **Jueguitos:** 60 segundos sin que se te caiga la pelota. Cada cabezazo suma 1; saltando la mandás contra las piedras y suma otro.
+  Si se cae, la próxima tarda un poco en venir.
+- **A inflar:** arriba y abajo, una y otra, lo más rápido que puedas. Si parás, se desinfla. Gana el primer globo lleno.
+
+### Entre carreras
+
+La carrera siguiente arranca cuando todas las personas tocan **¡Listo!** (los bots no hace falta que acepten). Si alguien
+no contesta en 15 segundos, el host puede arrancar sin esperar.
+
 ## Jugar con otros
 
 ### Por Steam

@@ -9,6 +9,7 @@
 [node name="Level_18" type="Node2D"]
 script = ExtResource("arena")
 starts = PackedVector2Array(24, 240, 72, 240, 120, 240, 360, 240, 408, 240, 456, 240, 216, 128, 264, 128)
+duration = 75.0
 clouds = PackedVector2Array()
 schedule_seed = 18
 hen_every = 14.0
