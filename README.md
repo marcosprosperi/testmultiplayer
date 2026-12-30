@@ -57,7 +57,8 @@ gana quien juntó más globos (si empatan, quien llegó primero a esa cantidad).
 - **Precipicio:** caen todos juntos. Cada trampa que tocás te manda para arriba: el que menos choca llega primero.
   Abajo caés más rápido, arriba frenás.
 - **Jueguitos:** 60 segundos sin que se te caiga la pelota. Cada cabezazo suma 1; saltando la mandás contra las piedras y suma otro.
-  Si se cae, la próxima tarda un poco en venir.
+  Si se cae, la próxima tarda un poco en venir. Pegale con el medio de la cabeza: de costado sale baja y para afuera. Hay
+  ráfagas de viento (se ven venir) y piedras que se sueltan de arriba y te marean (tiemblan antes); todo se acelera con el tiempo.
 - **A inflar:** arriba y abajo, una y otra, lo más rápido que puedas. Si parás, se desinfla. Gana el primer globo lleno.
 
 ### Entre carreras

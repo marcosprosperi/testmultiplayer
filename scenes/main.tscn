@@ -190,8 +190,8 @@ scene = ExtResource("34_level24")
 [sub_resource type="Resource" id="LevelInfo_25"]
 script = ExtResource("10_level_info")
 title = "Jueguitos"
-difficulty = 1
-goal = "Puntaje: que no se caiga la pelota"
+difficulty = 2
+goal = "Puntaje: que no se caiga la pelota, con viento y piedras"
 scene = ExtResource("35_level25")
 
 [sub_resource type="Resource" id="LevelInfo_26"]
