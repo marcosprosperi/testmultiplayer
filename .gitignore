@@ -24,3 +24,6 @@ __pycache__/
 # Exported game (export_presets.cfg puts it here)
 build/*
 !build/.gdignore
+
+# Copies Godot makes of add-on libraries while the editor is open
+addons/**/~*

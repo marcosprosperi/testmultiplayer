@@ -16,9 +16,11 @@ func check(what: String, ok: bool, detail = "") -> void:
 
 func until(what: String, seconds: float, done: Callable) -> void:
 	var left = create_timer(seconds)
-	while left.time_left > 0.0 and not done.call():
+	var ok = done.call()
+	while left.time_left > 0.0 and not ok:
 		await process_frame
-	check(what, done.call())
+		ok = done.call()
+	check(what, ok)
 
 func _initialize() -> void:
 	var arguments = OS.get_cmdline_user_args()
@@ -27,10 +29,10 @@ func _initialize() -> void:
 	var steam_net = root.get_node("SteamNet")
 	var steam = load("res://tools/tests/steam_make_believe.gd").new()
 	steam.folder = arguments[1]
-	steam.port = net.port
 	check("without Steam it stays off", not steam_net.available)
 	change_scene_to_file("res://scenes/main_menu.tscn")
 	await create_timer(0.6).timeout
+	steam.port = net.port      # (known once the autoloads have started)
 	check("and the menu doesn't offer it", not current_scene.steam_button.visible)
 	steam_net.start(RefCounted.new())
 	check("an add-on that doesn't fit is left alone", not steam_net.available, steam_net.problem.left(60))
@@ -57,8 +59,14 @@ func confirm(who: String, color: int) -> void:
 
 func host(net, steam_net, steam) -> void:
 	var players = root.get_node("PlayersManager")
+	# A game that can't start: back to the menu, saying so
+	steam.broken = true
 	current_scene.steam_button.pressed.emit()
-	await until("creates the game", 4.0, in_lobby)
+	await create_timer(2.0).timeout
+	check("can't start, back to the menu", not in_lobby() and current_scene.error_label.text != "", current_scene.error_label.text if not in_lobby() else "")
+	steam.broken = false
+	current_scene.steam_button.pressed.emit()
+	await until("creates the game", 6.0, in_lobby)
 	await create_timer(0.6).timeout
 	var lobby = current_scene.get_node("Lobby")
 	check("your Steam name is there", lobby.name_edit.text != "", lobby.name_edit.text)
@@ -90,9 +98,11 @@ func host(net, steam_net, steam) -> void:
 func client(net, steam_net, steam) -> void:
 	var menu = current_scene
 	menu.join_button.pressed.emit()
-	await until("sees the friend's game", 12.0, func(): return menu.games_list.item_count == 1 and steam_net.friends_games.values()[0].host == "Ana")
-	print("[client] list: ", menu.games_list.get_item_text(0))
-	check("it can be picked", not menu.games_list.is_item_disabled(0))
+	await until("sees the friend's game", 12.0, func(): return menu._list_ips.has(steam.LOBBY) and steam_net.friends_games.values()[0].host == "Ana")
+	# (games on the local network, like other tests, are in the same list)
+	var row = menu._list_ips.find(steam.LOBBY)
+	print("[client] list: ", menu.games_list.get_item_text(row))
+	check("it can be picked", not menu.games_list.is_item_disabled(row))
 	# A build of another version
 	var real = steam.getLobbyData(0, "version")
 	steam.setLobbyData(0, "version", "1.old")
@@ -101,7 +111,8 @@ func client(net, steam_net, steam) -> void:
 	steam.setLobbyData(0, "version", real)
 	error = await net.join_steam(123)
 	check("a game that ended", error != "", error)
-	menu.games_list.select(0)
+	await until("still in the list", 4.0, func(): return menu._list_ips.has(steam.LOBBY))
+	menu.games_list.select(menu._list_ips.find(steam.LOBBY))
 	menu._refresh_buttons()
 	menu.join_selected_button.pressed.emit()
 	await until("comes in", 5.0, in_lobby)
@@ -113,6 +124,7 @@ func client(net, steam_net, steam) -> void:
 	await create_timer(2.0).timeout
 	check("back in the menu", not in_lobby())
 	# Accepting an invitation while in another game leaves that one first
+	net.port += 1000      # (the host is on this same PC)
 	current_scene.host_button.pressed.emit()
 	await create_timer(1.5).timeout
 	check("hosting another game", in_lobby() and net.is_hosting and not net.via_steam)

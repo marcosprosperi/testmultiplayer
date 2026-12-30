@@ -10,6 +10,7 @@ const LOBBY = 109775240000000001
 var folder := ""
 var port := 0
 var silent := false
+var broken := false
 var _queue: Array[Callable] = []
 
 func _file() -> String:
@@ -19,7 +20,11 @@ func _read() -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string(_file())) if FileAccess.file_exists(_file()) else {}
 
 func _write(data: Dictionary) -> void:
-	FileAccess.open(_file(), FileAccess.WRITE).store_string(JSON.stringify(data))
+	# In one go, so the other game never reads half a file
+	var file = FileAccess.open(_file() + ".new", FileAccess.WRITE)
+	file.store_string(JSON.stringify(data))
+	file.close()
+	DirAccess.rename_absolute(_file() + ".new", _file())
 
 func steamInitEx(_app: int, _embed: bool) -> Dictionary:
 	return {"status": 0, "verbal": "make-believe"}
@@ -91,6 +96,8 @@ func getFriendGamePlayed(friend: int) -> Dictionary:
 	return {}
 
 func make_believe_peer(hosting: bool, _owner: int) -> MultiplayerPeer:
+	if broken:
+		return null
 	var peer = ENetMultiplayerPeer.new()
 	var error = peer.create_server(port, 7) if hosting else peer.create_client("127.0.0.1", port)
 	return peer if error == OK else null

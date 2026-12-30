@@ -77,6 +77,9 @@ func start(steam: Object) -> void:
 		return
 	available = true
 	set_process(true)
+	# Finding the way through Valve's network takes a few seconds: start now
+	if _steam.has_method("initRelayNetworkAccess"):
+		_steam.initRelayNetworkAccess()
 	_steam.lobby_created.connect(_on_lobby_created)
 	_steam.lobby_joined.connect(_on_lobby_joined)
 	_steam.join_requested.connect(func(id: int, _friend: int): _invite(id))

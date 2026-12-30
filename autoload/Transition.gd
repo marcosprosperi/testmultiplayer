@@ -8,6 +8,8 @@ const OPEN = 1.2
 
 var _rect: ColorRect
 var _tween: Tween
+var _changing := false
+var _next := ""
 
 func _ready() -> void:
 	layer = 200
@@ -27,10 +29,20 @@ func _process(_delta: float) -> void:
 
 ## Closes the circle, changes to the scene, and opens it again
 func change_scene(path: String) -> void:
+	# In the middle of another change (a game that can't start goes straight
+	# back to the menu): that one comes first, and then this
+	if _changing:
+		_next = path
+		return
+	_changing = true
 	await cover()
-	get_tree().change_scene_to_file(path)
-	await get_tree().process_frame
-	await get_tree().process_frame
+	while path != "":
+		get_tree().change_scene_to_file(path)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		path = _next
+		_next = ""
+	_changing = false
 	reveal()
 
 func cover() -> void:
