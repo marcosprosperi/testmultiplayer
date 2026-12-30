@@ -266,6 +266,8 @@ func _move(delta: float) -> void:
 	_launch_left = maxf(0, _launch_left - delta)
 	# Coins make you heavier (slower); the slipstream helps
 	var speed = SPEED * RaceManager.speed_factor(name.to_int(), is_on_floor())
+	if is_instance_valid(course) and course is Level:
+		speed *= course.pace_of(self)
 	if _launch_left > 0 and direction > 0 and is_on_floor():
 		speed *= 1.25
 	elif slipstream:

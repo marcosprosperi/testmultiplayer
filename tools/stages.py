@@ -2,7 +2,7 @@
 # river, the shaft, the headers and the pump (see race/block_well.gd and the
 # others). Their scripts do most of the work: here goes the ground, where
 # everything is and the numbers to play with. Used by gen_levels.py
-import base64, struct
+import base64, random, struct
 
 from levelgen2 import GROUND, STONE, LevelBuilder
 
@@ -67,6 +67,7 @@ tile_set = ExtResource("level_tileset")
 
 
 FINISH = "race/finish_line.tscn"
+COIN = "collectables/coin.tscn"
 points = lambda spots: "PackedVector2Array(" + ", ".join(f"{x}, {y}" for x, y in spots) + ")"
 
 
@@ -89,6 +90,93 @@ def lineas():
     s.block(25, 32, 22, 39)
     s.node("FinishLine", FINISH, 40, 352, parent=".")
     s.node("FinishRight", FINISH, 440, 352, parent=".")
+    return s
+
+
+def emboscada():
+    """Through the jungle and up the falls (see race/ambush.gd)"""
+    s = Stage(28, "ambush", "forest", spawn=(140, 638), finish_limit=60.0, camera_offset="Vector2(0, -40)")
+    # The jungle: stretches of ground, and rivers you wade across
+    ground = [(0, 38, 40), (61, 78, 40), (79, 96, 37), (97, 112, 40), (141, 165, 40), (166, 176, 36), (177, 190, 38),
+              (217, 240, 40), (241, 256, 37), (257, 313, 40)]
+    rivers = [(39, 60), (113, 140), (191, 216)]
+    for c0, c1, row in ground + [(a, b, 43) for a, b in rivers]:
+        s.ground(c0, c1, row, deep=50 - row)
+    s.block(-16, -1, 20, 50)
+    # The cliff, with the way in behind the gate, and the shaft of the falls
+    top = 40 - 72
+    s.block(272, 287, top - 20, 35)
+    s.block(314, 350, top, 50)
+    s.props["rivers"] = points([(a * T, (b + 1) * T) for a, b in rivers])
+    # (never up to the far bank: that's the way out of the water)
+    planks = [(39 + i * 3, 40) for i in range(6)] + [(191 + i * 3 + (i > 3) * 2, 40) for i in range(7)]
+    for i, (c, row) in enumerate(planks):
+        s.node(f"Plank{i}", "race/hazards/falling_platform.tscn", c * T, row * T, tiles=3, shake_time=0.45, fall_time=0.35,
+               fall_distance=40.0, respawn_time=1.4, bursts="true")
+    rnd = random.Random(28)
+    tin = "race/enemies/tin.tscn"
+    n = 0
+    def soldier(c, row, travel=0, right=False, **more):
+        nonlocal n
+        n += 1
+        s.node(f"Tin{n}", tin, c * T + 8, row * T, travel=f"Vector2({travel * T}, 0)", phase=round(rnd.random(), 2),
+               right=str(right).lower(), **more)
+    # (travel 0: stands there and shoots)
+    for c, row, travel in [(20, 40, 9), (33, 40, 0), (66, 40, 8), (86, 37, 0), (93, 37, 0), (100, 40, 9), (145, 40, 10), (156, 40, 0),
+                           (170, 36, 0), (182, 38, 6), (222, 40, 10), (234, 40, 0), (246, 37, 6), (253, 37, 0), (30, 36, 0), (107, 36, 0),
+                           (126, 36, 0), (160, 35, 0), (229, 36, 0)]:
+        soldier(c, row, travel)
+    totem = "race/enemies/totem.tscn"
+    for i, (c, row, right) in enumerate([(74, 40, 0), (111, 40, 0), (165, 32, 0), (189, 38, 0), (239, 40, 0)]):
+        if row != 32:
+            s.node(f"Totem{i}", totem, c * T + 8, row * T, phase=round(rnd.random(), 2))
+    s.node("Gate", totem, 273 * T + 8, 40 * T, big="true", hits=36, respawn_time="inf")
+    # Up the falls: ledges every four rows, some of them drifting logs
+    ledges = [(28, 36, 5), (105, 36, 5), (118, 40, 4), (124, 36, 5), (132, 39, 4), (158, 35, 5), (199, 35, 6), (227, 36, 5)]
+    logs = []
+    for k in range(1, 18):
+        row = 40 - 4 * k
+        if k in (4, 8, 13):
+            logs.append((288 + 3, row, 5))
+        elif k == 9:
+            ledges.append((288 + 7, row, 12))
+        elif k == 16:
+            ledges.append((288 + 14, row, 6))
+        elif k == 17:
+            ledges.append((288 + 19, row, 7))
+        elif k in (2, 6, 11, 15):
+            ledges.append((288 + 10, row, 6))
+        else:
+            ledges += [(288 + 3, row, 5), (288 + 18, row, 5)]
+    vectors = lambda rows: "PackedVector3Array(" + ", ".join(f"{c * T}, {r * T}, {w * T}" for c, r, w in rows) + ")"
+    s.props["ledges"], s.props["logs"] = vectors(ledges), vectors(logs)
+    s.props["crates"] = points([(127 * T, 36 * T), (202 * T, 35 * T), (301 * T, 4 * T)])
+    for i, (k, right) in enumerate([(3, True), (7, False), (10, True), (12, False), (14, True)]):
+        s.node(f"Spitter{i}", totem, (288 if right else 313) * T + 8, (40 - 4 * k) * T, right=str(right).lower(), reach=300,
+               phase=round(i * 0.37 % 1, 2))
+    for k, c in ((3, 288), (7, 311), (10, 288), (12, 311), (14, 288)):
+        ledges.append((c, 40 - 4 * k, 3))
+    s.props["ledges"] = vectors(ledges)
+    for i, x in enumerate([86, 206, 328, 150, 270]):
+        for half in range(2):
+            s.node(f"Boulder{i}_{half}", "race/enemies/boulder.tscn", 288 * T + x, (top - 6) * T, travel=f"Vector2(0, {76 * T})",
+                   speed=135.0, phase=round((i * 0.23 + half * 0.5) % 1, 2))
+    for i, (c, row) in enumerate([(63, 40), (142, 40), (218, 40), (262, 40), (291, 40), (300, 4)]):
+        s.node(f"Flag{i}", "race/checkpoint.tscn", c * T, row * T, parent=".")
+    coins = [(c, 39) for c in (10, 12, 14, 104, 106, 148, 150, 224, 226)] + [(c, 34) for c in (118, 120, 122, 200, 201, 203)] \
+        + [(301, 40 - 4 * k - 1) for k in (2, 6, 11, 15)] + [(293, 40 - 4 * k - 1) for k in (1, 5)] + [(308, 40 - 4 * k - 1) for k in (3, 7, 10)]
+    for i, (c, row) in enumerate(coins):
+        s.node(f"Coin{i}", COIN, c * T, row * T)
+    # Trees and bushes
+    for c in (3, 24, 70, 90, 109, 151, 174, 220, 249, 260):
+        row = next(r for a, b, r in ground if a <= c <= b)
+        for dx in range(1):
+            for dy in range(3):
+                s.tiles[c, row - 3 + dy] = (GROUND["forest"], 2, 3 + dy)
+    for c in (6, 17, 64, 82, 99, 147, 178, 231, 243, 266, 320, 338):
+        row = next((r for a, b, r in ground if a <= c <= b), top)
+        s.tiles[c, row - 1] = (GROUND["forest"], (3, 6, 5)[c % 3], 6)
+    s.node("FinishLine", FINISH, 328 * T, top * T, parent=".")
     return s
 
 
@@ -189,4 +277,4 @@ def a_inflar():
     return s
 
 
-STAGES = {21: bloques, 22: tempano, 23: contramano, 24: precipicio, 25: jueguitos, 26: a_inflar, 27: lineas}
+STAGES = {21: bloques, 22: tempano, 23: contramano, 24: precipicio, 25: jueguitos, 26: a_inflar, 27: lineas, 28: emboscada}

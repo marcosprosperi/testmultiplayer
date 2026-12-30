@@ -1,5 +1,5 @@
 extends SceneTree
-## A whole race of one of the levels with their own rules (indexes 20 to 26)
+## A whole race of one of the levels with their own rules (indexes 20 to 27)
 ## between a host and a guest on the same PC, both played by the bots' brain:
 ## do the two screens agree about who did what? Run one of each:
 ##
@@ -60,6 +60,8 @@ func _initialize() -> void:
 		check(race.finish_order.size() == 2, "both make it")
 	if index == 21:
 		check(not level.broken.is_empty(), "there's broken ice (%d)" % level.broken.size())
+	if index == 27:
+		check(level.get_node("Hazards/Gate")._dead, "the big totem is broken here too")
 	print("SAME? ", race.finish_order, coins, " out ", race.out_order)
 	await create_timer(2.5).timeout
 	check(race.waiting_for().size() == 2, "both have to accept the next one")

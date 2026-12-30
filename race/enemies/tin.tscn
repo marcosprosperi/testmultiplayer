@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://race/enemies/tin.gd" id="1_tin"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_tin"]
+size = Vector2(10, 14)
+
+[node name="Tin" type="Area2D"]
+script = ExtResource("1_tin")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -8)
+shape = SubResource("RectangleShape2D_tin")

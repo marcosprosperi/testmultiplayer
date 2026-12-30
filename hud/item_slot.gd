@@ -45,6 +45,9 @@ func _process(delta: float) -> void:
 			_pop()
 	rolling = _roll_left > 0.0
 	visible = RaceManager.arena() == null and (PlayersManager.items_enabled() and not RaceManager.has_finished(multiplayer.get_unique_id()))
+	var level = RaceManager.current_level
+	if is_instance_valid(level) and level is Level and level.own_action:
+		visible = false
 	queue_redraw()
 
 func _draw() -> void:

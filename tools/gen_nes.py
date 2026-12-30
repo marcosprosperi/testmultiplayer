@@ -1180,6 +1180,78 @@ strip("imp", [art(IMP + IMP_BODY),
 KGrrrKGrrGKrrrrrrK
 KKKKKKKKKKKKKKKKKK""".split())])
 
+# The ambush in the jungle. Wind-up tin soldiers: [step, step, aiming, flat]
+TIN = """
+....KKKKK....
+...KrrrrrK...
+...KrrorrK...
+...KrrrrrK...
+...KKGGGKK...
+...KttKtKK...
+...KttttK....
+KKKKKaaKKKKKK
+KGKKaaGaKxxxK
+KKGKaaGaKKKKK
+KGKKAaGaK....
+KKKKKKKKK....
+"""
+strip("tin", [art((TIN + legs).split()) for legs in ("""
+...KAAKAAK...
+..KAAK.KAAK..
+..KKK...KKKK.""", """
+...KAAAAK....
+....KAAK.....
+....KKKKK....""", """
+...KAAKAAK...
+...KAAKAAK...
+...KKKKKKKK..""")] + [art("""
+...KKKKKKKKK...
+.KKrrrGttaaAKK.
+KKKKKKKKKKKKKKK""".split())])
+
+
+def totem_face(w, h, angry):
+    """A carved trunk with a face: eyes, nose and the mouth it spits from"""
+    img = Image.new("RGBA", (w, h), K)
+    wood, dark, light = (172, 124, 0, 255), (80, 48, 0, 255), (240, 188, 60, 255)
+    for y in range(1, h - 1):
+        for x in range(1, w - 1):
+            img.putpixel((x, y), light if x < 3 else (dark if x > w - 4 or (y * 7 + x * 3) % 23 == 0 else wood))
+    def box(x0, y0, x1, y1, c):
+        for y in range(round(y0 * h), round(y1 * h)):
+            for x in range(round(x0 * w), round(x1 * w)):
+                img.putpixel((x, y), c)
+    for y in (0.02, 0.16):          # feathers
+        for i in range(4):
+            box(0.08 + i * 0.22, y, 0.08 + i * 0.22 + 0.17, y + 0.12, (GREEN, RED, GOLD, GREEN)[(i + round(y * 10)) % 4])
+    for x in (0.12, 0.6):
+        box(x, 0.36, x + 0.28, 0.52, K)
+        box(x + 0.06, 0.39, x + 0.22, 0.49, RED if angry else WHITE)
+    box(0.42, 0.44, 0.58, 0.62, light)
+    box(0.14, 0.66 if angry else 0.72, 0.86, 0.92 if angry else 0.82, K)
+    if angry:
+        box(0.3, 0.72, 0.7, 0.86, ORANGE)
+    else:
+        for i in range(3):
+            box(0.2 + i * 0.22, 0.74, 0.32 + i * 0.22, 0.8, WHITE)
+    return img
+
+
+strip("totem", [totem_face(18, 28, False), totem_face(18, 28, True)])
+strip("gate", [totem_face(48, 64, False), totem_face(48, 64, True)])
+strip("pellet", [ball(8, [GOLD, ORANGE, RED]), ball(8, [WHITE, GOLD, ORANGE])])
+strip("boulder", [ball(18, [GRAY, GRAY_DARK, (76, 76, 96, 255)]), ball(18, [GRAY, GRAY_DARK, (76, 76, 96, 255)]).rotate(180)])
+strip("crate", [art("""
+KKKKKKKKKKKKKK
+KooooooooooooK
+KoKKooKKooKKoK
+KoKlKKlKKlKKoK
+KoKlKKlKKlKKoK
+KoKKooKKooKKoK
+KooooooooooooK
+KbbbbbbbbbbbbK
+KKKKKKKKKKKKKK""".split())])
+
 # What they throw
 strip("coconut", [ball(11, [ORANGE, BROWN, (72, 20, 0, 255)])])
 strip("snowball", [ball(11, [WHITE, WHITE, (164, 228, 252, 255)])])

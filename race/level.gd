@@ -16,6 +16,9 @@ class_name Level extends Node2D
 ## Seconds everybody else has once the first person makes it (see RaceManager)
 @export var finish_limit := 120.0
 
+## The key of the power-ups does something else here: no slot for them
+var own_action := false
+
 # Runs on every peer when the level is spawned
 func _ready() -> void:
 	if cloud_shadows:
@@ -47,6 +50,10 @@ func bot_input(_player: Player, _delta: float) -> Dictionary:
 ## Right after a racer moved as in a race (on the screen of whoever moves it)
 func after_move(_player: Player, _delta: float) -> void:
 	pass
+
+## How fast a racer runs here, against the usual (wading, for one)
+func pace_of(_player: Player) -> float:
+	return 1.0
 
 ## Something else to draw on a racer, on every screen
 func draw_on(_player: Player) -> void:

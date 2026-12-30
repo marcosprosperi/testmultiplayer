@@ -22,13 +22,16 @@ for path in sorted(glob.glob("scenes/level_*.tscn")):
     for banks, water in re.findall(r"rivers = PackedVector2Array\((.*)\)\nwater_y = ([\d.]+)", text):     # the fish's backs
         banks = [float(v) for v in banks.split(",")]
         movers += [(x0, x1, float(water) - 7 - JUMP, float(water) - 7) for x0, x1 in zip(banks[::2], banks[1::2])]
+    for spots in re.findall(r"(?:ledges|logs) = PackedVector3Array\((.*)\)", text):     # ledges you jump up through
+        spots = [float(v) for v in spots.split(",")]
+        movers += [(x - 80, x + w + 80, y - JUMP, y) for x, y, w in zip(spots[::3], spots[1::3], spots[2::3])]
     for x, y, height in re.findall(r'position = Vector2\(([-\d.]+), ([-\d.]+)\)\nscript = ExtResource\("column"\)\ntop_height = ([\d.]+)', text):
         movers.append((float(x) - 130, float(x) + 130, float(y) - float(height), float(y)))
     for scene, x, y, rest in re.findall(r'instance=ExtResource\("(\w+)"\)\]\nposition = Vector2\(([-\d.]+), ([-\d.]+)\)\n((?:\w+ = .*\n?)*)', text):
         x, y = float(x), float(y)
         if scene == "checkpoint":
             flags.append((x, y))
-        elif scene == "race_finish":
+        elif scene in ("race_finish", "finish_line"):
             finish = (x, y)
         elif scene == "coin":
             found.append((x, y))

@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://race/enemies/totem.gd" id="1_totem"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_totem"]
+size = Vector2(14, 26)
+
+[node name="Totem" type="Area2D"]
+script = ExtResource("1_totem")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -14)
+shape = SubResource("RectangleShape2D_totem")

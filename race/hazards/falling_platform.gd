@@ -16,6 +16,8 @@ const TILESET = preload("res://resources/nes/tiles_day.png")
 @export var fall_distance := 400.0
 @export var fall_time := 0.8
 @export var respawn_time := 3.0
+## Blows up instead of falling (a bridge about to go)
+@export var bursts := false
 
 enum State { IDLE, SHAKING, FALLING }
 
@@ -73,6 +75,10 @@ func _fall() -> void:
 	await shake.finished
 
 	_state = State.FALLING
+	if bursts:
+		for i in range(0, tiles, 2):
+			Fx.spawn(Fx.POOF, global_position + Vector2(i * TILE + 12, 8), Color("#f8b800"))
+		Sfx.play_at("cannon", global_position, -8.0)
 	var drop = create_tween()
 	drop.tween_property(self, "position", _origin + Vector2(0, fall_distance), fall_time) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
