@@ -306,6 +306,15 @@ text = "Todos"
 script = ExtResource("2_cartoon")
 color = Color(0.35, 0.78, 0.98, 1)
 
+[node name="NoneButton" type="Button" parent="LevelsPanel/Margin/VBox/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Quita todos, para elegir de cero"
+text = "Ninguno"
+script = ExtResource("2_cartoon")
+color = Color(1, 0.64, 0.7, 1)
+
 [node name="ShuffleButton" type="Button" parent="LevelsPanel/Margin/VBox/Buttons"]
 unique_name_in_owner = true
 layout_mode = 2

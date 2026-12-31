@@ -88,7 +88,12 @@ func _ready() -> void:
 		levels_panel.visible = false
 		%LevelsDim.visible = false)
 	%SortButton.pressed.connect(func(): PlayersManager.set_playlist(_sorted_by_difficulty(_playlist())))
-	%AllButton.pressed.connect(func(): PlayersManager.set_playlist(main.default_playlist()))
+	%AllButton.pressed.connect(func():
+		_none_chosen = false
+		PlayersManager.set_playlist(main.default_playlist()))
+	%NoneButton.pressed.connect(func():
+		_none_chosen = true
+		_refresh_level_rows())
 	%ShuffleButton.pressed.connect(func():
 		var shuffled = _playlist().duplicate()
 		shuffled.shuffle()
@@ -248,6 +253,10 @@ func _add_faded_row(text: String) -> void:
 # --- Levels ------------------------------------------------------------------
 
 # Nothing (valid) chosen yet
+# Nothing chosen yet in the picker. Only seen here: a championship always has
+# levels, so the last ones stay until you choose the first of the new ones
+var _none_chosen := false
+
 func _playlist_is_default() -> bool:
 	return PlayersManager.get_playlist().filter(func(i): return i >= 0 and i < main.levels.size()).is_empty()
 
@@ -270,8 +279,10 @@ func _refresh_level_rows() -> void:
 			child.queue_free()
 		for i in main.levels.size():
 			level_cards.add_child(_make_level_card(i))
-	var chosen = _playlist()
-	%LevelsDoneButton.text = "Listo (%d)" % chosen.size()
+	var chosen = [] if _none_chosen else _playlist()
+	%LevelsDoneButton.text = "Elegí una" if _none_chosen else "Listo (%d)" % chosen.size()
+	for button in [%LevelsDoneButton, %NoneButton, %ShuffleButton, %SortButton]:
+		button.disabled = _none_chosen
 	for i in level_cards.get_child_count():
 		_update_level_card(level_cards.get_child(i), chosen.find(i))
 
@@ -364,12 +375,16 @@ func _update_level_card(card: Button, order: int) -> void:
 	badge.text = str(order + 1)
 
 func _on_level_card_pressed(index: int) -> void:
-	var chosen = _playlist().duplicate()
+	var chosen = [] if _none_chosen else _playlist().duplicate()
 	if not chosen.has(index):
 		chosen.append(index)
-	elif chosen.size() > 1:
+	else:
 		chosen.erase(index)
-	PlayersManager.set_playlist(chosen)
+	_none_chosen = chosen.is_empty()
+	if _none_chosen:
+		_refresh_level_rows()
+	else:
+		PlayersManager.set_playlist(chosen)
 
 func _style_color_button(button: Button, color: Color, selected: bool, taken: bool) -> void:
 	var style = StyleBoxFlat.new()
