@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://race/backgrounds/drift.gd" id="drift"]
+[ext_resource type="Texture2D" path="res://resources/nes/circus_crowd.png" id="circus_crowd"]
+[ext_resource type="Texture2D" path="res://resources/nes/circus_fence.png" id="circus_fence"]
+[ext_resource type="Texture2D" path="res://resources/nes/circus_front.png" id="circus_front"]
+[ext_resource type="Texture2D" path="res://resources/nes/circus_sky.png" id="circus_sky"]
+
+[node name="Background" type="Node2D"]
+z_index = -10
+editor_description = "Written by tools/gen_nes.py. Layers from far to near; the last one passes in front of the camera. The nearer ones also move a little when you climb."
+
+[node name="Layer0" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="Layer0"]
+position = Vector2(0, 0)
+texture = ExtResource("circus_sky")
+centered = false
+
+[node name="Layer1" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.3, 0)
+repeat_size = Vector2(480, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="Layer1"]
+position = Vector2(0, 126)
+texture = ExtResource("circus_crowd")
+centered = false
+
+[node name="Layer2" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.55, 0)
+repeat_size = Vector2(480, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="Layer2"]
+position = Vector2(0, 208)
+texture = ExtResource("circus_fence")
+centered = false
+
+[node name="Layer3" type="Parallax2D" parent="."]
+z_index = 30
+scroll_scale = Vector2(1.45, 0)
+repeat_size = Vector2(480, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="Layer3"]
+position = Vector2(0, 246)
+texture = ExtResource("circus_front")
+centered = false
+
+[node name="Drift" type="Node2D" parent="."]
+z_index = 29
+script = ExtResource("drift")
+kind = "spark"

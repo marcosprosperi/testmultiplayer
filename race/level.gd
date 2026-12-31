@@ -7,7 +7,7 @@ class_name Level extends Node2D
 @export var camera_offset := Vector2.ZERO
 @export var background_color := Color(0.3, 0.3, 0.3)
 ## Background music (see the Music autoload)
-@export_enum("race", "dark") var music := "race"
+@export_enum("race", "dark", "circus") var music := "race"
 ## Texture for moving / falling platforms (the nature tiles if empty)
 @export var platform_texture: Texture2D
 ## The shadows of the clouds go over the ground (levels with a sunny sky)

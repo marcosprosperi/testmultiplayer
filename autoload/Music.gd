@@ -7,6 +7,7 @@ const TRACKS = {
 	"menu": "res://sounds/music_menu.wav",
 	"race": "res://sounds/music_race.wav",
 	"dark": "res://sounds/music_dark.wav",
+	"circus": "res://sounds/music_circus.wav",
 }
 const FADE_TIME = 0.8
 const SILENT_DB = -40.0

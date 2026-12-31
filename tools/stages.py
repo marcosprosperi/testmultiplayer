@@ -276,4 +276,72 @@ def a_inflar():
     return s
 
 
-STAGES = {21: bloques, 22: tempano, 23: contramano, 24: precipicio, 25: jueguitos, 26: a_inflar, 27: lineas, 28: emboscada}
+def trapecios():
+    """The big top (see race/circus.gd): stands, and what's between them"""
+    s = Stage(29, "circus", "circus", spawn=(120, 462), finish_limit=60.0, camera_zoom=0.75, music='"circus"')
+    top, ground = 29, 37
+    stands, trapezes, tramps, rings, coins = [], [], [], [], []
+    rnd = random.Random(29)
+    x = 0
+    def stand(tiles):
+        nonlocal x
+        c0 = round(x / T)
+        s.block(c0, c0 + tiles - 1, top, ground - 1)
+        stands.append((c0 * T, (c0 + tiles) * T, top * T))
+        x = (c0 + tiles) * T
+        return c0
+    def swings(gaps, rope=(112, 124), wide=(.8, .92), under=(), fire=()):
+        """A row of trapezes: px between them, which ones have a trampoline below and which a ring of fire after"""
+        nonlocal x
+        x += 105
+        for i in range(len(gaps) + 1):
+            trapezes.append((x, rnd.randint(*rope), round(rnd.uniform(*wide), 2)))
+            if i in under:
+                tramps.append((x + (gaps[i] // 2 if i < len(gaps) else 40), 64))
+            if i < len(gaps):
+                if i in fire:
+                    rings.append((x + gaps[i] // 2 + 4, 412, 12 + 3 * len(rings)))
+                else:
+                    coins.extend([(x + gaps[i] // 2 + d, 400 + abs(d) // 3) for d in (-18, 0, 18)])
+                x += gaps[i]
+        x += 125
+    c = stand(24)
+    swings([185, 190], under=(0, 1, 2))
+    c = stand(10)
+    s.node("Flag0", "race/checkpoint.tscn", (c + 2) * T, top * T, parent=".")
+    s.node("Box0", "race/powerups/item_box.tscn", (c + 6) * T, top * T - 12)
+    swings([195, 205, 200], wide=(.85, .98), under=(1, 3))
+    c = stand(10)
+    s.node("Flag1", "race/checkpoint.tscn", (c + 2) * T, top * T, parent=".")
+    # From trampoline to trampoline
+    x += 105
+    for i in range(4):
+        tramps.append((x, 64))
+        coins += [(x + 95 + d, 440 + abs(d) // 3) for d in (-18, 0, 18)] if i < 3 else []
+        x += 190
+    x -= 100
+    c = stand(10)
+    s.node("Flag2", "race/checkpoint.tscn", (c + 2) * T, top * T, parent=".")
+    s.node("Box1", "race/powerups/item_box.tscn", (c + 6) * T, top * T - 12)
+    s.node("Box2", "race/powerups/item_box.tscn", (c + 7) * T + 8, top * T - 12)
+    swings([205, 210, 205], wide=(.9, 1.0), under=(1,), fire=(0, 2))
+    c = stand(9)
+    s.node("Flag3", "race/checkpoint.tscn", (c + 2) * T, top * T, parent=".")
+    swings([190, 210, 195, 205], rope=(92, 128), wide=(.9, 1.05), under=(2,))
+    c = stand(9)
+    s.node("Flag4", "race/checkpoint.tscn", (c + 2) * T, top * T, parent=".")
+    s.node("Box3", "race/powerups/item_box.tscn", (c + 6) * T, top * T - 12)
+    swings([205, 215, 200], rope=(100, 128), wide=(.95, 1.05), fire=(0, 2))
+    c = stand(44)
+    s.node("FinishLine", FINISH, (c + 14) * T, top * T, parent=".")
+    s.ground(-4, c + 60, ground, 4)
+    s.block(c + 24, c + 60, 14, ground + 2)
+    for i, (cx, cy) in enumerate(coins):
+        s.node(f"Coin{i}", COIN, cx, cy)
+    v3 = lambda rows: "PackedVector3Array(" + ", ".join(", ".join(str(v) for v in r) for r in rows) + ")"
+    s.props["trapezes"], s.props["rings"], s.props["stands"] = v3(trapezes), v3(rings), v3(stands)
+    s.props["trampolines"] = points(tramps)
+    return s
+
+
+STAGES = {21: bloques, 22: tempano, 23: contramano, 24: precipicio, 25: jueguitos, 26: a_inflar, 27: lineas, 28: emboscada, 29: trapecios}

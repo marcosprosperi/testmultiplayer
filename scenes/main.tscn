@@ -37,6 +37,7 @@
 [ext_resource type="PackedScene" path="res://scenes/level_26.tscn" id="36_level26"]
 [ext_resource type="PackedScene" path="res://scenes/level_27.tscn" id="37_level27"]
 [ext_resource type="PackedScene" path="res://scenes/level_28.tscn" id="38_level28"]
+[ext_resource type="PackedScene" path="res://scenes/level_29.tscn" id="39_level29"]
 
 [sub_resource type="Resource" id="LevelInfo_1"]
 script = ExtResource("10_level_info")
@@ -217,9 +218,16 @@ difficulty = 3
 goal = "Cruzá la selva entre soldaditos de lata y trepá la cascada"
 scene = ExtResource("38_level28")
 
+[sub_resource type="Resource" id="LevelInfo_29"]
+script = ExtResource("10_level_info")
+title = "Trapecios"
+difficulty = 3
+goal = "De trapecio en trapecio sobre los leones, hasta el otro lado de la carpa"
+scene = ExtResource("39_level29")
+
 [node name="Main" type="Node" unique_id=1346978070]
 script = ExtResource("1_o5qli")
-levels = Array[Resource]([SubResource("LevelInfo_1"), SubResource("LevelInfo_2"), SubResource("LevelInfo_3"), SubResource("LevelInfo_4"), SubResource("LevelInfo_5"), SubResource("LevelInfo_6"), SubResource("LevelInfo_7"), SubResource("LevelInfo_8"), SubResource("LevelInfo_9"), SubResource("LevelInfo_10"), SubResource("LevelInfo_11"), SubResource("LevelInfo_12"), SubResource("LevelInfo_13"), SubResource("LevelInfo_14"), SubResource("LevelInfo_15"), SubResource("LevelInfo_16"), SubResource("LevelInfo_17"), SubResource("LevelInfo_18"), SubResource("LevelInfo_19"), SubResource("LevelInfo_20"), SubResource("LevelInfo_21"), SubResource("LevelInfo_22"), SubResource("LevelInfo_23"), SubResource("LevelInfo_24"), SubResource("LevelInfo_25"), SubResource("LevelInfo_26"), SubResource("LevelInfo_27"), SubResource("LevelInfo_28")])
+levels = Array[Resource]([SubResource("LevelInfo_1"), SubResource("LevelInfo_2"), SubResource("LevelInfo_3"), SubResource("LevelInfo_4"), SubResource("LevelInfo_5"), SubResource("LevelInfo_6"), SubResource("LevelInfo_7"), SubResource("LevelInfo_8"), SubResource("LevelInfo_9"), SubResource("LevelInfo_10"), SubResource("LevelInfo_11"), SubResource("LevelInfo_12"), SubResource("LevelInfo_13"), SubResource("LevelInfo_14"), SubResource("LevelInfo_15"), SubResource("LevelInfo_16"), SubResource("LevelInfo_17"), SubResource("LevelInfo_18"), SubResource("LevelInfo_19"), SubResource("LevelInfo_20"), SubResource("LevelInfo_21"), SubResource("LevelInfo_22"), SubResource("LevelInfo_23"), SubResource("LevelInfo_24"), SubResource("LevelInfo_25"), SubResource("LevelInfo_26"), SubResource("LevelInfo_27"), SubResource("LevelInfo_28"), SubResource("LevelInfo_29")])
 
 [node name="PlayersSpawner" type="MultiplayerSpawner" parent="." unique_id=1942581705]
 _spawnable_scenes = PackedStringArray("uid://g03n8e1oanp3")

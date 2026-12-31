@@ -68,7 +68,7 @@ En `tests/` hay guiones que juegan solos, sin ventana. Sirven para ver que un ca
 
   Los mapas están dibujados con letras en `arenas.py`. `run_bots.sh` es para las carreras (todos menos los de puntaje: 18 a 20 y 25).
 
-- **Los niveles con reglas propias** (21 a 28, o sea índices 20 a 27): una carrera entera entre dos pantallas, y que las dos
+- **Los niveles con reglas propias** (21 a 29, o sea índices 20 a 28): una carrera entera entre dos pantallas, y que las dos
   coincidan. Las reglas están en `race/block_well.gd`, `line_well.gd`, `ambush.gd`, `ice_tower.gd`, `fish_river.gd`, `deep_fall.gd`, `headers.gd` y
   `pump_up.gd`; el terreno y los números, en `stages.py`.
 
@@ -80,6 +80,8 @@ En `tests/` hay guiones que juegan solos, sin ventana. Sirven para ver que un ca
       godot --headless --path . -s tools/tests/line_well.gd
 
 - **Emboscada:** las teclas de una persona: pisar soldaditos, saltar tótems, los puentes, el río y la cascada.
+- **Trapecios** (`circus.gd`): las teclas de una persona: agarrarse, soltarse, las camas elásticas, los leones y el Portal, y
+  cuánto margen hay para soltarse de cada trapecio.
 
       godot --headless --path . -s tools/tests/ambush.gd
 

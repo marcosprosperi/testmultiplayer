@@ -6,7 +6,7 @@ import base64, random, re, struct, zlib
 T = 16
 # Tile sources in level_tileset.tres (images by tools/gen_nes.py): the same
 # ground in the light of each background, and the stone blocks
-GROUND = {"day": 7, "sunset": 8, "night": 9, "forest": 10, "snow": 11, "volcano": 12, "sky": 13, "castle": 9, "cave": 9}
+GROUND = {"day": 7, "sunset": 8, "night": 9, "forest": 10, "snow": 11, "volcano": 12, "sky": 13, "castle": 9, "cave": 9, "circus": 8}
 STONE = 14
 GRASSY = ("grass", "snow", "volcano")
 THROWERS = ("monkey", "snowman", "skeleton", "imp")

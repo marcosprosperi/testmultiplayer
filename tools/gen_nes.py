@@ -2442,9 +2442,72 @@ hills("castle", None, None, None, None, (12, 0, 24))
 SCENES["castle"] = ([("castle_sky", 0, 0, 0, 0), ("stars", .02, 0, 0, 0), ("moon", .03, .01, 20, 0), ("night_clouds", .08, .01, 34, -6),
                      ("castle_far", .16, .03, 58, 0), ("castle_near", .34, .05, 100, 0)], "firefly")
 
+# The big top: the canvas, the public and the edge of the ring
+canvas = Image.new("RGBA", (W, 270), rgb(36, 12, 56))
+for y in range(270):
+    for x in range(W):
+        a = math.degrees(math.atan2(x - W / 2 + .5, y + 70))
+        if int((a + 180) // 7.5) % 2:
+            canvas.putpixel((x, y), rgb(60, 16, 68))
+canvas.save(f"{OUT}/circus_sky.png")
+crowd = Image.new("RGBA", (W, 84))
+rnd = random.Random(29)
+for row in range(5):
+    y0 = row * 16
+    for y in range(y0 + 10, 84):
+        for x in range(W):
+            crowd.putpixel((x, y), rgb(28, 16, 60) if y > y0 + 11 else rgb(84, 52, 116))
+    for i in range(W // 12):
+        x0 = i * 12 + (row % 2) * 6
+        skin, shirt = rnd.choice([rgb(200, 140, 120), rgb(140, 92, 88), rgb(224, 172, 148)]), rnd.choice([rgb(168, 60, 88), rgb(60, 100, 168), rgb(168, 128, 60), rgb(60, 136, 120), rgb(120, 76, 172)])
+        if rnd.random() < .1:
+            continue
+        up = rnd.randint(0, 2)
+        for dy, a, b, c in [(0, 4, 8, rgb(48, 28, 48)), (1, 3, 9, rgb(48, 28, 48)), (2, 3, 9, skin), (3, 3, 9, skin), (4, 4, 8, skin)] + [(k, 2, 10, shirt) for k in range(5, 11)]:
+            for x in range(a, b):
+                crowd.putpixel(((x0 + x) % W, y0 + dy + 2 + up), c)
+crowd.save(f"{OUT}/circus_crowd.png")
+fence = Image.new("RGBA", (W, 30))
+for x in range(W):
+    u = x % 40
+    drop = round(9 - 7 * math.sqrt(max(0, 1 - ((u - 19.5) / 20) ** 2)))
+    for y in range(30):
+        c = rgb(196, 148, 60) if y < 3 else rgb(40, 72, 132)
+        if y >= 3 and y < 17 - drop:
+            c = rgb(188, 172, 160)
+        if y == 16 - drop or y == 3:
+            c = rgb(24, 12, 44)
+        star = abs(u - 19.5) + abs(y - 22)
+        if y > 17 and star < 4:
+            c = rgb(196, 148, 60)
+        fence.putpixel((x, y), c)
+fence.save(f"{OUT}/circus_fence.png")
+hills("circus", None, None, None, None, (24, 4, 32))
+SCENES["circus"] = ([("circus_sky", 0, 0, 0, 0), ("circus_crowd", .3, 0, 126, 0), ("circus_fence", .55, 0, 208, 0)], "spark")
+LION = """
+..............bb..........
+.............bbbbbb.......
+K...........bboooobb......
+KK..........booKooKob.....
+.KK........bbooooooobb....
+..KKKKKKKKKbbboKKKoobb....
+..KtttttttttbbootKtoob....
+..KttttttttttbbbtttbbK....
+..KttttttttttKbbbbbbK.....
+..KtttttttttttKKKKK.......""".split()
+strip("lion", [art(LION + legs.split()) for legs in ("""
+..KttKKKKKKKttK...........
+..KtK.KtK..KtKKtK.........
+.KtK..KtK.KtK..KtK........
+.KKK..KKK.KKK..KKK........""", """
+..KttKKKKKKKttK...........
+...KtKtK...KtKtK..........
+...KtKtK...KtKtK..........
+...KKKKK...KKKKK..........""")])
+
 # What's behind steps back: every layer fades into the air of its place
 # (light by day, dark by night), so whatever you play with stands out
-AIR = {"day": ((206, 234, 252), .5), "sunset": ((92, 36, 100), .5), "sky": ((206, 234, 252), .5), "night": ((8, 8, 48), .5),
+AIR = {"circus": (rgb(36, 12, 56), .12), "day": ((206, 234, 252), .5), "sunset": ((92, 36, 100), .5), "sky": ((206, 234, 252), .5), "night": ((8, 8, 48), .5),
        "forest": ((198, 238, 226), .5), "snow": ((214, 232, 252), .5), "volcano": ((36, 4, 16), .5), "cave": ((16, 14, 30), .5),
        "castle": ((26, 10, 52), .5)}
 faded = set()

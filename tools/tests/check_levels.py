@@ -25,6 +25,12 @@ for path in sorted(glob.glob("scenes/level_*.tscn")):
     for spots in re.findall(r"(?:ledges|logs) = PackedVector3Array\((.*)\)", text):     # ledges you jump up through
         spots = [float(v) for v in spots.split(",")]
         movers += [(x - 80, x + w + 80, y - JUMP, y) for x, y, w in zip(spots[::3], spots[1::3], spots[2::3])]
+    for spots in re.findall(r"trapezes = PackedVector3Array\((.*)\)", text):     # you fly from one to the next
+        spots = [float(v) for v in spots.split(",")]
+        movers += [(x - 230, x + 230, 360, 470) for x in spots[::3]]
+    for spots in re.findall(r"trampolines = PackedVector2Array\((.*)\)", text):
+        spots = [float(v) for v in spots.split(",")]
+        movers += [(x - 130, x + 130, 400, 576) for x in spots[::2]]
     for x, y, height in re.findall(r'position = Vector2\(([-\d.]+), ([-\d.]+)\)\nscript = ExtResource\("column"\)\ntop_height = ([\d.]+)', text):
         movers.append((float(x) - 130, float(x) + 130, float(y) - float(height), float(y)))
     for scene, x, y, rest in re.findall(r'instance=ExtResource\("(\w+)"\)\]\nposition = Vector2\(([-\d.]+), ([-\d.]+)\)\n((?:\w+ = .*\n?)*)', text):

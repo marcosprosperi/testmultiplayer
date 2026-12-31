@@ -56,6 +56,8 @@ gana quien juntó más globos (si empatan, quien llegó primero a esa cantidad).
   segundo anteúltimo, y así. Los que llegan quedan adelante, en el orden en que llegan.
 - **Emboscada:** cruzá la selva pisando soldaditos de lata y saltando tótems que escupen semillas. Los puentes revientan
   detrás del primero que pasa; en el río se camina, pero lento. Después se trepa la cascada, entre rocas que caen.
+- **Trapecios:** cruzá la carpa del circo colgado. Los trapecios se balancean solos y te agarrás al tocarlos; con saltar te
+  soltás. Hay camas elásticas que te salvan, aros de fuego y leones abajo.
 - **Témpano:** rompé el hielo saltando con la cabeza y subí por el agujero. La piedra no se rompe, y el hielo se vuelve a cerrar.
 - **Contramano:** cruzá los ríos saltando sobre los peces, que nadan para el otro lado. Los violetas se sumergen (avisan con
   burbujas) y los que tienen púas no se pisan.

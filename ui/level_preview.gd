@@ -14,7 +14,7 @@ const SURFACE = {7: Color("#00b800"), 8: Color("#c89000"), 9: Color("#008888"), 
 # Sky color by background theme (else the level's background_color)
 const SKIES = {"day": Color("#5c94fc"), "sunset": Color("#e45460"), "sky": Color("#78bcfc"),
 	"night": Color("#080848"), "cave": Color("#1c1830"), "forest": Color("#3cbcdc"),
-	"snow": Color("#5c94e8"), "volcano": Color("#780010"), "castle": Color("#280848")}
+	"snow": Color("#5c94e8"), "volcano": Color("#780010"), "castle": Color("#280848"), "circus": Color("#300c40")}
 
 static var _cache = {}
 

@@ -271,6 +271,59 @@ def dark():
     song.save("music_dark")
 
 
+# --- Circus: a galop with its oom-pah and its chromatic runs, in a minor key ---
+# that never quite lets go (drum rolls included)
+
+def circus():
+    song = Song(bpm=138, bars=20)
+    lead = seq("""
+        A5:2 G#5:1 G5:1 F#5:2 F5:2 E5:4 C6:4
+        B5:2 A#5:1 A5:1 G#5:2 G5:2 E5:4 B5:4
+        C6:2 B5:1 A#5:1 A5:2 G#5:2 A5:2 E6:2 C6:2 A5:2
+        B5:2 C6:1 C#6:1 D6:2 D#6:2 E6:6 -:2
+        A5:2 G#5:1 G5:1 F#5:2 F5:2 E5:4 C6:4
+        D6:2 C#6:1 C6:1 B5:2 A#5:2 A5:4 F6:4
+        E6:2 D#6:1 E6:1 C6:2 A5:2 B5:2 E5:2 G#5:2 B5:2
+        A5:4 E5:4 A5:4 -:4
+        C6:3 C6:1 E6:2 C6:2 G5:3 G5:1 C6:2 G5:2
+        D6:3 D6:1 F6:2 D6:2 B5:3 B5:1 D6:2 B5:2
+        E6:2 D#6:1 D6:1 C#6:2 C6:2 B5:2 A#5:1 A5:1 G#5:2 G5:2
+        C6:4 G5:4 C6:4 -:4
+        F6:3 E6:1 D6:2 C6:2 A5:3 C6:1 F6:2 C6:2
+        E6:3 D6:1 C6:2 B5:2 A5:3 B5:1 C6:2 A5:2
+        D#6:2 F#6:2 D#6:2 C6:2 A5:2 C6:2 D#6:2 F#6:2
+        E6:4 G#6:4 E6:4 -:4
+        E5:1 F5:1 E5:1 F5:1 E5:1 F5:1 E5:1 F5:1 F#5:1 G5:1 F#5:1 G5:1 F#5:1 G5:1 F#5:1 G5:1
+        G#5:1 A5:1 G#5:1 A5:1 G#5:1 A5:1 G#5:1 A5:1 A#5:1 B5:1 A#5:1 B5:1 A#5:1 B5:1 A#5:1 B5:1
+        C6:1 C#6:1 C6:1 C#6:1 D6:1 D#6:1 D6:1 D#6:1 E6:2 D#6:2 E6:2 F6:2
+        E6:4 -:4 E5:2 F#5:2 G#5:2 B5:2
+    """)
+    song.melody(lead, 0.21, duty=0.25, vibrato=0.003, echo=0.12, staccato=0.8)
+    chords = [["A", "C", "E"], ["E", "G#", "B"], ["A", "C", "E"], ["E", "G#", "B"], ["A", "C", "E"], ["D", "F", "A"], ["E", "G#", "B"], ["A", "C", "E"],
+              ["C", "E", "G"], ["G", "B", "D"], ["G", "B", "D"], ["C", "E", "G"], ["F", "A", "C"], ["A", "C", "E"], ["B", "D#", "A"], ["E", "G#", "B"]]
+    # Oom (the bass, on the beat) and pah (the rest of the chord, off it)
+    for bar, chord in enumerate(chords):
+        for beat in range(4):
+            root = chord[0] if beat % 2 == 0 else chord[2]
+            n = song.at(1.7)
+            octave = 2 if root in "EFGAB" else 3
+            song.add(bar * 16 + beat * 4, triangle(freq(f"{root}{octave}"), n) * envelope(n, sustain=0.9), 0.42)
+            for name in chord[1:]:
+                n = song.at(1.1)
+                song.add(bar * 16 + beat * 4 + 2, pulse(freq(f"{name}4"), n, 0.125) * envelope(n, sustain=0.5), 0.075)
+    song.drums(16, kicks=[0, 8], snares=[2, 6, 10, 14], hats=[4, 12], volume=0.75)
+    # The drum roll before it starts over: about to jump...
+    for i in range(16 * 3):
+        song.add(16 * 16 + i, snare(int(RATE * 0.05)), 0.05 + 0.2 * i / 48)
+        if i % 4 == 0:
+            n = song.at(1.7)
+            song.add(16 * 16 + i, triangle(freq("E2"), n) * envelope(n, sustain=0.9), 0.4)
+    song.add(19 * 16, kick(RATE), 0.6)
+    song.add(19 * 16, noise(int(RATE * .5), 1) * fade(int(RATE * .5), 7), 0.22)
+    song.save("music_circus")
+
+
 menu()
 race()
 dark()
+circus()
