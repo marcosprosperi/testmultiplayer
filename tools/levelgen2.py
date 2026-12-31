@@ -889,7 +889,9 @@ color = {rnd.choice(colors)}''')
         }
         root_extra = self.root_extra
         if "camera_offset" not in root_extra:
-            root_extra += "camera_offset = Vector2(0, -44)\n"    # more sky than earth
+            root_extra += f"camera_offset = Vector2(0, {-68 if self.script == 'level' else -44})\n"    # more sky than earth
+        if self.script in ("level", "fish_river"):
+            root_extra += "camera_zoom = 0.75\n"
         if self.background in ("day", "sunset", "sky", "forest", "snow"):
             root_extra += "cloud_shadows = true\n"
         ext = [

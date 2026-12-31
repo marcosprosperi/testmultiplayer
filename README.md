@@ -49,7 +49,7 @@ gana quien juntó más globos (si empatan, quien llegó primero a esa cantidad).
 
 ### Los niveles con reglas propias
 
-- **Bloques:** caen piezas y se apilan. Esquivalas (el cuadro que titila avisa dónde caen), trepá la pila y salí por arriba.
+- **Bloques:** caen piezas, cada vez más seguido, y se apilan. Esquivalas (el cuadro que titila avisa dónde caen), trepá la pila y salí por arriba.
   Si te aplastan volvés en la parte baja de la pila. Tampoco podés quedarte escondido debajo: a los 5 segundos perdés.
 - **Líneas:** otro pozo, pero las líneas completas se limpian y toda la pila baja (y vos con ella). Las piezas caen de a una
   y arman una escalera hasta el borde: trepala. Acá, si te aplastan, quedás afuera: el primero en caer termina último, el
@@ -61,7 +61,7 @@ gana quien juntó más globos (si empatan, quien llegó primero a esa cantidad).
   burbujas) y los que tienen púas no se pisan.
 - **Precipicio:** caen todos juntos. Cada trampa que tocás te manda para arriba: el que menos choca llega primero.
   Abajo caés más rápido, arriba frenás.
-- **Jueguitos:** 60 segundos sin que se te caiga la pelota. Cada cabezazo suma 1; saltando la mandás contra las piedras y suma otro.
+- **Jueguitos:** 60 segundos sin que se te caiga la pelota (la de tu color). Todos corren por todos lados, y las pelotas rebotan en las cabezas y las pelotas de los demás. Cada cabezazo suma 1; saltando la mandás contra las piedras y suma otro.
   Si se cae, la próxima tarda un poco en venir. Pegale con el medio de la cabeza: de costado sale baja y para afuera. Hay
   ráfagas de viento (se ven venir) y piedras que se sueltan de arriba y te marean (tiemblan antes); todo se acelera con el tiempo.
 - **A inflar:** arriba y abajo, una y otra, lo más rápido que puedas. Si parás, se desinfla. Gana el primer globo lleno.
@@ -129,3 +129,8 @@ personaje y decide cuándo pierde; el host decide lo que es de todos (monedas, p
 
 Si cambiás algo que haga que dos versiones no puedan jugar juntas (reglas, poderes, mensajes de red),
 subí `GAME_VERSION` en `autoload/NetworkManager.gd`. Los cambios en los niveles se detectan solos.
+
+## Info en pantalla
+
+En la pausa (Esc), durante una carrera, elegís cómo se muestran el puesto, los puntos, las monedas y el recorrido: Clásica,
+Franja abajo, Arcade, Mínima o Tabla en vivo. Cambia en el momento y queda guardado. Están en `hud/race_info.gd`.

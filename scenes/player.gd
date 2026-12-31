@@ -473,7 +473,9 @@ func _update_name_label() -> void:
 		name_label.text = PlayersManager.name_of(id)
 		name_label.add_theme_color_override("font_color", PlayersManager.color_of(id).lightened(0.25))
 	name_label.reset_size()
-	name_label.position = Vector2(-name_label.size.x / 2.0, -36)
+	# (the tags keep their size on the screen when the camera is further away)
+	name_label.scale = Vector2.ONE / RaceManager.get_camera_zoom()
+	name_label.position = Vector2(-name_label.size.x * name_label.scale.x / 2.0, -26.0 - 10.0 * name_label.scale.y)
 	PlayerLook.paint(animated_sprite_2d, PlayersManager.color_of(id))
 
 func _name_height() -> float:

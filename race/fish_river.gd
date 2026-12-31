@@ -42,7 +42,7 @@ func _ready() -> void:
 func limit_camera(camera: Camera2D) -> void:
 	super(camera)
 	camera.limit_bottom = int(water_y) + 84
-	camera.limit_top = camera.limit_bottom - 270
+	camera.limit_top = camera.limit_bottom - int(270.0 / camera_zoom)
 
 func help_text() -> String:
 	return "Cruzá saltando sobre los peces: ellos nadan para el otro lado"

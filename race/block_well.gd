@@ -10,7 +10,8 @@ class_name BlockWell extends Level
 const TILE := 16
 const LEFT := 5             # first column of the well
 const COLS := 20
-const EVERY := 0.72         # seconds between pieces
+const EVERY := 0.78         # seconds between pieces, at first...
+const EVERY_LAST := 0.4     # ...and once the pile is high
 const SPEED := 92.0         # pixels per second
 const WARNING := 1.5        # seconds the landing spot shows beforehand
 const HIDE_TIME := 5.0      # how long you can stay under the pile
@@ -84,7 +85,8 @@ func _plan() -> void:
 	for col in COLS:
 		top[col] = floor_row
 	var number := 0
-	while number < 160:
+	var next := 0.8
+	while number < 200:
 		var kind := rng.randi() % SHAPES.size()
 		var best := {}
 		var best_cost := INF
@@ -110,10 +112,16 @@ func _plan() -> void:
 				if cost < best_cost:
 					best_cost = cost
 					best = {"cells": cells, "color": kind, "col": col, "row": row}
+		# Quicker and quicker, but never catching up with the one it lands on
+		var fall: float = (best.row - (rim_row - 9)) * TILE / SPEED
+		for other in pieces.slice(-6):
+			if best.cells.any(func(c): return other.cells.any(func(o): return best.col + c.x == other.col + o.x)):
+				next = maxf(next, other.lands - fall + 0.05)
 		for cell in best.cells:
 			top[best.col + cell.x] = mini(top[best.col + cell.x], best.row + cell.y)
-		best["at"] = 0.8 + number * EVERY
-		best["lands"] = best.at + (best.row - (rim_row - 9)) * TILE / SPEED
+		best["at"] = next
+		best["lands"] = next + fall
+		next += lerpf(EVERY, EVERY_LAST, minf(number / 90.0, 1.0))
 		pieces.append(best)
 		number += 1
 		# Full: the pile is within a jump of the rim everywhere

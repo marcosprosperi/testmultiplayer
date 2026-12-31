@@ -1,7 +1,7 @@
 class_name Level extends Node2D
 
-## Below 1 shows more of the level, but shrinking pixel art drops pixels:
-## prefer camera_offset to see more in one direction
+## Below 1 shows more of the level. 0.75 (in the ones you run through) still
+## lands on whole pixels on a 1080p, 1440p or 4K screen
 @export var camera_zoom := 1.0
 ## Moves the view relative to the player, e.g. (0, -60) to see more above
 @export var camera_offset := Vector2.ZERO
@@ -23,16 +23,43 @@ func _ready() -> void:
 		shadows.shader = preload("res://race/backgrounds/cloud_shadows.gdshader")
 		for layer in find_children("*", "TileMapLayer", false, false):
 			layer.material = shadows
+	_widen_background()
 	RaceManager.register_level(self)
 	RenderingServer.set_default_clear_color(background_color)
 	for player in get_tree().get_nodes_in_group("player"):
 		player.camera_2d.zoom = Vector2.ONE * camera_zoom
 		player.camera_2d.offset = camera_offset
+		player._update_name_label()
 		limit_camera(player.camera_2d)
 		# Players already in the game (level change) go back to the new start
 		if player.is_multiplayer_authority():
 			player.respawn()
 	RaceManager.notify_local_ready()
+
+# The backgrounds are drawn for a 480 x 270 view: with a wider one the sky is
+# stretched, the hills stay at the bottom and everything repeats further
+func _widen_background() -> void:
+	var background := get_node_or_null("Background")
+	if background == null or camera_zoom >= 1.0:
+		return
+	var wider := 1.0 / camera_zoom
+	for layer in background.get_children():
+		if not layer is Parallax2D:
+			continue
+		layer.repeat_times = 5
+		var art: Sprite2D = layer.get_child(0)
+		# (the engine places the layers from the middle of the view, as if it were 480 x 270)
+		art.position -= Vector2(480, 270) * (wider - 1.0) / 2.0
+		var title := art.texture.resource_path.get_file().get_basename()
+		if title.ends_with("_sky") or title.ends_with("_wall"):
+			art.scale *= wider
+			layer.repeat_size *= wider
+		elif title in ["cave_far", "cave_near"]:
+			pass     # these hang from the top
+		elif title in ["sun", "moon", "smoke"] or title.contains("clouds") or title.begins_with("stars"):
+			art.position.y += 270.0 * (wider - 1.0) * 0.4
+		else:
+			art.position.y += 270.0 * (wider - 1.0)
 
 # --- What a level with rules of its own can change ----------------------------
 

@@ -21,6 +21,8 @@ var fullscreen := false
 var window_size := 1
 var vsync := true
 var show_fps := false
+## How the race is shown on the screen (see RaceInfo.STYLES)
+var hud_style := 0
 var volumes = {"Master": 0.2, "Music": 0.6, "SFX": 0.8}
 var player_name := ""
 var player_color := -1
@@ -84,6 +86,11 @@ func set_vsync(value: bool) -> void:
 
 func set_show_fps(value: bool) -> void:
 	show_fps = value
+	save()
+
+## Goes round the list
+func set_hud_style(value: int) -> void:
+	hud_style = posmod(value, RaceInfo.STYLES.size())
 	save()
 
 ## The game's name on the window (and who hosts, to tell two windows apart)
@@ -207,6 +214,7 @@ func save() -> void:
 	config.set_value("screen", "window_size", window_size)
 	config.set_value("screen", "vsync", vsync)
 	config.set_value("screen", "show_fps", show_fps)
+	config.set_value("screen", "hud_style", hud_style)
 	for bus in volumes:
 		config.set_value("sound", bus, volumes[bus])
 	for action in KEY_ACTIONS:
@@ -226,6 +234,7 @@ func _load() -> void:
 	window_size = clampi(config.get_value("screen", "window_size", window_size), 0, WINDOW_SIZES.size() - 1)
 	vsync = config.get_value("screen", "vsync", vsync)
 	show_fps = config.get_value("screen", "show_fps", show_fps)
+	hud_style = clampi(config.get_value("screen", "hud_style", hud_style), 0, RaceInfo.STYLES.size() - 1)
 	for bus in volumes:
 		volumes[bus] = clampf(config.get_value("sound", bus, volumes[bus]), 0.0, 1.0)
 	for action in KEY_ACTIONS:

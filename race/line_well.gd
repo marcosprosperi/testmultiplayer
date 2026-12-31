@@ -10,7 +10,7 @@ class_name LineWell extends BlockWell
 const FLASH := 0.4          # seconds full lines blink before going
 const START_ABOVE := 18     # rows over where they land
 const TOP := 8              # rows over the rim the grid goes up to
-const STAIR_PIECES := 76.0  # pieces until the staircase reaches the rim
+const STAIR_PIECES := 94.0  # pieces until the staircase reaches the rim
 
 # [{t, piece}] or [{t, rows (to clear, from the top)}]
 var _events: Array = []
@@ -48,7 +48,7 @@ func _plan() -> void:
 	var rise := floor_row - rim_row
 	var last := 2.8             # when the last thing happened
 	var bag: Array = []
-	for number in 150:
+	for number in 180:
 		if bag.is_empty():
 			bag = range(SHAPES.size())
 		var kind: int = bag.pop_at(rng.randi() % bag.size())
@@ -82,7 +82,7 @@ func _plan() -> void:
 					best_cost = cost
 					best = {"cells": cells, "color": kind, "col": col, "row": row}
 		# One lands after the other, quicker and quicker
-		best["lands"] = last + lerpf(0.74, 0.5, part)
+		best["lands"] = last + lerpf(0.74, 0.39, part)
 		last = best.lands
 		best["index"] = pieces.size()
 		pieces.append(best)

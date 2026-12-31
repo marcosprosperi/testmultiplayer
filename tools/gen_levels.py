@@ -93,7 +93,7 @@ def level2():
 def level3():
     """Cielo (medium): up. Balloons, springs and hawks between islands"""
     b = LevelBuilder("Level_3", "sky", "grass", seed=33)
-    b.root_extra = "camera_offset = Vector2(0, -60)\nbackground_color = Color(0.49, 0.75, 0.9, 1)\n"
+    b.root_extra = "camera_offset = Vector2(0, -80)\nbackground_color = Color(0.49, 0.75, 0.9, 1)\n"
     b.run(20)
     b.item_boxes()
     b.islands([None, "hen", None], width=9)

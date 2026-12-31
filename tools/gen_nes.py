@@ -350,30 +350,16 @@ KKKKKKKKKKKKKK
 .....KWsK.....
 .....KWsK.....
 .....KWsK.....""".split())])
-# The ball: two turns
-strip("ball", [art(r.split()) for r in ("""
-...KKKKK...
-..KWWKWWK..
-.KWWKKKWWK.
-KWWWKKKWWWK
-KWKWWKWWKWK
-KKKWWWWWKKK
-KKWWKKKWWKK
-KWWKKKKKWWK
-.KWWKKKWWK.
-..KsWWWsK..
-...KKKKK...""", """
-...KKKKK...
-..KKWWWKK..
-.KKWWWWWKK.
-KWWWKKKWWWK
-KWWKKKKKWWK
-KWWKKKKKWWK
-KKWWKKKWWKK
-KKKWWWWWKKK
-.KWWKKKWWK.
-..KsKKKsK..
-...KKKKK...""")])
+# The ball: the player's color with white patches, two turns
+def footbag(patches):
+    out = Image.new("RGBA", (15, 15))
+    for x in range(15):
+        for y in range(15):
+            far = ((x - 7) ** 2 + (y - 7) ** 2) ** .5
+            if far < 7.6:
+                out.putpixel((x, y), K if far > 6.3 else WHITE if any((x - a) ** 2 + (y - b) ** 2 < r for a, b, r in patches) else PAINT)
+    return out
+strip("ball", [footbag([(7, 7, 6), (7, 0, 9), (0, 9, 9), (14, 9, 9)]), footbag([(4, 4, 6), (12, 4, 8), (4, 13, 9), (11, 11, 5)])])
 
 # --- Falling pieces, blocks of ice and what swims in the river ----------------
 

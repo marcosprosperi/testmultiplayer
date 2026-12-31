@@ -44,6 +44,7 @@ rivers = PackedVector2Array(320, 736, 1024, 1568, 2016, 2656, 2944, 3648, 4096, 
 water_y = 646.0
 schedule_seed = 23
 camera_offset = Vector2(0, -44)
+camera_zoom = 0.75
 cloud_shadows = true
 platform_texture = ExtResource("platform_tex")
 

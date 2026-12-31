@@ -177,7 +177,8 @@ func _process(_delta: float) -> void:
 func _view() -> Rect2:
 	var camera := get_viewport().get_camera_2d()
 	var middle := camera.get_screen_center_position() if camera else Vector2(240, BASE)
-	return Rect2(middle - Vector2(240, 135), Vector2(480, 270)).grow(24)
+	var size := Vector2(480, 270) / camera_zoom
+	return Rect2(middle - size / 2.0, size).grow(24)
 
 func _draw_back() -> void:
 	var view := _view()
@@ -199,7 +200,7 @@ func _draw_back() -> void:
 		for i in 34:
 			var x := SHAFT + 80.0 + i * 7.7
 			var tall := 26.0 + (i * 13) % 40
-			var gap := 330.0
+			var gap := view.size.y + 12.0
 			var at := view.position.y - tall + fposmod(t * (210.0 + (i * 37) % 90) + i * 97.0 - view.position.y, gap)
 			if at > from and at + tall < BASE:
 				_back.draw_rect(Rect2(roundf(x), roundf(at), 2, tall), Color("#3c80c8") if i % 3 else Color("#8cc4f0"))

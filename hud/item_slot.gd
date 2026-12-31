@@ -10,10 +10,14 @@ const ROLL_TIME = 0.9
 ## While spinning you can't use it yet (the player checks this)
 static var rolling := false
 
+## How the race is shown (see RaceInfo): each way has its place for the slot
+var style := 0
+
 var _held := ""
 var _roll_left := 0.0
 var _roll_shown := ""
 var _roll_tick := 0.0
+var _popping := false
 
 func _exit_tree() -> void:
 	rolling = false
@@ -26,7 +30,15 @@ func _ready() -> void:
 	RaceManager.items_changed.connect(queue_redraw)
 
 func _process(delta: float) -> void:
-	position = get_viewport_rect().size - size - Vector2(8, 6)
+	var view = get_viewport_rect().size
+	match style:
+		RaceInfo.STRIP: position = Vector2(view.x - 40, view.y - 29)
+		RaceInfo.ARCADE: position = Vector2(398, 13)
+		RaceInfo.MINIMAL: position = Vector2(view.x - 40, 10)
+		_: position = view - size - Vector2(8, 6)
+	pivot_offset = size / 2.0 if _fit() == 1.0 else Vector2.ZERO
+	if not _popping:
+		scale = Vector2.ONE * _fit()
 	var item = RaceManager.item_of(multiplayer.get_unique_id())
 	if item != _held:
 		_roll_tick = 0.0
@@ -50,24 +62,37 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var item = RaceManager.item_of(multiplayer.get_unique_id())
 	var rect = Rect2(Vector2(2, 0), Vector2(BOX, BOX))
-	ART.plate(self, rect, ART.BLUE)
+	# (some go without a box)
+	var bare = style == RaceInfo.ARCADE or style == RaceInfo.MINIMAL
+	if not bare:
+		ART.plate(self, rect, ART.BLUE)
 	var font = get_theme_default_font()
 	if item == "":
+		if style == RaceInfo.MINIMAL:
+			return
 		ART.text(self, ART.FONT, Vector2(2, BOX / 2.0 + 6), "?", 12, Color(1, 1, 1, 0.25), BOX)
 		return
 	# A gold edge once it's yours to use; while it spins, it fills up
 	var edge = 1.0 - _roll_left / ROLL_TIME if rolling else 1.0
-	draw_rect(Rect2(rect.position + Vector2(1, 1), Vector2((BOX - 2) * edge, 1)), ART.GOLD)
-	draw_rect(Rect2(rect.position + Vector2(1, BOX - 2), Vector2((BOX - 2) * edge, 1)), ART.GOLD)
+	if not bare:
+		draw_rect(Rect2(rect.position + Vector2(1, 1), Vector2((BOX - 2) * edge, 1)), ART.GOLD)
+		draw_rect(Rect2(rect.position + Vector2(1, BOX - 2), Vector2((BOX - 2) * edge, 1)), ART.GOLD)
 	if rolling:
 		PowerUps.draw_icon(self, _roll_shown, rect.get_center(), 16.0)
 		return
 	var bounce = roundf(absf(sin(Time.get_ticks_msec() / 250.0)) * 2.0)
 	PowerUps.draw_icon(self, item, rect.get_center() + Vector2(0, 1 - bounce), 24.0)
-	ART.text(self, font, Vector2(0, BOX + 11), Settings.key_name("use_item"), 9, Color.WHITE, BOX + 4)
+	# (in the strip there's no room underneath)
+	var key_at = Vector2(-42, 23) if style == RaceInfo.STRIP else Vector2(-10, BOX + 11)
+	ART.text(self, font, key_at, Settings.key_name("use_item"), 9 if style != RaceInfo.ARCADE else 12, Color.WHITE, BOX + 24)
+
+func _fit() -> float:
+	return {RaceInfo.STRIP: 0.75, RaceInfo.ARCADE: 0.6, RaceInfo.MINIMAL: 0.8}.get(style, 1.0)
 
 # The slot jumps when the spinning stops on your power-up
 func _pop() -> void:
-	pivot_offset = size / 2.0
-	scale = Vector2.ONE * 1.3
-	create_tween().tween_property(self, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK)
+	scale = Vector2.ONE * _fit() * 1.3
+	_popping = true
+	var tween = create_tween()
+	tween.tween_property(self, "scale", Vector2.ONE * _fit(), 0.25).set_trans(Tween.TRANS_BACK)
+	tween.finished.connect(func(): _popping = false)

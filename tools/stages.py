@@ -72,30 +72,30 @@ points = lambda spots: "PackedVector2Array(" + ", ".join(f"{x}, {y}" for x, y in
 
 
 def bloques():
-    s = Stage(21, "block_well", "castle", spawn=(160, 638), floor_row=40, rim_row=20, schedule_seed=21, finish_limit=40.0,
+    s = Stage(21, "block_well", "castle", spawn=(160, 638), floor_row=40, rim_row=16, schedule_seed=21, finish_limit=40.0,
               camera_offset="Vector2(0, -40)", music='"dark"')
     s.block(-3, 32, 40, 48)
-    s.block(-3, 4, 20, 39)
-    s.block(25, 32, 20, 39)
-    s.node("FinishLine", FINISH, 40, 320, parent=".")
-    s.node("FinishRight", FINISH, 440, 320, parent=".")
+    s.block(-3, 4, 16, 39)
+    s.block(25, 32, 16, 39)
+    s.node("FinishLine", FINISH, 40, 256, parent=".")
+    s.node("FinishRight", FINISH, 440, 256, parent=".")
     return s
 
 
 def lineas():
-    s = Stage(27, "line_well", "night", spawn=(160, 638), floor_row=40, rim_row=22, schedule_seed=27, finish_limit=25.0,
+    s = Stage(27, "line_well", "night", spawn=(160, 638), floor_row=40, rim_row=18, schedule_seed=27, finish_limit=25.0,
               camera_offset="Vector2(0, -40)", music='"dark"')
     s.block(-3, 32, 40, 48)
-    s.block(-3, 4, 22, 39)
-    s.block(25, 32, 22, 39)
-    s.node("FinishLine", FINISH, 40, 352, parent=".")
-    s.node("FinishRight", FINISH, 440, 352, parent=".")
+    s.block(-3, 4, 18, 39)
+    s.block(25, 32, 18, 39)
+    s.node("FinishLine", FINISH, 40, 288, parent=".")
+    s.node("FinishRight", FINISH, 440, 288, parent=".")
     return s
 
 
 def emboscada():
     """Through the jungle and up the falls (see race/ambush.gd)"""
-    s = Stage(28, "ambush", "forest", spawn=(140, 638), finish_limit=60.0, camera_offset="Vector2(0, -40)")
+    s = Stage(28, "ambush", "forest", spawn=(140, 638), finish_limit=60.0, camera_offset="Vector2(0, -60)", camera_zoom=0.75)
     # The jungle: stretches of ground, and rivers you wade across
     ground = [(0, 38, 40), (61, 78, 40), (79, 96, 37), (97, 112, 40), (141, 165, 40), (166, 176, 36), (177, 190, 38),
               (217, 240, 40), (241, 256, 37), (257, 313, 40)]

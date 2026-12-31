@@ -21,7 +21,7 @@ func _process(_delta: float) -> void:
 
 func _draw() -> void:
 	var set_up = KINDS[kind]
-	var view = get_viewport_rect().size
+	var view = get_viewport_rect().size / get_viewport().get_canvas_transform().get_scale()
 	var t = Time.get_ticks_msec() / 1000.0
 	for i in set_up[1]:
 		var depth = 0.7 + fposmod(i * 0.37, 1.0) * 0.9

@@ -63,7 +63,8 @@ point_count = 173
 script = ExtResource("race_level")
 background_color = Color(0.1, 0.06, 0.16, 1)
 music = "dark"
-camera_offset = Vector2(0, -44)
+camera_offset = Vector2(0, -68)
+camera_zoom = 0.75
 platform_texture = ExtResource("platform_tex")
 
 [node name="Background" parent="." instance=ExtResource("background")]

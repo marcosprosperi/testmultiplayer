@@ -10,6 +10,8 @@ var _toast_left := 0.0
 var _flash: ColorRect
 var _badge: PlaceBadge
 var _arena_board: ArenaBoard
+var _info: RaceInfo
+var _slot: ItemSlot
 var _flags_level: Node
 # "Termina en 0:45", once the race has a time limit
 var _deadline: Label
@@ -21,7 +23,10 @@ func _ready() -> void:
 	toast.text = ""
 	toast.add_theme_stylebox_override("normal", pill())
 	toast.add_theme_color_override("font_outline_color", Color.BLACK)
-	add_child(ItemSlot.new())
+	_info = RaceInfo.new()
+	add_child(_info)
+	_slot = ItemSlot.new()
+	add_child(_slot)
 	_arena_board = ArenaBoard.new()
 	add_child(_arena_board)
 	add_child(RaceBanner.new())
@@ -89,8 +94,12 @@ func _process(delta: float) -> void:
 		return
 	# The balloon levels have their own board, along the top
 	var in_arena = RaceManager.arena() != null
-	race_track.visible = not in_arena
-	_badge.visible = not in_arena
+	var style = Settings.hud_style
+	race_track.visible = not in_arena and style == RaceInfo.CLASSIC
+	_badge.visible = race_track.visible
+	_info.visible = not in_arena and style != RaceInfo.CLASSIC
+	_slot.style = style
+	_deadline.position = RaceInfo.deadline_spot(style)
 	_arena_board.visible = in_arena
 	if in_arena:
 		_update_deadline()
@@ -101,6 +110,8 @@ func _process(delta: float) -> void:
 	_update_track_flags()
 	race_track.entries = _track_entries()
 	_update_position_label(ranking)
+	if _info.visible:
+		_fill_info(ranking, style)
 	_update_deadline()
 
 # How long the ones still running have left (red and ticking at the end)
@@ -190,6 +201,18 @@ func _update_position_label(ranking: Array) -> void:
 	_badge.position.y = get_viewport().get_visible_rect().size.y - 58
 	_badge.show_state(local_index + 1, ranking.size(), PlayersManager.points_of(local_id), coins, slowdown,
 		RaceManager.has_finished(local_id))
+
+# The other styles show the same numbers as the badge and the bar
+func _fill_info(ranking: Array, style: int) -> void:
+	_info.style = style
+	for what in ["place", "total", "points", "coins", "slowdown", "finished"]:
+		_info.set(what, _badge.get(what))
+	_info.entries = race_track.entries
+	_info.flags = race_track.flags
+	_info.ranking = ranking.map(func(p):
+		var id = p.name.to_int()
+		return {"name": name_for(id), "color": color_for(id), "is_local": p.is_local(), "out": RaceManager.is_out(id)})
+	_info.queue_redraw()
 
 # Where the flags are along the course, worked out once per level
 func _update_track_flags() -> void:
